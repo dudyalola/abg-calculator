@@ -1,7 +1,7 @@
 {
   "name": "IM Tools",
   "short_name": "IM Tools",
-  "description": "Preop clearance, ABG and the OPD follow-up calendar in one app.",
+  "description": "Preop clearance, ABG, an antibiotic guide and the OPD follow-up calendar in one app.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -15,6 +15,7 @@
   "shortcuts": [
     { "name": "Preop", "url": "./#preop" },
     { "name": "ABG", "url": "./#abg" },
+    { "name": "Antibiotics", "url": "./#abx" },
     { "name": "Calendar", "url": "./#cal" }
   ]
 }

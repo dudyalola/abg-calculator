@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Abx">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<title>Antibiotic Guide</title>
+<style>
+/* Antibiotic guide, laid out the way the Sanford Guide is used on the ward:
+   a coverage map first (what hits what), then the spectrum grid, empiric
+   regimens by syndrome, renal dosing against a live CrCl, drug pearls, and the
+   WHONET codes that the micro reports print. Tokens match the ABG tab. */
+:root{
+  --bg:#f5f5f2; --surface:#ffffff; --surface-2:#eceae5; --line:#d8d6cf;
+  --fg:#17191d; --fg-dim:#5b6066; --fg-faint:#8b9097;
+  --accent:#216b7a; --accent-soft:#dceaed;
+  --ok:#3f7347; --ok-soft:#e2eee3;
+  --warn:#9a6713; --warn-soft:#f7ecd6;
+  --bad:#b0443a; --bad-soft:#f7e3e0;
+  --blue:#3a559b; --blue-soft:#e0e5f5;
+  --font-ui:"Avenir Next","Avenir","Helvetica Neue",-apple-system,system-ui,sans-serif;
+  --font-cond:"Avenir Next Condensed","Avenir Next","Helvetica Neue",sans-serif;
+  --font-data:Menlo,Monaco,ui-monospace,"SF Mono",monospace;
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --surface:#181b21; --surface-2:#21252d; --line:#30353e;
+  --fg:#e7e9ec; --fg-dim:#a3a9b2; --fg-faint:#767d87;
+  --accent:#63b4c6; --accent-soft:#17323a;
+  --ok:#78b981; --ok-soft:#182a1c;
+  --warn:#d9a44a; --warn-soft:#33260f;
+  --bad:#e8786a; --bad-soft:#3a1f1c;
+  --blue:#8aa4e4; --blue-soft:#1d2440;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#181b21; --surface-2:#21252d; --line:#30353e;
+  --fg:#e7e9ec; --fg-dim:#a3a9b2; --fg-faint:#767d87;
+  --accent:#63b4c6; --accent-soft:#17323a;
+  --ok:#78b981; --ok-soft:#182a1c;
+  --warn:#d9a44a; --warn-soft:#33260f;
+  --bad:#e8786a; --bad-soft:#3a1f1c;
+  --blue:#8aa4e4; --blue-soft:#1d2440;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-ui);
+  -webkit-text-size-adjust:100%;padding-bottom:48px;
+  padding-top:env(safe-area-inset-top,0px);
+}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;
+  padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+b,strong{font-weight:600}
+i,em{font-style:italic}
+
+/* ---------- masthead + sticky search/nav ---------- */
+header.mast{display:flex;align-items:center;gap:12px;padding:13px 0 9px}
+.mast h1{margin:0;font-family:var(--font-cond);font-size:21px;font-weight:600;letter-spacing:.02em;line-height:1;flex:1;min-width:0}
+.mast h1 small{font-family:var(--font-ui);font-size:11.5px;font-weight:500;color:var(--fg-faint);letter-spacing:0;margin-left:6px}
+.btn{appearance:none;font:600 12px var(--font-ui);color:var(--fg-dim);background:var(--surface);
+  border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{color:var(--fg)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 8px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.search{position:relative}
+.search input{width:100%;font:15px var(--font-ui);padding:9px 34px 9px 34px;border-radius:9px;
+  border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.search input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--fg-faint)}
+.search button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;
+  color:var(--fg-faint);font-size:18px;line-height:1;padding:4px 6px;cursor:pointer}
+nav.panes{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.panes::-webkit-scrollbar{display:none}
+nav.panes button{appearance:none;flex:none;border:1px solid var(--line);background:var(--surface);color:var(--fg-dim);
+  font:600 12.5px var(--font-ui);padding:6px 12px;border-radius:999px;cursor:pointer;display:flex;gap:6px;align-items:center}
+nav.panes button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] nav.panes button[aria-selected="true"]{color:#0f1115}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.panes button[aria-selected="true"]{color:#0f1115}}
+nav.panes .ct{font:600 10.5px var(--font-data);background:var(--surface-2);color:var(--fg-dim);border-radius:999px;padding:0 6px}
+nav.panes button[aria-selected="true"] .ct{background:rgba(255,255,255,.25);color:inherit}
+
+/* ---------- generic ---------- */
+h2.sec{margin:22px 0 10px;font-family:var(--font-cond);font-size:12.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--fg-faint);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+h2.sec:first-child{margin-top:4px}
+h2.sec .hint{letter-spacing:0;text-transform:none;font-family:var(--font-ui);font-size:12px;font-weight:500}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.grid2{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:700px){.grid3{grid-template-columns:1fr 1fr}}
+@media (min-width:1040px){.grid3{grid-template-columns:1fr 1fr 1fr}}
+.lede{color:var(--fg-dim);font-size:13.5px;margin:0 0 12px}
+.pill{display:inline-block;font:600 12px/1.25 var(--font-ui);padding:3px 8px;border-radius:999px;margin:0 4px 5px 0;
+  background:var(--surface-2);color:var(--fg)}
+.tag{display:inline-block;font:600 10px/1 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 6px;border-radius:4px;vertical-align:2px}
+.tag.s{background:var(--blue-soft);color:var(--blue)}
+.tag.g{background:var(--warn-soft);color:var(--warn)}
+.flag{margin-top:8px;padding:7px 10px;border-radius:7px;background:var(--warn-soft);color:var(--fg);font-size:13px;border-left:3px solid var(--warn)}
+.flag b{color:var(--warn)}
+.empty{color:var(--fg-faint);font-size:14px;padding:18px 4px;text-align:center}
+
+/* ---------- map: steps strip ---------- */
+.steps4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px}
+@media (min-width:760px){.steps4{grid-template-columns:repeat(4,1fr)}}
+.steps4 div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:13px;color:var(--fg-dim)}
+.steps4 b{display:block;color:var(--fg);font-size:13.5px;margin-bottom:2px}
+.steps4 .k{font:700 11px var(--font-data);color:var(--accent)}
+
+/* ---------- map: escalation ladders ---------- */
+.ladder{list-style:none;margin:0;padding:0;counter-reset:rung}
+.ladder li{position:relative;padding:10px 12px 10px 46px;border:1px solid var(--line);border-left:5px solid var(--c);
+  background:var(--surface);border-radius:var(--r);margin-bottom:7px}
+.ladder li::before{counter-increment:rung;content:counter(rung);position:absolute;left:11px;top:10px;
+  width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font:700 12px/24px var(--font-data);text-align:center}
+.ladder li h3{margin:0 0 4px;font-size:14px;font-weight:600}
+.ladder li h3 small{font-weight:500;color:var(--fg-faint);font-size:12px}
+.ladder li p{margin:4px 0 0;font-size:12.5px;color:var(--fg-dim)}
+.ladder li .pill{background:color-mix(in srgb,var(--c) 14%,var(--surface));}
+.r1{--c:#3f8f56}.r2{--c:#5d8f3a}.r3{--c:#2f7f95}.r4{--c:#b98516}.r5{--c:#c8611f}.r6{--c:#b0443a}.r7{--c:#7d3a9b}
+.covlist{margin:0;padding:0;list-style:none;font-size:13.5px}
+.covlist li{padding:4px 0;border-top:1px dashed var(--line)}
+.covlist li:first-child{border-top:0}
+.covlist .x{color:var(--bad);font-weight:600}
+.card h3{margin:0 0 8px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:10px;height:10px;border-radius:50%;background:var(--c,var(--accent));flex:none}
+
+/* ---------- spectrum grid ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--fg-dim);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sx{display:inline-flex;align-items:center;justify-content:center;width:22px;height:20px;border-radius:4px;
+  font:700 12px var(--font-data)}
+.sx.p{background:var(--ok-soft);color:var(--ok)}
+.sx.m{background:var(--warn-soft);color:var(--warn)}
+.sx.z{background:transparent;color:var(--fg-faint);opacity:.55}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);-webkit-overflow-scrolling:touch}
+table.spec{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;font-size:13px}
+table.spec th,table.spec td{padding:3px 2px;text-align:center;border-bottom:1px solid var(--line)}
+table.spec thead th{vertical-align:bottom;font:600 11px/1.15 var(--font-cond);color:var(--fg-dim);padding:8px 1px 6px;letter-spacing:.02em;background:var(--surface)}
+table.spec thead th .v{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;white-space:nowrap;max-height:110px}
+table.spec th.dn,table.spec td.dn{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;
+  padding:4px 6px 4px 10px;min-width:112px;max-width:150px;font-weight:600;font-size:12.5px;line-height:1.2;border-right:1px solid var(--line)}
+@media (max-width:480px){table.spec th.dn,table.spec td.dn{min-width:96px;max-width:104px;font-size:11.5px;padding-left:7px}
+  .mast h1 small{display:none}}
+table.spec tr.grp td{background:var(--surface-2);text-align:left;font:600 10.5px var(--font-cond);letter-spacing:.12em;
+  text-transform:uppercase;color:var(--fg-faint);padding:5px 10px}
+table.spec tr.grp td.dn{background:var(--surface-2)}
+table.spec tr.row{cursor:pointer}
+table.spec tr.row:hover td{background:var(--accent-soft)}
+table.spec tr.row td.dn::after{content:" ›";color:var(--fg-faint);font-weight:400}
+table.spec tr.row.open td.dn::after{content:" ⌄"}
+table.spec tr.note td{text-align:left;font-size:12.5px;color:var(--fg-dim);padding:0;background:var(--bg)}
+table.spec tr.note td div{position:sticky;left:0;width:min(calc(100vw - 32px),760px);padding:6px 10px 9px;white-space:normal}
+table.spec td.sep,table.spec th.sep{border-left:1px solid var(--line)}
+
+/* ---------- empiric ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg-dim);
+  font:600 12px var(--font-ui);padding:5px 11px;border-radius:999px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.syn{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.syn header{padding:11px 14px 9px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.syn header .ic{flex:none;font:700 10px/1 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:4px;
+  background:color-mix(in srgb,var(--c) 16%,var(--surface));color:var(--c);margin-top:2px}
+.syn header h3{margin:0;font-size:15px;font-weight:600;line-height:1.3}
+.syn header p{margin:2px 0 0;font-size:12.5px;color:var(--fg-dim)}
+.syn .tiers{padding:4px 14px}
+.syn .tier{padding:8px 0;border-bottom:1px dashed var(--line)}
+.syn .tier:last-child{border-bottom:0}
+.syn .tier .w{font:600 11px var(--font-cond);letter-spacing:.07em;text-transform:uppercase;color:var(--fg-faint);display:block;margin-bottom:2px}
+.syn .tier .rx{font-size:14px}
+.syn footer{margin-top:auto;padding:9px 14px 11px;background:var(--bg);border-top:1px solid var(--line);font-size:12.5px;color:var(--fg-dim)}
+.syn footer div+div{margin-top:5px}
+.syn footer .k{font-weight:600;color:var(--fg)}
+.sys-resp{--c:#2f7f95}.sys-gu{--c:#b98516}.sys-gi{--c:#7a6a2a}.sys-ssti{--c:#c8611f}.sys-cns{--c:#7d3a9b}
+.sys-blood{--c:#b0443a}.sys-trop{--c:#3f8f56}
+
+/* ---------- renal ---------- */
+.calc{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:760px){.calc{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f label{font-size:11px;color:var(--fg-dim);font-weight:500}
+.f input{width:100%;font:15px/1.2 var(--font-data);padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);min-width:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.seg button{flex:1;appearance:none;border:0;background:none;color:var(--fg-dim);font:600 13px var(--font-ui);padding:8px 4px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.result{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.result .big{font:700 26px/1 var(--font-data);color:var(--accent)}
+.result .big small{font:500 12px var(--font-ui);color:var(--fg-faint);margin-left:4px}
+.result .sub{font-size:12.5px;color:var(--fg-dim)}
+.result .seg{min-width:220px}
+.drug{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:11px 14px}
+.drug h3{margin:0 0 6px;font-size:15px;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.drug h3 .rt{font:500 12px var(--font-ui);color:var(--fg-faint)}
+.drug .wt{font-size:12px;color:var(--fg-dim);margin:-2px 0 6px}
+.bands{display:grid;grid-template-columns:auto 1fr;gap:0;font-size:13.5px;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.bands > div{padding:5px 9px;border-top:1px solid var(--line)}
+.bands > div:nth-child(-n+2){border-top:0}
+.bands .lab{font:600 11.5px var(--font-data);color:var(--fg-dim);white-space:nowrap;background:var(--bg)}
+.bands .hit{background:var(--accent-soft)!important;color:var(--fg)}
+.bands .lab.hit{color:var(--accent)}
+.bands .lab.dx{font-family:var(--font-ui);letter-spacing:.03em}
+.drug .nt{font-size:12.5px;color:var(--fg-dim);margin-top:7px}
+.drug table.mini{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}
+.drug table.mini th,.drug table.mini td{border:1px solid var(--line);padding:3px 5px;text-align:left}
+.drug table.mini th{background:var(--bg);font-weight:600}
+
+/* ---------- drug pearls + codes ---------- */
+.pearl h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pearl h3 small{font-weight:500;color:var(--fg-faint);font-size:12px}
+.pearl ul{margin:0;padding-left:18px;font-size:13.5px}
+.pearl li{margin:3px 0}
+.bio{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13.5px;align-items:center}
+.bar-mini{height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden;width:110px}
+.bar-mini i{display:block;height:100%;background:var(--ok)}
+table.codes{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+table.codes td{padding:5px 10px;border-bottom:1px solid var(--line)}
+table.codes td:first-child{font:700 13px var(--font-data);color:var(--accent);width:64px}
+table.codes td:last-child{color:var(--fg-dim);font-size:12.5px}
+.codes-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:760px){.codes-grid{grid-template-columns:1fr 1fr}}
+
+footer.foot{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--fg-faint)}
+footer.foot p{margin:0 0 6px}
+@media print{.bar,.mast .btn{display:none}.panel{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="mast">
+  <h1>Antibiotic Guide <small>Sanford-style · adult</small></h1>
+  <button class="btn" id="btn-theme" type="button">Theme · Auto</button>
+</header>
+
+<div class="bar">
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search drug, bug, syndrome or WHONET code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search">
+    <button id="qx" type="button" aria-label="Clear search" hidden>×</button>
+  </div>
+  <nav class="panes" role="tablist" aria-label="Sections">
+    <button role="tab" data-p="map">Map <span class="ct" hidden></span></button>
+    <button role="tab" data-p="spec">Spectrum <span class="ct" hidden></span></button>
+    <button role="tab" data-p="emp">Empiric <span class="ct" hidden></span></button>
+    <button role="tab" data-p="renal">Renal dosing <span class="ct" hidden></span></button>
+    <button role="tab" data-p="drugs">Drug pearls <span class="ct" hidden></span></button>
+    <button role="tab" data-p="codes">WHONET <span class="ct" hidden></span></button>
+  </nav>
+</div>
+
+<!-- ================= MAP ================= -->
+<section class="panel" id="p-map" role="tabpanel">
+  <div class="steps4" data-static>
+    <div><span class="k">01</span><b>Culture first</b>Blood ×2 and the source, unless it delays antibiotics in shock.</div>
+    <div><span class="k">02</span><b>Control the source</b>Drain, debride, remove the line. Antibiotics don't fix pus.</div>
+    <div><span class="k">03</span><b>Dose for the kidney</b>Full first dose; adjust maintenance. See Renal dosing.</div>
+    <div><span class="k">04</span><b>Review at 48–72 h</b>De-escalate, switch IV→PO, write a stop date.</div>
+  </div>
+
+  <h2 class="sec">Gram-negative escalation ladder <span class="hint">climb only as far as the risk or the culture requires</span></h2>
+  <ol class="ladder" id="ladder-gn"></ol>
+
+  <h2 class="sec">Gram-positive ladder</h2>
+  <ol class="ladder" id="ladder-gp"></ol>
+
+  <h2 class="sec">Who covers what</h2>
+  <div class="grid3" id="cov"></div>
+
+  <h2 class="sec">Intrinsic resistance <span class="hint">never reported susceptible, whatever the panel prints</span></h2>
+  <div class="card"><ul class="covlist" id="intr"></ul></div>
+</section>
+
+<!-- ================= SPECTRUM ================= -->
+<section class="panel" id="p-spec" role="tabpanel" hidden>
+  <p class="lede">Usual activity against wild-type isolates, in the Sanford grid format. Tap a drug for its caveat. Local resistance overrides the grid: check the PGH antibiogram and the WHONET panel on the actual isolate.</p>
+  <div class="legend">
+    <span><i class="sx p">+</i>Reliably active, a recommended choice</span>
+    <span><i class="sx m">±</i>Variable, resistance common, or second-line</span>
+    <span><i class="sx z">0</i>Not active or not recommended</span>
+  </div>
+  <div class="tblwrap"><table class="spec" id="spec"></table></div>
+  <p class="lede" style="margin-top:10px">Columns: MSSA/MRSA = <i>S. aureus</i>; Strep = <i>S. pneumoniae</i>, <i>S. pyogenes</i>, viridans; ESBL = ESBL-producing <i>E. coli</i>/<i>Klebsiella</i>; AmpC = <i>Enterobacter cloacae</i>, <i>Klebsiella aerogenes</i>, <i>Citrobacter freundii</i>; Atypicals = <i>Mycoplasma</i>, <i>Chlamydophila</i>, <i>Legionella</i>.</p>
+</section>
+
+<!-- ================= EMPIRIC ================= -->
+<section class="panel" id="p-emp" role="tabpanel" hidden>
+  <p class="lede">Adult empiric regimens at normal renal function, before cultures are back. Adjust every dose on the Renal dosing tab. Once an organism is known, treat the organism.</p>
+  <div class="chips" id="sys"></div>
+  <div class="grid2" id="emp"></div>
+</section>
+
+<!-- ================= RENAL ================= -->
+<section class="panel" id="p-renal" role="tabpanel" hidden>
+  <div class="card">
+    <h3 style="margin-bottom:10px">Cockcroft–Gault CrCl</h3>
+    <div class="calc">
+      <div class="f"><label for="r-age">Age (y)</label><input id="r-age" inputmode="numeric" type="number" min="15" max="110"></div>
+      <div class="f"><label>Sex</label><div class="seg" id="r-sex"><button type="button" data-v="M" aria-pressed="true">M</button><button type="button" data-v="F" aria-pressed="false">F</button></div></div>
+      <div class="f"><label for="r-wt">Actual weight (kg)</label><input id="r-wt" inputmode="decimal" type="number" min="20" max="300" step="0.1"></div>
+      <div class="f"><label for="r-ht">Height (cm) <span style="color:var(--fg-faint)">for IBW</span></label><input id="r-ht" inputmode="decimal" type="number" min="100" max="230"></div>
+      <div class="f"><label for="r-scr">Creatinine</label><input id="r-scr" inputmode="decimal" type="number" min="0" step="0.01"></div>
+      <div class="f"><label>Unit</label><div class="seg" id="r-unit"><button type="button" data-v="umol" aria-pressed="true">µmol/L</button><button type="button" data-v="mg" aria-pressed="false">mg/dL</button></div></div>
+    </div>
+    <div class="result">
+      <div><div class="big" id="r-out">—<small>mL/min</small></div><div class="sub" id="r-why">Enter age, weight and creatinine, or type a CrCl directly.</div></div>
+      <div class="f" style="width:130px"><label for="r-direct">…or CrCl directly</label><input id="r-direct" inputmode="decimal" type="number" min="0" max="250"></div>
+      <div class="f"><label>Dose for</label><div class="seg" id="r-mode"><button type="button" data-v="crcl" aria-pressed="true">CrCl</button><button type="button" data-v="ihd" aria-pressed="false">IHD</button><button type="button" data-v="crrt" aria-pressed="false">CRRT</button></div></div>
+    </div>
+    <p class="lede" style="margin:10px 0 0;font-size:12px">Weight used: actual if no height or actual &lt; IBW; IBW (Devine) if within 120% of IBW; adjusted BW = IBW + 0.4 × (actual − IBW) above that. Creatinine is not rounded up. CG overestimates in AKI: a creatinine that is still rising means the true clearance is lower than this number. Nothing typed here is saved.</p>
+  </div>
+  <h2 class="sec">Doses by CrCl <span class="hint" id="r-count"></span></h2>
+  <div class="grid2" id="renal"></div>
+</section>
+
+<!-- ================= DRUG PEARLS ================= -->
+<section class="panel" id="p-drugs" role="tabpanel" hidden>
+  <h2 class="sec">By class: toxicities and pearls</h2>
+  <div class="grid3" id="pearls"></div>
+  <h2 class="sec">IV → PO</h2>
+  <div class="grid2">
+    <div class="card" data-q="iv po oral switch bioavailability step down">
+      <h3>Oral bioavailability</h3>
+      <div class="bio" id="bio"></div>
+    </div>
+    <div class="card" data-q="iv to po switch criteria step down oral">
+      <h3>Switch when all are true</h3>
+      <ul class="covlist">
+        <li>Afebrile and hemodynamically stable for 24–48 h, improving</li>
+        <li>Taking orals, with a working gut (no ileus, vomiting, malabsorption)</li>
+        <li>An oral agent with the same coverage exists (check the isolate)</li>
+        <li>Not a site that needs IV levels: meningitis, early endocarditis, undrained abscess, <i>S. aureus</i> bacteremia (unless ID agrees to step down)</li>
+      </ul>
+    </div>
+  </div>
+  <h2 class="sec">Penicillin allergy label</h2>
+  <div class="grid2">
+    <div class="card" data-q="penicillin allergy cross reactivity cephalosporin side chain carbapenem aztreonam">
+      <h3>Cross-reactivity</h3>
+      <ul class="covlist">
+        <li>About 90% of people labelled penicillin-allergic tolerate penicillin. Take the history: what, when, how bad.</li>
+        <li>Cephalosporin cross-reactivity is roughly 1–2% and comes from the R1 <b>side chain</b>, not the β-lactam ring.</li>
+        <li><b>Cefazolin</b> shares its side chain with no other marketed β-lactam: usually safe.</li>
+        <li>Amoxicillin/ampicillin share a side chain with <b>cephalexin, cefadroxil, cefaclor</b>: avoid those.</li>
+        <li>Ceftriaxone, cefotaxime and cefepime share a side chain with each other.</li>
+        <li>Carbapenems: under 1% cross-reactivity.</li>
+        <li><b>Aztreonam</b> is safe in penicillin allergy, but shares a side chain with <b>ceftazidime</b>.</li>
+      </ul>
+    </div>
+    <div class="card" data-q="penicillin allergy risk stratify challenge sjs dress">
+      <h3>What to do with the label</h3>
+      <ul class="covlist">
+        <li><b>Low risk</b> (remote benign rash, GI upset, family history only): direct oral amoxicillin challenge, or give the cephalosporin.</li>
+        <li><b>Moderate risk</b> (urticaria or anaphylaxis &gt;5 y ago): a dissimilar-side-chain cephalosporin, or graded challenge with monitoring.</li>
+        <li><b>Severe delayed reaction</b> (SJS/TEN, DRESS, AIN, hemolytic anemia): avoid the whole class. No challenge.</li>
+        <li>Document the reaction type in the chart, not just "allergy".</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHONET ================= -->
+<section class="panel" id="p-codes" role="tabpanel" hidden>
+  <p class="lede">WHONET antibiotic codes as they appear on PGH micro reports (EARSS manual, WHONET 5.3; the four newer agents use later WHONET codes). Use them as printed in a chart line: <span style="font-family:var(--font-data)">— R: AMP CZO · S: NIT</span>.</p>
+  <div class="codes-grid" id="codes"></div>
+</section>
+
+<footer class="foot">
+  <p><b>Sources.</b> Renal dosing is transcribed from the <i>Stanford Hospital &amp; Clinics Antimicrobial Dosing Reference Guide</i> (2014), which draws on <i>The Sanford Guide</i> (39th ed.), Lexi-Comp and Micromedex. Entries tagged <span class="tag g">Added</span> are not in that table. The spectrum grid, empiric regimens and pearls follow Sanford's layout and current IDSA/ATS guidance (CAP 2019, HAP/VAP 2016, <i>C. difficile</i> 2021, AMR guidance 2023, vancomycin AUC consensus 2020) and the Philippine CPGs for leptospirosis and CAP. They summarise; they don't reproduce the Sanford Guide.</p>
+  <p><b>Decision support, not a decision.</b> Check every dose against current labelling, the patient's weight, liver, interactions and the local antibiogram before ordering. Build <b>2026-12-04.1</b>; an older date here means the app opened from its offline cache.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function store(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function recall(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+/* ===================== MAP ===================== */
+var GN = [
+  ["r1","Wild-type Enterobacterales","community UTI, biliary, CAP with GNR",
+   ["Ceftriaxone","Cefuroxime","Cefazolin (cystitis, if S)"],
+   "Ampicillin-sulbactam and amoxicillin-clavulanate only on a susceptible report: <i>E. coli</i> resistance is high."],
+  ["r2","AmpC producers","<i>E. cloacae</i>, <i>K. aerogenes</i>, <i>C. freundii</i>",
+   ["Cefepime","Carbapenem if cefepime MIC ≥4 or ESBL too"],
+   "Ceftriaxone can test susceptible and still fail: it selects derepressed mutants during therapy. <i>Serratia</i>, <i>Morganella</i>, <i>Providencia</i> carry lower risk."],
+  ["r3","Pseudomonas risk","structural lung disease, recent IV antibiotics, neutropenia, ICU",
+   ["Piperacillin-tazobactam","Cefepime","Ceftazidime","Meropenem","Ciprofloxacin / levofloxacin","Aztreonam","Amikacin (as a second agent)"],
+   "Not ertapenem, not ceftriaxone, not tigecycline. Two agents empirically only in shock or high local resistance; one once susceptibilities are back."],
+  ["r4","ESBL (ceftriaxone-resistant <i>E. coli</i>, <i>Klebsiella</i>)","",
+   ["Ertapenem","Meropenem (septic, or Pseudomonas also possible)","Cystitis: nitrofurantoin, fosfomycin, TMP-SMX if S"],
+   "Piperacillin-tazobactam lost to meropenem for ESBL bacteremia (MERINO); cefepime is not recommended even if susceptible."],
+  ["r5","Carbapenem-resistant Enterobacterales","send carbapenemase typing",
+   ["KPC / OXA-48: ceftazidime-avibactam","NDM / MBL: ceftazidime-avibactam + aztreonam","Salvage: polymyxin B combinations"],
+   "Tigecycline reaches low levels in blood and urine, so it's no answer for bacteremia or UTI."],
+  ["r6","Carbapenem-resistant <i>Acinetobacter</i> (CRAB)","common in PGH ICU flora",
+   ["High-dose ampicillin-sulbactam (sulbactam 6–9 g/day)","+ polymyxin B, tigecycline or minocycline","Sulbactam-durlobactam where available"],
+   "Combination therapy for CRAB. Colonisation of an ET tube is not infection; treat the patient, not the tracheal aspirate."],
+  ["r7","DTR <i>Pseudomonas</i> / <i>Stenotrophomonas</i>","difficult-to-treat resistance",
+   ["Pseudomonas: ceftolozane-tazobactam, ceftazidime-avibactam, cefiderocol","Stenotrophomonas: TMP-SMX, minocycline, levofloxacin"],
+   "<i>Stenotrophomonas</i> is intrinsically carbapenem-resistant. It often colonises and rarely needs treatment outside pneumonia or bacteremia in a sick host."]
+];
+var GP = [
+  ["r1","Streptococci (penicillin-susceptible)","",["Penicillin G","Ampicillin / amoxicillin","Ceftriaxone"],"GAS remains universally penicillin-susceptible. Add clindamycin for toxic shock or necrotising infection."],
+  ["r2","<i>Enterococcus faecalis</i>","",["Ampicillin / amoxicillin","Endocarditis: ampicillin + ceftriaxone"],"No cephalosporin covers enterococci on its own. Nitrofurantoin and fosfomycin cover it in urine."],
+  ["r3","MSSA","",["Cefazolin","Oxacillin / cloxacillin / nafcillin"],"Switch from vancomycin as soon as the isolate is MSSA: vancomycin does worse for MSSA bacteremia."],
+  ["r5","MRSA","",["Vancomycin (AUC 400–600)","Linezolid (pneumonia)","Daptomycin (bacteremia, not lung)","Oral SSTI: TMP-SMX or doxycycline","Salvage: ceftaroline"],"Daptomycin is inactivated by surfactant. Linezolid: watch platelets after 2 weeks and SSRIs."],
+  ["r6","VRE (usually <i>E. faecium</i>)","",["Linezolid","Daptomycin 8–12 mg/kg"],"Most VRE in urine is colonisation; nitrofurantoin or fosfomycin for true cystitis."]
+];
+var COV = [
+  ["#2f7f95","Hits Pseudomonas",["Piperacillin-tazobactam","Cefepime, ceftazidime","Meropenem, imipenem (not ertapenem)","Ciprofloxacin, levofloxacin 750","Aztreonam","Aminoglycosides","Colistin, polymyxin B","Ceftazidime-avibactam, ceftolozane-tazobactam"]],
+  ["#7a6a2a","Hits anaerobes (<i>B. fragilis</i>)",["Metronidazole","β-lactam/β-lactamase inhibitors","Carbapenems (incl. ertapenem)","Tigecycline","Moxifloxacin: rising resistance","Clindamycin: above the diaphragm only","<span class=x>No:</span> cephalosporins (except cefoxitin), aminoglycosides, aztreonam, cipro/levo"]],
+  ["#3f8f56","Hits atypicals",["Azithromycin, clarithromycin","Doxycycline, minocycline","Levofloxacin, moxifloxacin","Tigecycline","<span class=x>No:</span> any β-lactam (no cell wall)"]],
+  ["#b0443a","Hits MRSA",["Vancomycin","Linezolid","Daptomycin (not lung)","TMP-SMX, doxycycline (oral, SSTI)","Ceftaroline","Tigecycline","Clindamycin if D-test negative"]],
+  ["#7d3a9b","Common blind spots",["Cephalosporins: <span class=x>no Enterococcus, no Listeria</span>","Ertapenem: <span class=x>no Pseudomonas, Acinetobacter, Enterococcus</span>","Aztreonam: <span class=x>no Gram-positives, no anaerobes</span>","Moxifloxacin: <span class=x>poor urine levels</span>","Nitrofurantoin: <span class=x>bladder only, not kidney or blood</span>","Metronidazole: <span class=x>no aerobes at all</span>"]],
+  ["#c8611f","Penetrates the CSF (meningitic doses)",["Ceftriaxone 2 g q12h, cefepime, ceftazidime","Meropenem 2 g q8h","Ampicillin 2 g q4h, penicillin G","Vancomycin (high trough/AUC)","Linezolid, TMP-SMX, metronidazole, rifampin","<span class=x>Poor:</span> cefazolin, aminoglycosides, daptomycin, clindamycin, tigecycline"]]
+];
+var INTR = [
+  ["<i>Enterococcus</i>","all cephalosporins, clindamycin, TMP-SMX (in vivo), aminoglycosides alone"],
+  ["<i>Listeria</i>","all cephalosporins"],
+  ["<i>Proteus</i>, <i>Morganella</i>, <i>Providencia</i>","polymyxins, nitrofurantoin, tigecycline"],
+  ["<i>Serratia</i>","polymyxins, cefazolin, cefuroxime, ampicillin"],
+  ["<i>Klebsiella</i>","ampicillin, amoxicillin"],
+  ["<i>Pseudomonas aeruginosa</i>","ertapenem, ceftriaxone, ampicillin-sulbactam, TMP-SMX, tigecycline"],
+  ["<i>Acinetobacter</i>","ertapenem, cefazolin, ampicillin"],
+  ["<i>Stenotrophomonas</i>","carbapenems, aminoglycosides"],
+  ["<i>Burkholderia pseudomallei</i>","aminoglycosides, polymyxins, ceftriaxone in practice"],
+  ["Anaerobes","aminoglycosides, aztreonam"],
+  ["Atypicals, <i>Mycoplasma</i>","every β-lactam"]
+];
+
+function ladder(id, rows){
+  $(id).innerHTML = rows.map(function(r){
+    return '<li class="'+r[0]+'"><h3>'+r[1]+(r[2]?' <small>· '+r[2]+'</small>':'')+'</h3>'+
+      r[3].map(function(d){ return '<span class="pill">'+d+'</span>'; }).join("")+
+      '<p>'+r[4]+'</p></li>';
+  }).join("");
+}
+ladder("#ladder-gn", GN);
+ladder("#ladder-gp", GP);
+$("#cov").innerHTML = COV.map(function(c){
+  return '<div class="card" style="--c:'+c[0]+'"><h3><span class="dot"></span>'+c[1]+'</h3><ul class="covlist">'+
+    c[2].map(function(x){ return "<li>"+x+"</li>"; }).join("")+"</ul></div>";
+}).join("");
+$("#intr").innerHTML = INTR.map(function(r){ return "<li><b>"+r[0]+"</b>: "+r[1]+"</li>"; }).join("");
+
+/* ===================== SPECTRUM ===================== */
+/* column order: MSSA MRSA Strep Efaecalis VRE Hflu/Morax Ecoli/Kleb ESBL AmpC Pseudo Acineto Bfrag Atypicals
+   "+" reliable · "~" variable/second-line · "0" no */
+var COLS = ["MSSA","MRSA","Strep","E. faecalis","VRE","H. flu / M. cat","E. coli / Kleb","ESBL","AmpC","Pseudomonas","Acinetobacter","B. fragilis","Atypicals"];
+var SEPS = {2:1,5:1,11:1};  /* rules before Strep, H. flu, B. fragilis: Gram+ | Gram− | anaerobe/atypical */
+var SPEC = [
+  ["Penicillins",[
+    ["Penicillin G","00++000000000","Drug of choice for susceptible streptococci, syphilis, severe leptospirosis. Oral anaerobes yes, <i>B. fragilis</i> no."],
+    ["Ampicillin / amoxicillin","00++0~~000000","Drug of choice for <i>E. faecalis</i> and <i>Listeria</i>. Most <i>E. coli</i> are now resistant."],
+    ["Oxacillin / cloxacillin / nafcillin","+0+0000000000","Anti-staphylococcal penicillins: with cefazolin, the drugs of choice for MSSA."],
+    ["Amoxicillin-clavulanate","+0++0++0000+0","Oral step-down for bites, sinusitis, diabetic foot, aspiration. Check the <i>E. coli</i> susceptibility."],
+    ["Ampicillin-sulbactam","+0++0+~000~+0","Sulbactam itself kills <i>Acinetobacter</i>: high-dose regimens are a CRAB backbone."],
+    ["Piperacillin-tazobactam","+0++0++~~+~+0","Broad empiric workhorse. Inferior to meropenem for ESBL bacteremia (MERINO). AKI signal with vancomycin."]]],
+  ["Cephalosporins",[
+    ["Cefazolin (1st)","+0+00~+000000","MSSA drug of choice; surgical prophylaxis. Poor CSF penetration."],
+    ["Cefuroxime (2nd)","+0+00++000000","Respiratory (H. flu, Moraxella) and uncomplicated GNR."],
+    ["Ceftriaxone / cefotaxime (3rd)","~0+00++000000","CAP, pyelonephritis, meningitis, SBP, gonorrhea, typhoid. Avoid for AmpC organisms; no enterococcus."],
+    ["Ceftazidime (3rd)","~0~00++00+~00","Anti-pseudomonal with weak Gram-positive activity. Melioidosis drug of choice."],
+    ["Cefepime (4th)","+0+00++0++~00","Pseudomonas plus Gram-positives; preferred for AmpC. Not recommended for ESBL. Neurotoxic if not renally adjusted."],
+    ["Ceftazidime-avibactam","~0~00+++++000","CRE (KPC, OXA-48) and DTR Pseudomonas. No MBL activity alone: add aztreonam for NDM. Add metronidazole for anaerobes."],
+    ["Ceftaroline (5th)","+++~0++000000","The only β-lactam with MRSA activity. Salvage for MRSA bacteremia."]]],
+  ["Carbapenems / monobactam",[
+    ["Ertapenem","+0+00++++00+0","Once daily; ESBL without Pseudomonas risk. No Pseudomonas, Acinetobacter or enterococcus."],
+    ["Meropenem / imipenem","+0+~0+++++~+0","Broadest β-lactams. Meropenem drops valproate levels to near zero: avoid together. Imipenem lowers the seizure threshold."],
+    ["Aztreonam","00000++0~+000","Gram-negative only. Safe in penicillin allergy (except ceftazidime allergy). Pairs with ceftazidime-avibactam for MBL."]]],
+  ["Aminoglycosides",[
+    ["Gentamicin / tobramycin / amikacin","~00~0++~++~00","Synergy for enterococcal and staphylococcal endocarditis. Never alone except cystitis. Inactive in abscess and low pH; poor lung penetration."]]],
+  ["Fluoroquinolones",[
+    ["Ciprofloxacin","~0000+~0++~0~","Best FQ for Pseudomonas; weak against pneumococcus. High <i>E. coli</i> resistance in Asia."],
+    ["Levofloxacin","+0+~0+~0++~0+","Respiratory FQ; 750 mg for Pseudomonas. Masks TB: rule TB out first."],
+    ["Moxifloxacin","+0+~0+~0+0~~+","Respiratory FQ with some anaerobic activity. No Pseudomonas; poor urine levels."]]],
+  ["Macrolides / tetracyclines",[
+    ["Azithromycin","~0~00+000000+","Atypicals, typhoid, scrub typhus. Pneumococcal macrolide resistance is high in Asia. QT."],
+    ["Doxycycline","++~00+~000~0+","Atypicals, leptospirosis, scrub typhus, CA-MRSA skin. Minocycline covers <i>Acinetobacter</i> and <i>Stenotrophomonas</i>."],
+    ["Tigecycline","+++++++++0~++","Broad but bacteriostatic; low blood and urine levels; FDA mortality warning. Never for Pseudomonas or <i>Proteus</i>."]]],
+  ["Anti-Gram-positive",[
+    ["Vancomycin","++++000000000","MRSA, PCN-allergic serious Gram-positive. Dose to AUC 400–600. Oral for <i>C. difficile</i> only."],
+    ["Linezolid","+++++00000000","MRSA pneumonia, VRE. 100% oral bioavailability. Thrombocytopenia after ~2 weeks; serotonin syndrome."],
+    ["Daptomycin","+++++00000000","MRSA/VRE bacteremia and endocarditis. Not for pneumonia (surfactant). Weekly CK."],
+    ["Clindamycin","+~+00000000~0","Toxin suppression in GAS/necrotising infection. D-test inducible resistance. Highest <i>C. difficile</i> risk."]]],
+  ["Others",[
+    ["TMP-SMX","++~00~~~~0~00","CA-MRSA skin, cystitis, PCP, <i>Stenotrophomonas</i>, melioidosis eradication, <i>Nocardia</i>. Hyperkalemia."],
+    ["Metronidazole","00000000000+0","Anaerobes below the diaphragm, <i>C. difficile</i> (2nd line), amoebiasis, trichomonas."],
+    ["Colistin / polymyxin B","00000++++++00","Last line for CRE, CRAB, DTR Pseudomonas, in combination. Polymyxin B for blood, colistin for urine."],
+    ["Nitrofurantoin","+~0++0++~0000","Cystitis only (bladder levels). Covers ESBL <i>E. coli</i> and most VRE. Avoid CrCl &lt;30."]]]
+];
+(function(){
+  var h = '<thead><tr><th class="dn" scope="col"></th>' + COLS.map(function(c, i){
+    return '<th scope="col"'+(SEPS[i]?' class="sep"':'')+'><span class="v">'+c+'</span></th>';
+  }).join("") + "</tr></thead><tbody>";
+  SPEC.forEach(function(g){
+    h += '<tr class="grp" data-grp><td class="dn">'+g[0]+'</td><td colspan="'+COLS.length+'"></td></tr>';
+    g[1].forEach(function(r, i){
+      if(r[1].length !== COLS.length) console.warn("spectrum row length", r[0], r[1].length);
+      h += '<tr class="row" tabindex="0" aria-expanded="false"><td class="dn">'+r[0]+'</td>' + r[1].split("").map(function(ch, j){
+        var cls = ch === "+" ? "p" : ch === "~" ? "m" : "z", sym = ch === "~" ? "±" : ch;
+        return '<td'+(SEPS[j]?' class="sep"':'')+' title="'+COLS[j]+'"><i class="sx '+cls+'" aria-label="'+COLS[j]+': '+({p:"active",m:"variable",z:"not active"})[cls]+'">'+sym+'</i></td>';
+      }).join("") + '</tr><tr class="note" hidden><td colspan="'+(COLS.length+1)+'"><div>'+r[2]+'</div></td></tr>';
+    });
+  });
+  $("#spec").innerHTML = h + "</tbody>";
+  $("#spec").addEventListener("click", function(e){
+    var tr = e.target.closest("tr.row"); if(!tr) return;
+    var n = tr.nextElementSibling, open = n.hidden;
+    n.hidden = !open; tr.classList.toggle("open", open); tr.setAttribute("aria-expanded", open);
+  });
+  $("#spec").addEventListener("keydown", function(e){
+    if((e.key === "Enter" || e.key === " ") && e.target.matches("tr.row")){ e.preventDefault(); e.target.click(); }
+  });
+})();
+
+/* ===================== EMPIRIC ===================== */
+var SYS = {resp:"Respiratory", gu:"Urinary", gi:"Abdominal", ssti:"Skin & soft tissue", cns:"CNS", blood:"Blood & sepsis", trop:"Tropical"};
+var EMP = [
+ {s:"resp", t:"Community-acquired pneumonia", o:"<i>S. pneumoniae</i>, <i>H. influenzae</i>, <i>M. catarrhalis</i>, atypicals, respiratory viruses; <i>S. aureus</i> and GNR in severe disease",
+  x:[["Outpatient, healthy","Amoxicillin 1 g PO TID, or doxycycline 100 mg PO BID. A macrolide alone only where pneumococcal macrolide resistance is under 25%."],
+     ["Outpatient with comorbidity","Amoxicillin-clavulanate 875/125 mg PO BID (or 2 g ER BID) or cefuroxime 500 mg PO BID, <b>plus</b> azithromycin 500 mg day 1 then 250 mg daily or doxycycline; <b>or</b> levofloxacin 750 mg / moxifloxacin 400 mg PO daily alone"],
+     ["Ward","Ceftriaxone 1–2 g IV q24h or ampicillin-sulbactam 1.5–3 g IV q6h <b>plus</b> azithromycin 500 mg IV/PO q24h; <b>or</b> levofloxacin 750 mg / moxifloxacin 400 mg alone"],
+     ["Severe / ICU","Ceftriaxone 2 g IV q24h or ampicillin-sulbactam 3 g IV q6h <b>plus</b> azithromycin, or <b>plus</b> a respiratory fluoroquinolone"],
+     ["Add MRSA / Pseudomonas only if","Prior respiratory isolation of that organism, or hospitalised with IV antibiotics in the last 90 days: add vancomycin or linezolid; swap the β-lactam for piperacillin-tazobactam 4.5 g q6h, cefepime 2 g q8h or meropenem 1 g q8h. Culture and de-escalate at 48 h."]],
+  d:"At least 5 days, and until stable for 48 h (afebrile, HR, RR, BP, SpO₂, mentation, eating).",
+  p:"The Philippine CAP CPG (2016) sorts patients into low, moderate and high risk, which map roughly onto outpatient, ward and ICU here. Avoid fluoroquinolone monotherapy while TB is in the differential. Hydrocortisone 200 mg/day helps in severe CAP (CAPE COD), but not in influenza."},
+ {s:"resp", t:"HAP / VAP", o:"<i>S. aureus</i> (incl. MRSA), <i>P. aeruginosa</i>, Enterobacterales incl. ESBL, <i>Acinetobacter</i>",
+  x:[["Low mortality risk, no MRSA risk","One of: piperacillin-tazobactam 4.5 g IV q6h, cefepime 2 g IV q8h, levofloxacin 750 mg IV q24h, meropenem 1 g IV q8h"],
+     ["MRSA risk","IV antibiotics in the last 90 days, unit MRSA rate over 20%, or prior MRSA: <b>add</b> vancomycin (AUC 400–600) or linezolid 600 mg IV q12h"],
+     ["High mortality risk","Ventilated, septic shock, or IV antibiotics in the last 90 days: <b>two</b> anti-pseudomonals from different classes (e.g. a β-lactam above + amikacin or levofloxacin) <b>plus</b> an MRSA agent. Drop to one when susceptibilities return."]],
+  d:"7 days.",
+  p:"Pick from the local ICU antibiogram first. At PGH that means checking CRAB and CRE rates (see the Map ladders). Never use an aminoglycoside alone for pneumonia."},
+ {s:"resp", t:"Aspiration, lung abscess, empyema", o:"Oral anaerobes, streptococci; GNR and <i>S. aureus</i> if hospital-acquired",
+  x:[["Aspiration pneumonia","Treat as CAP or HAP by setting. Add anaerobic cover only for abscess or empyema (ATS/IDSA 2019). Chemical pneumonitis needs no antibiotic."],
+     ["Lung abscess / empyema","Ampicillin-sulbactam 3 g IV q6h; or ceftriaxone 2 g q24h + metronidazole 500 mg q8h; or clindamycin 600 mg IV q8h. PO step-down: amoxicillin-clavulanate."]],
+  d:"Abscess: often 3–6 weeks, until the cavity resolves or leaves a small stable scar. Empyema: drain it; 2–6 weeks.",
+  p:"An empyema with pH under 7.2, glucose under 60 or frank pus needs a chest tube. Antibiotics alone won't sterilise it."},
+ {s:"gu", t:"Cystitis (uncomplicated)", o:"<i>E. coli</i> (75–95%), <i>Klebsiella</i>, <i>Proteus</i>, <i>S. saprophyticus</i>",
+  x:[["First line","Nitrofurantoin 100 mg PO BID × 5 d (avoid CrCl &lt;30); <b>or</b> TMP-SMX DS 1 tab BID × 3 d if local resistance &lt;20%; <b>or</b> fosfomycin 3 g PO × 1"],
+     ["ESBL or resistant","Nitrofurantoin, fosfomycin, or TMP-SMX if susceptible. A single dose of an aminoglycoside is an option."],
+     ["Second line","β-lactams (amoxicillin-clavulanate, cefuroxime) for 5–7 d. Keep fluoroquinolones for pyelonephritis."]],
+  d:"3–5 days as listed.",
+  p:"Asymptomatic bacteriuria: treat only in pregnancy and before urologic procedures that breach mucosa. A positive culture from a catheter without symptoms is not a UTI."},
+ {s:"gu", t:"Pyelonephritis / complicated UTI", o:"<i>E. coli</i>, <i>Klebsiella</i>, <i>Proteus</i>, <i>Enterococcus</i>, <i>Pseudomonas</i> (healthcare-associated)",
+  x:[["Outpatient","Ciprofloxacin 500 mg PO BID × 7 d or levofloxacin 750 mg PO daily × 5–7 d, if FQ resistance ≤10% (otherwise give ceftriaxone 1 g IV first). TMP-SMX DS BID × 14 d if susceptible."],
+     ["Ward","Ceftriaxone 1–2 g IV q24h"],
+     ["ESBL risk","Prior ESBL, recent antibiotics or hospitalisation: ertapenem 1 g IV q24h"],
+     ["Sepsis, obstruction, healthcare-associated","Piperacillin-tazobactam 4.5 g q6h, cefepime 2 g q8h or meropenem 1 g q8h; add vancomycin if enterococcus or MRSA is likely. Image for obstruction or abscess."]],
+  d:"7 days if promptly responding (FQ 5–7 d); 10–14 d with β-lactams or a slow response.",
+  p:"CAUTI: replace a catheter that's been in over 2 weeks before culturing. Fever persisting past 72 h warrants imaging for obstruction, abscess or emphysematous pyelonephritis (diabetics)."},
+ {s:"gi", t:"Intra-abdominal infection", o:"Enterobacterales, <i>B. fragilis</i>, streptococci; <i>Enterococcus</i> and <i>Candida</i> when healthcare-associated",
+  x:[["Community, mild–moderate","Ceftriaxone 2 g IV q24h + metronidazole 500 mg IV q8h; or ertapenem 1 g IV q24h"],
+     ["Community, severe","Piperacillin-tazobactam 4.5 g IV q6h; or cefepime 2 g q8h + metronidazole; or meropenem 1 g q8h"],
+     ["Healthcare-associated","As severe, by local flora. Add vancomycin for MRSA/enterococcal risk. Empiric antifungal only for upper-GI perforation in the critically ill."]],
+  d:"4 days after adequate source control (STOP-IT). Longer only if the source isn't controlled.",
+  p:"Ampicillin-sulbactam is no longer recommended empirically because of <i>E. coli</i> resistance. In cholangitis, drainage is the treatment; the same regimens apply."},
+ {s:"gi", t:"Spontaneous bacterial peritonitis", o:"<i>E. coli</i>, <i>Klebsiella</i>, streptococci",
+  x:[["Community-acquired","Ceftriaxone 1–2 g IV q24h (or cefotaxime 2 g IV q8h) × 5 days"],
+     ["Nosocomial / recent antibiotics","Piperacillin-tazobactam or meropenem by local flora"],
+     ["Albumin","1.5 g/kg on day 1 and 1 g/kg on day 3 if Cr &gt;1 mg/dL, BUN &gt;30 mg/dL or bilirubin &gt;4 mg/dL"],
+     ["Prophylaxis","Variceal bleed: ceftriaxone 1 g IV q24h, up to 7 days. After an SBP episode: ciprofloxacin 500 mg PO daily or TMP-SMX DS PO daily."]],
+  d:"5 days. Repeat paracentesis at 48 h if not improving: the PMN count should fall by 25% or more.",
+  p:"Ascitic PMN ≥250/µL makes the diagnosis, whatever the culture says. Polymicrobial growth means secondary peritonitis: image for a perforation."},
+ {s:"gi", t:"<i>Clostridioides difficile</i>", o:"Toxigenic <i>C. difficile</i>",
+  x:[["Initial episode","Fidaxomicin 200 mg PO BID × 10 d (preferred), or vancomycin 125 mg PO QID × 10 d. Metronidazole 500 mg PO TID × 10 d only if neither is available and disease is non-severe."],
+     ["Fulminant","Hypotension, shock, ileus or megacolon: vancomycin 500 mg PO/NG QID + metronidazole 500 mg IV q8h, plus rectal vancomycin 500 mg in 100 mL q6h if ileus. Call surgery."],
+     ["First recurrence","Fidaxomicin (standard or extended-pulsed), or a vancomycin taper-pulse. Consider bezlotoxumab where available."]],
+  d:"10 days.",
+  p:"Severe means WBC ≥15 or creatinine &gt;1.5 mg/dL. Stop the inciting antibiotic and the PPI if you can. Don't test formed stool, and don't test for cure."},
+ {s:"ssti", t:"Cellulitis, erysipelas, abscess", o:"β-hemolytic streptococci (non-purulent); <i>S. aureus</i> incl. MRSA (purulent)",
+  x:[["Non-purulent, oral","Cephalexin 500 mg PO QID, cloxacillin 500 mg PO QID, or amoxicillin-clavulanate. Penicillin allergy: clindamycin 300–450 mg PO TID."],
+     ["Non-purulent, IV","Cefazolin 1–2 g IV q8h or oxacillin 2 g IV q4h. Penicillin allergy: clindamycin 600 mg IV q8h."],
+     ["Purulent (abscess, furuncle)","Incision and drainage first. Add TMP-SMX DS 1–2 tabs BID or doxycycline 100 mg BID if large, systemically unwell or immunocompromised."],
+     ["Severe / MRSA risk","Vancomycin (AUC 400–600); add piperacillin-tazobactam if necrotising or immunocompromised."]],
+  d:"5 days; extend only if not improving.",
+  p:"Elevate the limb and treat tinea pedis and venous stasis. Bilateral leg 'cellulitis' is usually stasis dermatitis. Mark the margin."},
+ {s:"ssti", t:"Necrotising soft-tissue infection", o:"Polymicrobial; GAS; <i>Vibrio vulnificus</i> (seawater, cirrhosis); <i>Aeromonas</i> (fresh water); <i>Clostridium</i>",
+  x:[["Empiric","Emergency surgical debridement + vancomycin + piperacillin-tazobactam 4.5 g q6h (or meropenem) + clindamycin 900 mg IV q8h for toxin suppression"],
+     ["GAS confirmed","Penicillin G 4 MU IV q4h + clindamycin 900 mg IV q8h"],
+     ["<i>Vibrio vulnificus</i>","Doxycycline 100 mg IV q12h + ceftriaxone 2 g IV q24h"],
+     ["<i>Aeromonas</i>","Doxycycline + ciprofloxacin or ceftriaxone"]],
+  d:"Until no further debridement is needed, clinically improved and afebrile 48–72 h.",
+  p:"Pain out of proportion, bullae, crepitus, rapid spread, rising CK and lactate. LRINEC ≥6 supports it, but a low score doesn't exclude it. Surgery is the treatment; antibiotics don't substitute."},
+ {s:"ssti", t:"Diabetic foot infection", o:"Mild: staph, strep. Moderate–severe: add GNR, anaerobes; <i>Pseudomonas</i> in macerated/warm-climate wounds",
+  x:[["Mild","Cephalexin 500 mg QID, amoxicillin-clavulanate 875 mg BID or clindamycin; add TMP-SMX or doxycycline for MRSA risk"],
+     ["Moderate","Ampicillin-sulbactam 3 g IV q6h; or ceftriaxone 2 g q24h + metronidazole 500 mg q8h; or ertapenem 1 g q24h"],
+     ["Severe","Piperacillin-tazobactam 4.5 g q6h + vancomycin; meropenem if ESBL risk"]],
+  d:"Soft tissue 1–2 weeks. Osteomyelitis 6 weeks; 3 weeks after resection with a positive bone margin; 2–5 days if the infected bone is fully amputated.",
+  p:"A positive probe-to-bone with ESR &gt;70 points to osteomyelitis. Get a bone biopsy for culture before antibiotics when feasible. A clinically uninfected ulcer needs no antibiotic."},
+ {s:"cns", t:"Bacterial meningitis", o:"<i>S. pneumoniae</i>, <i>N. meningitidis</i>; <i>Listeria</i> if over 50 or immunocompromised; staph and GNR after neurosurgery",
+  x:[["Age 18–50","Ceftriaxone 2 g IV q12h + vancomycin 15–20 mg/kg IV q8–12h"],
+     ["Over 50, alcohol, immunocompromised, pregnant","Above <b>+ ampicillin 2 g IV q4h</b> for <i>Listeria</i>"],
+     ["Post-neurosurgery, shunt, penetrating trauma","Vancomycin + cefepime 2 g q8h or meropenem 2 g q8h (or ceftazidime 2 g q8h)"],
+     ["Dexamethasone","0.15 mg/kg IV q6h × 4 days, first dose 10–20 min before or with the first antibiotic. Stop it if the organism isn't pneumococcus."]],
+  d:"Meningococcus 7 d · pneumococcus 10–14 d · <i>Listeria</i> ≥21 d · GNR 21 d.",
+  p:"Don't delay antibiotics for CT or LP: blood cultures, then dexamethasone and antibiotics. CT first only for immunocompromise, CNS disease, seizure, papilledema, low GCS or a focal deficit. Meningococcal contacts: ciprofloxacin 500 mg PO × 1, rifampin 600 mg q12h × 2 d, or ceftriaxone 250 mg IM × 1."},
+ {s:"blood", t:"Sepsis, source unknown", o:"Depends on exposure: community vs healthcare, MDR colonisation, tropical exposure",
+  x:[["Community, no MDR risk","Ceftriaxone 2 g IV q24h; + metronidazole 500 mg q8h if an abdominal source is possible; + azithromycin if pneumonia is possible"],
+     ["Healthcare-exposed or in shock","Piperacillin-tazobactam 4.5 g q6h or cefepime 2 g q8h (+ metronidazole), or meropenem 1 g q8h if ESBL risk; + vancomycin if MRSA risk"],
+     ["Tropical exposure","Think leptospirosis, scrub typhus, melioidosis, dengue: add doxycycline; use ceftazidime or meropenem if melioidosis is possible (diabetes, CKD, soil or flood water)."]],
+  d:"Reassess at 48–72 h with cultures. Procalcitonin can support stopping.",
+  p:"Septic shock: antibiotics within 1 hour. Possible sepsis without shock: within 3 hours of rapid assessment (SSC 2021). Take cultures first when it causes no delay."},
+ {s:"blood", t:"<i>S. aureus</i> bacteremia", o:"MSSA or MRSA",
+  x:[["MSSA","Cefazolin 2 g IV q8h or oxacillin/nafcillin 2 g IV q4h. Switch off vancomycin the day MSSA is reported."],
+     ["MRSA","Vancomycin (AUC 400–600; consider a 25–30 mg/kg load) or daptomycin 8–10 mg/kg q24h (not for a lung source)"],
+     ["Bundle","Repeat blood cultures q24–48 h until negative, echo (TEE if high risk), remove infected lines, ID consult"]],
+  d:"Uncomplicated (no endocarditis or prosthesis, cultures negative and afebrile by 72 h, no metastatic focus): ≥14 days from the first negative culture. Complicated: 4–6 weeks.",
+  p:"<i>S. aureus</i> in a blood culture is never a contaminant."},
+ {s:"blood", t:"Infective endocarditis", o:"Staphylococci, streptococci, enterococci; HACEK; culture-negative: <i>Bartonella</i>, <i>Coxiella</i>",
+  x:[["Native valve, empiric","After 3 sets of blood cultures from separate sites: vancomycin + ceftriaxone 2 g IV q24h"],
+     ["Prosthetic valve or healthcare-associated","Vancomycin + gentamicin 1 mg/kg q8h + cefepime 2 g q8h. Add rifampin 300 mg q8h once staphylococcal PVE is confirmed and bacteremia has cleared."],
+     ["<i>E. faecalis</i>","Ampicillin 2 g IV q4h + ceftriaxone 2 g IV q12h × 6 weeks"],
+     ["Viridans strep, penicillin-susceptible","Penicillin G 12–18 MU/day or ceftriaxone 2 g q24h × 4 weeks (2 weeks with gentamicin in selected uncomplicated native-valve cases)"]],
+  d:"Native valve 4–6 weeks; prosthetic ≥6 weeks, counted from the first negative culture.",
+  p:"Surgery for heart failure, uncontrolled infection, abscess or a large vegetation with emboli. POET: partial oral step-down is an option for stable left-sided IE after at least 10 days of IV therapy."},
+ {s:"blood", t:"Febrile neutropenia", o:"GNR incl. <i>Pseudomonas</i>; viridans strep (mucositis); CoNS/<i>S. aureus</i> (lines); fungi if fever persists",
+  x:[["High risk / inpatient","Cefepime 2 g IV q8h, or piperacillin-tazobactam 4.5 g IV q6h, or meropenem 1 g IV q8h (ESBL colonised or unstable)"],
+     ["Add vancomycin if","Hemodynamic instability, suspected line infection, SSTI, pneumonia, MRSA colonisation, or severe mucositis on FQ prophylaxis"],
+     ["Low risk (MASCC ≥21)","Ciprofloxacin 750 mg PO BID + amoxicillin-clavulanate 875 mg PO BID, if reliable follow-up"],
+     ["Fever persisting 4–7 days","Hunt for fungi (CT chest, galactomannan). Empiric echinocandin or liposomal amphotericin B; voriconazole if mould is suspected."]],
+  d:"Until ANC &gt;500 and afebrile ≥48 h, or a full course for a documented infection.",
+  p:"Antibiotics within 60 minutes of triage. Neutropenia: ANC under 500, or expected under 500 within 48 h. Fever: a single temperature ≥38.3 °C, or ≥38.0 °C sustained over an hour."},
+ {s:"trop", t:"Leptospirosis", o:"<i>Leptospira interrogans</i> (flood water, animal urine)",
+  x:[["Mild, outpatient","Doxycycline 100 mg PO BID × 7 days; alternatives amoxicillin 500 mg PO TID, or azithromycin 1 g day 1 then 500 mg daily × 2 days"],
+     ["Moderate–severe","Penicillin G 1.5 MU IV q6h, or ceftriaxone 1 g IV q24h, or cefotaxime 1 g IV q6h × 7 days"],
+     ["Post-exposure prophylaxis","Low risk: doxycycline 200 mg PO single dose within 24–72 h. Moderate–high risk: 200 mg once daily for 3–5 days. Continuous exposure: 200 mg weekly."]],
+  d:"7 days.",
+  p:"Weil syndrome: jaundice with AKI that is often non-oliguric and hypokalemic. Watch for pulmonary hemorrhage. Jarisch–Herxheimer reaction can follow the first penicillin dose."},
+ {s:"trop", t:"Typhoid (enteric fever)", o:"<i>Salmonella</i> Typhi / Paratyphi",
+  x:[["Uncomplicated","Azithromycin 1 g PO daily × 5–7 days; or cefixime 200–400 mg PO BID × 10–14 days"],
+     ["Severe / unable to take orals","Ceftriaxone 2 g IV q24h × 10–14 days"],
+     ["XDR (South Asia travel)","Meropenem ± azithromycin"]],
+  d:"As listed.",
+  p:"Nalidixic-acid-resistant strains with reduced FQ susceptibility are common in Asia, so don't use ciprofloxacin empirically. Severe typhoid with delirium or shock: dexamethasone 3 mg/kg, then 1 mg/kg q6h × 48 h."},
+ {s:"trop", t:"Melioidosis", o:"<i>Burkholderia pseudomallei</i> (diabetes, CKD, alcohol; soil and water exposure)",
+  x:[["Intensive phase (≥10–14 d)","Ceftazidime 2 g IV q6h or meropenem 1 g IV q8h (2 g q8h if CNS)"],
+     ["Eradication (≥12 weeks)","TMP-SMX by weight: &lt;40 kg 160/800 mg BID · 40–60 kg 240/1200 mg BID · &gt;60 kg 320/1600 mg BID, with folic acid"]],
+  d:"Intensive phase longer for deep abscesses, bone or CNS disease.",
+  p:"Intrinsically resistant to aminoglycosides and polymyxins, and ceftriaxone fails clinically. Labs may misread it as <i>Pseudomonas</i>: tell the lab when you suspect it."},
+ {s:"trop", t:"Scrub typhus / rickettsiae", o:"<i>Orientia tsutsugamushi</i>, <i>Rickettsia</i>",
+  x:[["Treatment","Doxycycline 100 mg PO/IV BID × 7 days"],
+     ["Pregnancy / alternative","Azithromycin 500 mg daily × 3–5 days. Chloramphenicol is an older alternative."]],
+  d:"7 days, or 3 days after defervescence.",
+  p:"Look for the eschar (groin, axilla, waistband). A fast response to doxycycline (24–48 h) supports the diagnosis."}
+];
+var sysSel = "all";
+(function(){
+  $("#sys").innerHTML = '<button type="button" data-s="all" aria-pressed="true">All</button>' +
+    Object.keys(SYS).map(function(k){ return '<button type="button" data-s="'+k+'" aria-pressed="false">'+SYS[k]+'</button>'; }).join("");
+  $("#emp").innerHTML = EMP.map(function(e){
+    return '<article class="syn sys-'+e.s+'" data-sys="'+e.s+'"><header><span class="ic">'+SYS[e.s].split(" ")[0]+'</span><div><h3>'+e.t+'</h3><p>'+e.o+'</p></div></header>'+
+      '<div class="tiers">'+e.x.map(function(t){ return '<div class="tier"><span class="w">'+t[0]+'</span><div class="rx">'+t[1]+'</div></div>'; }).join("")+'</div>'+
+      '<footer><div><span class="k">Duration</span> · '+e.d+'</div><div><span class="k">Pearl</span> · '+e.p+'</div></footer></article>';
+  }).join("");
+  $("#sys").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    sysSel = b.dataset.s;
+    $$("#sys button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    filter();
+  });
+})();
+
+/* ===================== RENAL ===================== */
+/* bands: [lo, hi, label, dose]. A CrCl sitting exactly on a cutoff lights both
+   neighbouring bands, rather than guessing which side the table meant.
+   src S = Stanford 2014 table · G = added, not in that table */
+var INF = 999;
+var RENAL = [
+ {n:"Acyclovir",r:"IV",s:"S",w:"Ideal BW in obesity",b:[[50,INF,">50","HSV 5 mg/kg q8h · encephalitis/zoster 10 mg/kg q8h"],[25,50,"25–50","Same mg/kg dose q12h"],[10,25,"10–25","Same mg/kg dose q24h"],[0,10,"<10","HSV 2.5 mg/kg q24h · encephalitis/zoster 5 mg/kg q24h"]],
+  ihd:"HSV 2.5 mg/kg q24h · encephalitis/zoster 5 mg/kg q24h; after HD on HD days",crrt:"CVVH 5–10 mg/kg q24h · CVVHD/F 5–10 mg/kg q12h (meningoencephalitis/VZV 10 mg/kg q12h)",nt:"Hydrate well: crystal nephropathy. Neurotoxicity in renal failure."},
+ {n:"Acyclovir",r:"PO",s:"S",b:[[25,INF,">25","HSV mucocutaneous 400 mg q8h · VZV 800 mg 5×/day"],[10,25,"10–25","HSV 200 mg q8h · VZV 800 mg q8h"],[0,10,"<10","HSV 200 mg q12h · VZV 800 mg q12h"]],ihd:"As CrCl <10",crrt:"No data"},
+ {n:"Amikacin",r:"IV",s:"S",w:"Ideal BW; adjusted BW if morbidly obese",b:[[60,INF,">60","Conventional 5–7.5 mg/kg q8h · extended-interval 15–20 mg/kg q24h"],[40,60,"40–60","Conventional 5–7.5 mg/kg q12h · extended-interval 15 mg/kg q36h"],[20,40,"20–40","Conventional 5–7.5 mg/kg q24h · extended-interval 15 mg/kg q48h if CrCl >30; not recommended <30"],[0,20,"<20","5 mg/kg load, then by level"]],
+  ihd:"5–7.5 mg/kg post-HD only; consult pharmacy",crrt:"10 mg/kg load, then 7.5 mg/kg q24–48h; consult pharmacy",nt:"Levels: trough 30 min before the 4th dose, peak 30 min after the infusion ends. Extended-interval: peak 35–60, trough <4 (Hartford nomogram). Conventional: peak 25–35 serious / 15–20 UTI; trough <5–8."},
+ {n:"Amoxicillin",r:"PO",s:"S",b:[[30,INF,">30","250–500 mg q8h (alt 875 mg q12h · H. pylori 1 g q12h · procedural ppx 2 g × 1)"],[10,30,"10–30","250–500 mg q12h"],[0,10,"<10","250–500 mg q24h"]],ihd:"250–500 mg q24h",crrt:"No data"},
+ {n:"Amoxicillin-clavulanate",r:"PO",s:"S",b:[[30,INF,">30","250–500 mg q8h or 875 mg q12h · CAP 2 g ER q12h"],[10,30,"10–30","250–500 mg q12h. No 875 mg or ER tablets below CrCl 30."],[0,10,"<10","250–500 mg q24h"]],ihd:"250–500 mg q24h",crrt:"No data"},
+ {n:"Amphotericin B liposomal",r:"IV",s:"S",b:[[0,INF,"Any","3–6 mg/kg/day; no renal change"]],ihd:"No change",crrt:"No change"},
+ {n:"Ampicillin",r:"IV",s:"S",b:[[50,INF,">50","1–2 g q4–6h · meningitis/endocarditis 2 g q4h"],[10,50,"10–50","1–2 g q6–12h · meningitis/endocarditis 2 g q6–12h"],[0,10,"<10","1–2 g q12–24h · meningitis/endocarditis 2 g q12–24h"]],
+  ihd:"1–2 g q12–24h · meningitis/endocarditis 2 g q12–24h",crrt:"CVVH 1–2 g q8–12h · CVVHDF 2 g load, then 1–2 g q6–8h · meningitis/endocarditis 2 g q6h"},
+ {n:"Ampicillin-sulbactam",r:"IV",s:"S",b:[[30,INF,"≥30","1.5–3 g q6h"],[15,30,"15–29","1.5–3 g q12h"],[0,15,"<15","1.5–3 g q24h"]],ihd:"1.5–3 g q12–24h; after HD on HD days",crrt:"3 g load, then 1.5–3 g q6–8h",
+  fl:"CRAB regimens use far higher sulbactam doses (6–9 g/day as 27 g/day ampicillin-sulbactam): not covered by this table. ID consult."},
+ {n:"Azithromycin",r:"IV/PO",s:"S",b:[[0,INF,"Any","500 mg q24h; no renal change"]],ihd:"No change",crrt:"No change"},
+ {n:"Aztreonam",r:"IV",s:"S",b:[[30,INF,"≥30","1–2 g q8h · severe/Pseudomonas 2 g q6–8h"],[10,30,"10–29","1 g q8h · severe 1 g q6–8h"],[0,10,"<10","500 mg q8h · severe 500 mg q6–8h"]],ihd:"1–2 g load, then 500 mg q12h · severe: 1–2 g load, then 500 mg q8h",crrt:"1 g q8h or 2 g q12h"},
+ {n:"Caspofungin",r:"IV",s:"S",b:[[0,INF,"Any","70 mg × 1, then 50 mg q24h; no renal change"]],ihd:"No change",crrt:"No change",nt:"Hepatic: Child–Pugh >7, 70 mg × 1 then 35 mg q24h. On rifampin, phenytoin or other strong inducers: 70 mg q24h."},
+ {n:"Cefazolin",r:"IV",s:"S",b:[[35,INF,"≥35","Mild/moderate 1 g q8h · severe 2 g q8h"],[10,35,"10–34","Mild/moderate 0.5 g q12h · severe 1 g q12h"],[0,10,"<10","1 g q24h"]],ihd:"1 g q24h, after HD on HD days (alt 2 g post-HD only)",crrt:"2 g q12h"},
+ {n:"Cefepime",r:"IV",s:"S",b:[[60,INF,">60","General 1 g q8h or 2 g q12h · CNS/febrile neutropenia 2 g q8h"],[30,60,"30–60","General 1 g q12h or 2 g q24h · CNS/FN 2 g q12h"],[10,30,"10–29","General 1 g q24h · CNS/FN 1 g q12h or 2 g q24h"],[0,10,"<10","General 0.5 g q24h · CNS/FN 1 g q24h"]],
+  ihd:"0.5–1 g q24h, after HD on HD days (alt 1–2 g post-HD only)",crrt:"2 g load, then 1 g q8h or 2 g q12h",fl:"Encephalopathy, myoclonus and non-convulsive status when not renally adjusted. Think of it in any confused patient on cefepime with AKI."},
+ {n:"Ceftazidime",r:"IV",s:"S",b:[[50,INF,">50","1–2 g q8h · severe 2 g q8h"],[30,50,"30–50","1–2 g q12h"],[10,30,"10–29","1–2 g q24h"],[0,10,"<10","1–2 g q48–72h"]],ihd:"0.5–1 g q24h, after HD on HD days (alt 1–2 g q48–72h)",crrt:"2 g load, then 1 g q8h or 2 g q12h",nt:"Melioidosis uses 2 g q6h at normal renal function."},
+ {n:"Ceftazidime-avibactam",r:"IV",s:"G",b:[[50,INF,">50","2.5 g q8h (2-h infusion)"],[30,50,"31–50","1.25 g q8h"],[15,30,"16–30","0.94 g q12h"],[5,15,"6–15","0.94 g q24h"],[0,5,"≤5","0.94 g q48h"]],ihd:"As the ≤15 bands; give after HD on HD days",crrt:"Consult pharmacy"},
+ {n:"Ceftaroline",r:"IV",s:"S",b:[[50,INF,">50","600 mg q12h"],[30,50,"30–50","400 mg q12h"],[15,30,"15–29","300 mg q12h"],[0,15,"<15","200 mg q12h"]],ihd:"200 mg q12h, after HD on HD days",crrt:"No data"},
+ {n:"Ceftriaxone",r:"IV",s:"S",b:[[0,INF,"Any","1–2 g q24h · endocarditis/osteomyelitis 2 g q24h · meningitis, E. faecalis endocarditis 2 g q12h; no renal change"]],ihd:"No change; after HD on HD days",crrt:"No change"},
+ {n:"Cefuroxime",r:"IV",s:"G",b:[[20,INF,">20","750 mg–1.5 g q8h"],[10,20,"10–20","750 mg q12h"],[0,10,"<10","750 mg q24h"]],ihd:"750 mg q24h, after HD",crrt:"Consult pharmacy"},
+ {n:"Ciprofloxacin",r:"IV/PO",s:"S",b:[[50,INF,">50","General 400 mg IV q12h / 500 mg PO q12h · Pseudomonas/severe 400 mg IV q8h / 750 mg PO q12h"],[30,50,"30–50","General: no change · Pseudomonas/severe 400 mg IV q8–12h / 500 mg PO q12h"],[0,30,"<30","400 mg IV q24h / 500 mg PO q24h"]],
+  ihd:"200–400 mg IV q24h / 250–500 mg PO q24h; after HD on HD days",crrt:"400 mg IV q12–24h / 500 mg PO q12–24h",nt:"Separate from Ca, Mg, Fe, Al, Zn and sucralfate (2 h before or 6 h after)."},
+ {n:"Clarithromycin",r:"PO",s:"G",b:[[30,INF,"≥30","500 mg q12h"],[0,30,"<30","250 mg q12h or 500 mg q24h"]],ihd:"As CrCl <30, after HD",crrt:"Consult pharmacy",nt:"Strong CYP3A4 inhibitor: statins, calcium-channel blockers, tacrolimus, colchicine."},
+ {n:"Clindamycin",r:"IV/PO",s:"S",b:[[0,INF,"Any","600–900 mg IV q8h · 150–450 mg PO q6h; no renal change"]],ihd:"No change",crrt:"No change"},
+ {n:"Colistin",r:"IV",s:"S",w:"Expressed as colistin base; ideal BW in obesity",b:[[80,INF,">80","1.25–2.5 mg/kg q12h"],[50,80,"50–79","1.25–1.9 mg/kg q12h"],[30,50,"30–49","2.5 mg/kg q24h"],[10,30,"10–29","1.5 mg/kg q24h"],[0,10,"<10","1.5 mg/kg q24h"]],ihd:"1.5 mg/kg q24h",crrt:"2.5 mg/kg q12–24h",
+  fl:"Superseded: the 2019 international polymyxin consensus gives a loading dose (300 mg colistin base activity ≈ 9 MU CMS) and higher CrCl-adjusted maintenance. Confirm with ID or pharmacy."},
+ {n:"Daptomycin",r:"IV",s:"S",w:"Adjusted BW in obesity",b:[[30,INF,"≥30","SSTI 4–6 mg/kg q24h · bacteremia/endocarditis 6–8 mg/kg q24h · VRE: ID consult"],[0,30,"<30","Same mg/kg dose q48h"]],ihd:"Same dose q48h, after HD on HD days (alt ≥6 mg/kg post-HD only)",crrt:"4–8 mg/kg q48h (alt 8 mg/kg q48h, or 4–6 mg/kg q24h by site and severity)",
+  fl:"Current practice uses 8–10 mg/kg for MRSA bacteremia and 8–12 mg/kg for VRE, above this 2014 table. Weekly CK; hold statins."},
+ {n:"Doxycycline",r:"IV/PO",s:"S",b:[[0,INF,"Any","100 mg q12h; no renal change"]],ihd:"No change",crrt:"No change"},
+ {n:"Ertapenem",r:"IV/IM",s:"S",b:[[30,INF,"≥30","1 g q24h"],[0,30,"<30","500 mg q24h"]],ihd:"500 mg q24h, after HD on HD days",crrt:"1 g q24h"},
+ {n:"Ethambutol",r:"PO",s:"S",w:"Ideal BW",b:[[50,INF,">50","40–55 kg 800 mg · 56–75 kg 1200 mg · 76–90 kg 1600 mg, q24h (max 1600 mg/day)"],[10,50,"10–50","Same dose q24–36h"],[0,10,"<10","Same dose q48h"]],ihd:"Same dose post-HD only",crrt:"Same dose q24–36h",nt:"Optic neuritis: check visual acuity and red-green discrimination at baseline and monthly."},
+ {n:"Fidaxomicin",r:"PO",s:"S",b:[[0,INF,"Any","200 mg q12h × 10 days; no renal change"]],ihd:"No change",crrt:"No change"},
+ {n:"Fluconazole",r:"IV/PO",s:"S",b:[[50,INF,">50","200–400 mg q24h · severe/CNS up to 800 mg q24h · candidemia: 800 mg load"],[10,50,"10–50","50% of the normal dose q24h"],[0,10,"<10","25% of the normal dose q24h"]],ihd:"200–800 mg post-HD only, by indication",crrt:"400–800 mg q24h",nt:"Give the full loading dose; reduce only the maintenance dose."},
+ {n:"Fosfomycin",r:"PO",s:"G",b:[[0,INF,"Any","3 g sachet × 1 (cystitis)"]],ihd:"No change",crrt:"No change"},
+ {n:"Foscarnet",r:"IV",s:"S",kg:true,b:[[0,INF,"mL/min/kg","Dosed on CrCl per kg: see table"]],ihd:"CMV induction: 60–90 mg/kg load post-HD, then 45–60 mg/kg post-HD only",crrt:"No data; dose as for CrCl 10–50",
+  tbl:'<table class="mini"><tr><th>CrCl/kg</th><th>CMV induction</th><th>CMV maintenance</th><th>HSV</th></tr>'+
+   '<tr><td>&gt;1.4</td><td>60 q8h or 90 q12h</td><td>90 or 120 q24h</td><td>40 q12h or 40 q8h</td></tr>'+
+   '<tr><td>&gt;1.0–1.4</td><td>45 q8h or 70 q12h</td><td>70 or 90 q24h</td><td>30 q12h or 30 q8h</td></tr>'+
+   '<tr><td>&gt;0.8–1.0</td><td>50 q12h or 50 q12h</td><td>50 or 65 q24h</td><td>20 q12h or 35 q12h</td></tr>'+
+   '<tr><td>&gt;0.6–0.8</td><td>40 q12h or 80 q24h</td><td>80 or 105 q48h</td><td>35 q24h or 25 q12h</td></tr>'+
+   '<tr><td>&gt;0.5–0.6</td><td>60 q24h or 60 q24h</td><td>60 or 80 q48h</td><td>25 q24h or 40 q24h</td></tr>'+
+   '<tr><td>≥0.4–0.5</td><td>50 q24h or 50 q24h</td><td>50 or 65 q48h</td><td>20 q24h or 35 q24h</td></tr>'+
+   '<tr><td>&lt;0.4</td><td colspan="3">Not recommended</td></tr></table><div class="nt">All mg/kg. Pairs are the two regimens in the source table.</div>'},
+ {n:"Ganciclovir",r:"IV",s:"S",b:[[70,INF,">70","Induction 5 mg/kg q12h · maintenance 5 mg/kg q24h"],[50,70,"50–69","I 2.5 mg/kg q12h · M 2.5 mg/kg q24h"],[25,50,"25–49","I 2.5 mg/kg q24h · M 1.25 mg/kg q24h"],[10,25,"10–24","I 1.25 mg/kg q24h · M 0.625 mg/kg q24h"],[0,10,"<10","I 1.25 mg/kg 3×/week · M 0.625 mg/kg 3×/week"]],
+  ihd:"I 1.25 mg/kg post-HD only · M 0.625 mg/kg post-HD only",crrt:"I 2.5 mg/kg q12–24h · M 1.25–2.5 mg/kg q24h"},
+ {n:"Gentamicin / tobramycin",r:"IV",s:"S",w:"Ideal BW; adjusted BW if obese",b:[[60,INF,">60","Gram-neg 1.7 mg/kg q8h or 4–7 mg/kg q24h (extended-interval) · GP synergy 1 mg/kg q8h"],[40,60,"40–59","GN 1.7 mg/kg q12h or 4–7 mg/kg q36h · synergy 1 mg/kg q12h"],[20,40,"20–39","GN 1.7 mg/kg q24h, or 4–7 mg/kg q48h if CrCl >30 (extended-interval not recommended <30) · synergy 1 mg/kg q24h"],[0,20,"<20","GN 2 mg/kg load, then by level · synergy 1 mg/kg load, then by level"]],
+  ihd:"GN 2 mg/kg load, then 1.5 mg/kg post-HD · synergy 1 mg/kg q48–72h, redose when level <1",crrt:"GN 1.5–2.5 mg/kg q24–48h · synergy 1 mg/kg q24h, then by level",
+  nt:"Goals: GN traditional peak 4–8, trough <1–2; synergy peak 3–5, trough <1. Trough 30 min before the 4th dose, peak 30 min after the infusion. Extended-interval: one random level 8–12 h post-dose on the Hartford nomogram. HD: trough pre-HD. Strep endocarditis: 3 mg/kg q24h option (CrCl >60)."},
+ {n:"Imipenem-cilastatin",r:"IV",s:"S",b:[[50,INF,">50","500 mg q6h · severe/moderately susceptible 1 g q6–8h (max 50 mg/kg/day or 4 g/day)"],[10,50,"10–50","500 mg q8h"],[0,10,"<10","250–500 mg q12h"]],ihd:"250–500 mg q12h",crrt:"500 mg q8h · severe 500 mg q6h",nt:"Seizure risk, higher with renal failure and CNS disease."},
+ {n:"Isoniazid",r:"PO",s:"S",b:[[0,INF,"Any","300 mg q24h; no renal change"]],ihd:"No change; after HD on HD days",crrt:"No change",nt:"Add pyridoxine 25–50 mg daily."},
+ {n:"Levofloxacin",r:"IV/PO",s:"S",b:[[50,INF,"≥50","General 250–500 mg q24h · Pseudomonas/CAP 750 mg q24h"],[20,50,"20–49","General 250–500 mg q48h · Pseudomonas/CAP 750 mg q48h"],[0,20,"<20","General 500 mg × 1, then 250 mg q48h · Pseudomonas/CAP 750 mg × 1, then 500 mg q48h"]],ihd:"As CrCl <20; after HD on HD days",crrt:"750 mg load, then 250–750 mg q24h"},
+ {n:"Linezolid",r:"IV/PO",s:"S",b:[[0,INF,"Any","600 mg q12h; no renal change"]],ihd:"No change; after HD on HD days",crrt:"No change"},
+ {n:"Meropenem",r:"IV",s:"S",b:[[50,INF,">50","Usual (FN, pneumonia, Pseudomonas) 1 g q8h or 500 mg q6h · CF/meningitis 2 g q8h"],[26,50,"26–50","Usual 1 g q12h or 500 mg q6h · CF/meningitis 2 g q12h"],[10,26,"10–25","Usual 0.5 g q8–12h · CF/meningitis 1 g q12h or 0.5 g q8h"],[0,10,"<10","Usual 0.5 g q12–24h · CF/meningitis 0.5 g q12–24h"]],
+  ihd:"500 mg q24h · CF/CNS 1 g q24h; after HD on HD days",crrt:"1 g q8–12h or 500 mg q6–8h · CF/CNS 2 g q12h",nt:"Consider a 3-hour extended infusion for q8h regimens. Drops valproate levels sharply."},
+ {n:"Metronidazole",r:"IV/PO",s:"S",b:[[50,INF,">50","500 mg q6–8h"],[0,50,"≤50","No change (severe hepatic impairment: consider 500 mg q12h)"]],ihd:"500 mg q8h",crrt:"500 mg q6–8h"},
+ {n:"Moxifloxacin",r:"IV/PO",s:"S",b:[[0,INF,"Any","400 mg q24h; no renal change"]],ihd:"No change",crrt:"No change"},
+ {n:"Nafcillin / oxacillin",r:"IV",s:"S",b:[[0,INF,"Any","2 g q4h (mild 1 g q4h); no renal change"]],ihd:"No change",crrt:"No change",nt:"The table lists nafcillin; oxacillin is dosed the same way and also needs no renal adjustment."},
+ {n:"Nitrofurantoin",r:"PO",s:"G",b:[[30,INF,"≥30","Macrocrystals 100 mg q12h × 5 days (cystitis only)"],[0,30,"<30","Avoid: ineffective and toxic"]],ihd:"Avoid",crrt:"Avoid"},
+ {n:"Oseltamivir",r:"PO",s:"S",b:[[30,INF,"≥30","Prophylaxis 75 mg q24h · treatment 75 mg q12h · severe/ICU 150 mg q12h"],[0,30,"<30","Prophylaxis 75 mg q48h · treatment 75 mg q24h · severe/ICU 150 mg q24h"]],ihd:"Treatment/prophylaxis 30 mg after every other session · severe/ICU 60 mg after every other session",crrt:"Prophylaxis 75 mg q24h · treatment 75 mg BID · severe/ICU 150 mg BID",
+  fl:"The current FDA label steps down from CrCl 60: treatment 30 mg q12h at CrCl 30–60, 30 mg q24h at 10–30, and 30 mg after each HD session."},
+ {n:"Penicillin G",r:"IV",s:"S",b:[[50,INF,">50","2–4 MU q4h"],[10,50,"10–50","2–3 MU q4h"],[0,10,"<10","1–2 MU q6h"]],ihd:"Mild 0.5–1 MU q4–6h or 1–2 MU q8–12h · severe 2 MU q4–6h",crrt:"4 MU × 1, then 2–4 MU q4–6h"},
+ {n:"Piperacillin-tazobactam",r:"IV",s:"S",b:[[40,INF,">40","General 3.375 g q6h · Pseudomonas/HAP/severe 4.5 g q6h · extended infusion 3.375–4.5 g q8h over 4 h"],[20,40,"20–40","General 2.25 g q6h · Pseudomonas/severe 3.375 g q6h · extended infusion 3.375–4.5 g q8h over 4 h"],[0,20,"<20","General 2.25 g q8h · Pseudomonas/severe 2.25 g q6h · extended infusion 3.375 g q12h over 4 h"]],
+  ihd:"General 2.25 g q12h · Pseudomonas/pneumonia/severe 2.25 g q8h",crrt:"3.375 g q6h · extended infusion 3.375–4.5 g q8h over 4 h",nt:"More AKI when combined with vancomycin."},
+ {n:"Polymyxin B",r:"IV",s:"G",w:"Total body weight",b:[[0,INF,"Any","2.5 mg/kg (25,000 U/kg) load, then 1.5 mg/kg (15,000 U/kg) q12h; no renal adjustment"]],ihd:"No change",crrt:"No change",nt:"2019 international consensus. Preferred over colistin for systemic infection; colistin for lower UTI. Nephro- and neurotoxic."},
+ {n:"Posaconazole",r:"PO",s:"S",b:[[0,INF,"Any","Tablet: 300 mg BID × 1 day, then 300 mg daily (prophylaxis) · solution: 200 mg TID (prophylaxis)"]],ihd:"No change",crrt:"No change",nt:"Variable levels: check a trough 4–7 days after starting."},
+ {n:"Pyrazinamide",r:"PO",s:"S",w:"Ideal BW",b:[[30,INF,"≥30","40–55 kg 1000 mg · 56–75 kg 1500 mg · 76–90 kg 2000 mg q24h (max 2000 mg/day)"],[0,30,"<30","Same dose 3 times per week"]],ihd:"Same dose after HD only",crrt:"No data",nt:"Hepatotoxic; raises uric acid."},
+ {n:"Rifampin",r:"IV/PO",s:"S",b:[[0,INF,"Any","TB 10 mg/kg q24h (max 600 mg) · endocarditis 300 mg q8h · PJI 300–450 mg q12h; no renal change"]],ihd:"No change",crrt:"No change",nt:"Strong inducer: check every interaction (warfarin, DOACs, tacrolimus, azoles, ART, OCPs)."},
+ {n:"Tigecycline",r:"IV",s:"G",b:[[0,INF,"Any","100 mg load, then 50 mg q12h; no renal adjustment"]],ihd:"No change",crrt:"No change",nt:"Child–Pugh C: 100 mg load, then 25 mg q12h. Nausea is common. FDA all-cause mortality warning."},
+ {n:"TMP-SMX",r:"IV/PO",s:"S",w:"Ideal or adjusted BW in obesity · SS = 80 mg TMP · DS = 160 mg TMP",b:[[30,INF,"≥30","5–10 mg/kg/day TMP ÷ q6–8h · PCP/Stenotrophomonas 15–20 mg/kg/day ÷ q6–8h"],[0,30,"<30","2.5–5 mg/kg/day TMP ÷ q8–12h · PCP/Stenotrophomonas 7.5–10 mg/kg/day ÷ q8–12h"]],
+  ihd:"2.5–5 mg/kg TMP q24h · PCP/Stenotrophomonas 7.5–10 mg/kg q24h; after HD on HD days (alt 5–20 mg/kg TMP post-HD only)",crrt:"5–10 mg/kg/day TMP ÷ q12h · PCP/Stenotrophomonas 10–15 mg/kg/day ÷ q12h",nt:"Raises creatinine by blocking secretion (not a true GFR fall) and potassium. Raises INR on warfarin."},
+ {n:"Valacyclovir",r:"PO",s:"S",b:[[50,INF,">50","VZV 1 g q8h · genital HSV initial 1 g q12h, recurrent 500 mg q12h, suppression 1 g q24h · labialis 2 g q12h × 2 doses"],[30,50,"30–50","VZV 1 g q12h · genital as above · labialis 1 g q12h × 2 doses"],[10,30,"10–29","VZV 1 g q24h · genital initial 1 g q24h, recurrent 500 mg q24h, suppression 500 mg q24–48h · labialis 500 mg q12h × 2 doses"],[0,10,"<10","VZV 500 mg q24h · genital initial 500 mg q24h · labialis 500 mg × 1"]],ihd:"500 mg q24h; after HD on HD days",crrt:"No data"},
+ {n:"Valganciclovir",r:"PO",s:"S",b:[[60,INF,">60","Induction 900 mg q12h · maintenance/prophylaxis 900 mg q24h"],[40,60,"40–59","I 450 mg q12h · M 450 mg q24h"],[25,40,"25–39","I 450 mg q24h · M 450 mg q48h"],[10,25,"10–24","I 450 mg q48h · M 450 mg twice weekly"],[0,10,"<10","Not recommended: use ganciclovir"]],ihd:"Not recommended: use ganciclovir",crrt:"Not recommended: use ganciclovir"},
+ {n:"Vancomycin",r:"IV",s:"S",w:"Actual body weight · load 25–30 mg/kg for severe infection or ICU",b:[[50,INF,">50","15–20 mg/kg q8–12h"],[30,50,"30–49","15–20 mg/kg q24h"],[15,30,"15–29","10–15 mg/kg q24h"],[0,15,"<15","10–15 mg/kg q24–48h"]],
+  ihd:"20 mg/kg load, then 10–15 mg/kg post-HD when the level is <15–20",crrt:"15–25 mg/kg load, then 10–15 mg/kg q24h; level before the 3rd dose",
+  nt:"2014 table targets: trough 10–15 for SSTI, 15–20 for pneumonia, bacteremia, endocarditis, osteomyelitis; trough before the 4th dose. Hold and re-level when creatinine rises.",
+  fl:"Superseded for serious MRSA: the 2020 ASHP/IDSA consensus doses to an <b>AUC/MIC of 400–600</b> (two levels or Bayesian software), not to a 15–20 trough, which adds nephrotoxicity without benefit."},
+ {n:"Vancomycin",r:"PO",s:"S",b:[[0,INF,"Any","C. difficile 125 mg QID × 10 days · fulminant 500 mg QID; no renal change (not absorbed)"]],ihd:"No change",crrt:"No change"},
+ {n:"Voriconazole",r:"IV/PO",s:"S",w:"Adjusted BW in obesity",b:[[0,INF,"Any","IV 6 mg/kg q12h × 2, then 4 mg/kg q12h · PO 400 mg q12h × 2, then 200 mg q12h"]],ihd:"No change to PO; avoid IV",crrt:"No change to PO; avoid IV",
+  nt:"IV to PO 1:1 (200 mg and 50 mg tablets). The IV vehicle (cyclodextrin) accumulates in renal impairment, so prefer PO. Check a trough 4–7 days after a dose change."}
+];
+var R = {sex:"M", unit:recall("abx.unit") || "umol", mode:"crcl"};
+function num(id){ var v = parseFloat($(id).value); return isFinite(v) ? v : null; }
+function cg(age, sex, wt, ht, scr, unit){
+  /* returns {crcl, w, basis} or null */
+  if(!(age > 0 && wt > 0 && scr > 0)) return null;
+  var mg = unit === "umol" ? scr / 88.4 : scr;
+  var w = wt, basis = "actual";
+  if(ht > 0){
+    var ibw = (sex === "F" ? 45.5 : 50) + 2.3 * (ht / 2.54 - 60);
+    if(ibw > 0 && wt >= ibw){
+      if(wt > 1.2 * ibw){ w = ibw + 0.4 * (wt - ibw); basis = "adjusted"; }
+      else { w = ibw; basis = "ideal"; }
+    }
+  }
+  var c = (140 - age) * w / (72 * mg) * (sex === "F" ? 0.85 : 1);
+  return {crcl:c, w:w, basis:basis, mg:mg};
+}
+var CRCL = null, WT = null;
+function calc(){
+  var direct = num("#r-direct"), out = $("#r-out"), why = $("#r-why");
+  var res = cg(num("#r-age"), R.sex, num("#r-wt"), num("#r-ht"), num("#r-scr"), R.unit);
+  WT = num("#r-wt");
+  if(direct !== null){ CRCL = direct; out.innerHTML = Math.round(direct) + "<small>mL/min</small>"; why.textContent = "Entered directly."; }
+  else if(res){
+    CRCL = res.crcl;
+    out.innerHTML = Math.round(res.crcl) + "<small>mL/min</small>";
+    why.textContent = "Using " + res.w.toFixed(1) + " kg (" + res.basis + " weight) and creatinine " + res.mg.toFixed(2) + " mg/dL.";
+  } else { CRCL = null; out.innerHTML = "—<small>mL/min</small>"; why.textContent = "Enter age, weight and creatinine, or type a CrCl directly."; }
+  renderRenal();
+}
+function renderRenal(){
+  var c = CRCL === null ? null : Math.round(CRCL);
+  $("#renal").innerHTML = RENAL.map(function(d){
+    var rows = d.b.map(function(b){
+      var hit = R.mode === "crcl" && c !== null && c >= b[0] && c <= b[1];
+      var lab = b[2] === "Any" || b[2] === "mL/min/kg" ? b[2] : "CrCl " + b[2];
+      return '<div class="lab'+(hit?" hit":"")+'">'+lab+'</div><div class="'+(hit?"hit":"")+'">'+b[3]+'</div>';
+    }).join("") +
+      '<div class="lab dx'+(R.mode==="ihd"?" hit":"")+'">IHD</div><div class="'+(R.mode==="ihd"?"hit":"")+'">'+d.ihd+'</div>'+
+      '<div class="lab dx'+(R.mode==="crrt"?" hit":"")+'">CRRT</div><div class="'+(R.mode==="crrt"?"hit":"")+'">'+d.crrt+'</div>';
+    var kg = d.kg && c !== null && WT ? '<div class="nt">This patient: <b>' + (c / WT).toFixed(2) + ' mL/min/kg</b></div>' : "";
+    return '<article class="drug"><h3>'+d.n+' <span class="rt">'+d.r+'</span> '+
+      (d.s === "S" ? '<span class="tag s">Stanford 2014</span>' : '<span class="tag g">Added</span>')+'</h3>'+
+      (d.w ? '<div class="wt">'+d.w+'</div>' : "")+
+      '<div class="bands">'+rows+'</div>'+ (d.tbl || "") + kg +
+      (d.nt ? '<div class="nt">'+d.nt+'</div>' : "")+
+      (d.fl ? '<div class="flag"><b>Update · </b>'+d.fl+'</div>' : "")+'</article>';
+  }).join("");
+  $("#r-count").textContent = RENAL.length + " entries" + (R.mode === "crcl" && c !== null ? " · highlighted for CrCl " + c : R.mode !== "crcl" ? " · highlighted for " + R.mode.toUpperCase() : "");
+  index("#renal .drug");
+  filter();
+}
+function seg(id, key, after){
+  $(id).addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    R[key] = b.dataset.v;
+    $$(id + " button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    if(after) after();
+    calc();
+  });
+}
+seg("#r-sex", "sex");
+seg("#r-unit", "unit", function(){ store("abx.unit", R.unit); });
+seg("#r-mode", "mode");
+$$("#r-unit button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.v === R.unit ? "true" : "false"); });
+["#r-age","#r-wt","#r-ht","#r-scr","#r-direct"].forEach(function(id){ $(id).addEventListener("input", calc); });
+
+/* ===================== PEARLS ===================== */
+var PEARLS = [
+  ["Penicillins","amoxicillin ampicillin oxacillin nafcillin cloxacillin piperacillin",["Hypersensitivity: see the allergy panel below","Oxacillin/nafcillin: hepatitis, interstitial nephritis, neutropenia with long courses; nafcillin is a vesicant and causes hypokalemia","Ampicillin rash in EBV infection is not an allergy","Piperacillin-tazobactam + vancomycin: more AKI than either alone"]],
+  ["Cephalosporins","cefazolin cefuroxime ceftriaxone ceftazidime cefepime ceftaroline",["Ceftriaxone: biliary pseudolithiasis; no IV calcium co-infusion in neonates","Cefepime: encephalopathy, myoclonus, non-convulsive status when underdosed for renal function","No enterococcal or <i>Listeria</i> activity in any generation","<i>C. difficile</i> risk, highest with 3rd-generation agents"]],
+  ["Carbapenems","meropenem imipenem ertapenem",["Imipenem lowers the seizure threshold more than meropenem","Meropenem (any carbapenem) drops valproate levels within 24 h: switch the antiepileptic","Ertapenem: no <i>Pseudomonas</i>, <i>Acinetobacter</i> or enterococcus","Keep for ESBL and severe nosocomial infection: carbapenem use drives CRE"]],
+  ["Aminoglycosides","gentamicin amikacin tobramycin streptomycin",["Non-oliguric AKI after 5–7 days, usually reversible","Ototoxicity, vestibular more than cochlear, often irreversible","Neuromuscular blockade: caution in myasthenia, after paralytics","Inactive in abscesses and acidic environments; poor lung penetration","Extended-interval dosing is less nephrotoxic; avoid at CrCl &lt;30"]],
+  ["Fluoroquinolones","ciprofloxacin levofloxacin moxifloxacin",["QT prolongation (moxifloxacin most)","Tendinopathy and rupture, more with age over 60, steroids, transplant","Aortic aneurysm/dissection signal; dysglycemia; delirium in the elderly","Chelated by Ca, Mg, Fe, Al, Zn: 2 h before or 6 h after","Masks and breeds resistance in TB: rule out TB before using one for pneumonia"]],
+  ["Macrolides","azithromycin clarithromycin erythromycin",["QT prolongation; torsades with other QT drugs","Clarithromycin and erythromycin: strong CYP3A4 inhibitors (statins, CCBs, colchicine, tacrolimus). Azithromycin much less.","Erythromycin is a prokinetic: GI upset is the rule"]],
+  ["Tetracyclines","doxycycline minocycline tigecycline",["Pill esophagitis: take upright with a full glass of water","Photosensitivity; chelation with cations","Avoid in pregnancy and under 8 years","Doxycycline needs no renal adjustment","Tigecycline: nausea, pancreatitis, low serum levels, mortality warning"]],
+  ["Glycopeptides & lipopeptides","vancomycin daptomycin teicoplanin",["Vancomycin: AKI (dose to AUC 400–600); infusion reaction ('red man'): infuse 1 g over ≥1 h, slow it down rather than stop","Daptomycin: CK rise and myopathy, check weekly and hold statins; eosinophilic pneumonia; inactivated by surfactant","Vancomycin is inferior to β-lactams for MSSA"]],
+  ["Oxazolidinones","linezolid tedizolid",["Myelosuppression (thrombocytopenia) after about 2 weeks: weekly CBC","Serotonin syndrome with SSRIs, SNRIs, MAOIs","Lactic acidosis; peripheral and optic neuropathy with long courses; hypoglycemia","100% oral bioavailability"]],
+  ["Lincosamides","clindamycin",["Highest <i>C. difficile</i> risk of any antibiotic","Inducible MLS<sub>B</sub> resistance in staph: trust it only if the D-test is negative","Protein synthesis inhibitor: suppresses toxin in GAS and <i>S. aureus</i> necrotising infection"]],
+  ["Sulfonamides","tmp-smx trimethoprim sulfamethoxazole cotrimoxazole",["Hyperkalemia (amiloride-like), worse with ACEi/ARB and CKD","Creatinine rises from blocked secretion, not GFR loss","Marrow suppression, SJS/TEN, hepatitis, aseptic meningitis","Warfarin: INR climbs; sulfonylureas: hypoglycemia"]],
+  ["Nitroimidazoles","metronidazole tinidazole",["Peripheral neuropathy and cerebellar toxicity with long courses","Metallic taste; disulfiram-like reaction is often cited but weakly supported","Raises INR on warfarin"]],
+  ["Polymyxins","colistin polymyxin b",["Nephrotoxicity in up to half of patients; neurotoxicity, paresthesias, neuromuscular blockade","Colistin is given as a prodrug (CMS) that the kidney clears: use it for UTI","Polymyxin B is not renally cleared: preferred for bloodstream and pneumonia","Always in combination for CRE, CRAB"]],
+  ["Urinary agents","nitrofurantoin fosfomycin",["Nitrofurantoin: bladder levels only, no use in pyelonephritis or bacteremia; avoid CrCl &lt;30; pulmonary fibrosis and hepatitis with long-term use","Fosfomycin: single 3 g dose for cystitis; covers ESBL and VRE in urine"]],
+  ["Anti-TB (HRZE)","isoniazid rifampin pyrazinamide ethambutol tuberculosis",["Isoniazid: hepatitis, peripheral neuropathy (give pyridoxine)","Rifampin: orange secretions, hepatitis, major inducer of CYP3A4 and P-gp","Pyrazinamide: hepatotoxic, hyperuricemia, arthralgia","Ethambutol: optic neuritis; check acuity and colour vision","FDC weight bands (2HRZE/4HR): 25–37 kg 2 tabs · 38–54 kg 3 · 55–70 kg 4 · &gt;70 kg 5"]]
+];
+$("#pearls").innerHTML = PEARLS.map(function(p){
+  return '<div class="card pearl" data-q="'+p[1]+'"><h3>'+p[0]+'</h3><ul>'+p[2].map(function(x){ return "<li>"+x+"</li>"; }).join("")+"</ul></div>";
+}).join("");
+var BIO = [["Linezolid",100],["Levofloxacin",99],["Metronidazole",100],["TMP-SMX",95],["Doxycycline",93],["Fluconazole",90],["Moxifloxacin",90],["Clindamycin",90],["Cephalexin",90],["Amoxicillin",80],["Ciprofloxacin",70],["Cefuroxime axetil",50],["Azithromycin",37],["Vancomycin PO",0]];
+$("#bio").innerHTML = BIO.map(function(b){
+  return '<span>'+b[0]+(b[1]===0?' <span style="color:var(--fg-faint)">(gut only)</span>':'')+'</span><span style="display:flex;align-items:center;gap:8px"><span class="bar-mini"><i style="width:'+b[1]+'%"></i></span><span style="font:600 12px var(--font-data);width:34px;text-align:right">'+b[1]+'%</span></span>';
+}).join("");
+
+/* ===================== WHONET ===================== */
+var CODES = [
+ ["Penicillins & β-lactamase inhibitors",[["PEN","Penicillin G"],["AMP","Ampicillin"],["AMX","Amoxicillin"],["AMC","Amoxicillin-clavulanate"],["SAM","Ampicillin-sulbactam"],["OXA","Oxacillin (MRSA screen)"],["CLO","Cloxacillin"],["NAF","Nafcillin"],["PIP","Piperacillin"],["TZP","Piperacillin-tazobactam"],["TCC","Ticarcillin-clavulanate"]]],
+ ["Cephalosporins",[["CZO","Cefazolin"],["CEP","Cephalothin"],["LEX","Cephalexin"],["CXM","Cefuroxime (IV)"],["CXA","Cefuroxime axetil (PO)"],["FOX","Cefoxitin (MRSA screen)"],["CTX","Cefotaxime"],["CRO","Ceftriaxone"],["CAZ","Ceftazidime"],["CFP","Cefoperazone"],["CSL","Cefoperazone-sulbactam"],["CFM","Cefixime"],["CPD","Cefpodoxime"],["FEP","Cefepime"],["CZA","Ceftazidime-avibactam"],["CZT","Ceftolozane-tazobactam"],["FDC","Cefiderocol"]]],
+ ["Carbapenems & monobactam",[["IPM","Imipenem"],["MEM","Meropenem"],["ETP","Ertapenem"],["ATM","Aztreonam"]]],
+ ["Aminoglycosides",[["GEN","Gentamicin"],["GEH","Gentamicin high-level (synergy screen)"],["AMK","Amikacin"],["TOB","Tobramycin"],["STR","Streptomycin"],["STH","Streptomycin high-level"]]],
+ ["Quinolones",[["NAL","Nalidixic acid (Salmonella FQ screen)"],["CIP","Ciprofloxacin"],["LVX","Levofloxacin"],["MFX","Moxifloxacin"],["OFX","Ofloxacin"],["NOR","Norfloxacin"]]],
+ ["Macrolides, tetracyclines, others",[["ERY","Erythromycin (D-test pair)"],["AZM","Azithromycin"],["CLR","Clarithromycin"],["CLI","Clindamycin"],["TCY","Tetracycline"],["DOX","Doxycycline"],["MNO","Minocycline"],["TGC","Tigecycline"],["CHL","Chloramphenicol"],["SXT","Trimethoprim-sulfamethoxazole"],["NIT","Nitrofurantoin"],["FOS","Fosfomycin"],["MTR","Metronidazole"],["FUS","Fusidic acid"],["MUP","Mupirocin"]]],
+ ["Anti-Gram-positive & last-line",[["VAN","Vancomycin"],["TEC","Teicoplanin"],["LNZ","Linezolid"],["DAP","Daptomycin"],["QDA","Quinupristin-dalfopristin"],["RIF","Rifampin"],["COL","Colistin"],["POL","Polymyxin B"]]],
+ ["Antifungal & anti-TB",[["FLU","Fluconazole"],["ITR","Itraconazole"],["AMB","Amphotericin B"],["FCT","5-Fluorocytosine"],["INH","Isoniazid"],["RIF","Rifampin"],["PZA","Pyrazinamide"],["ETH","Ethambutol"]]]
+];
+$("#codes").innerHTML = CODES.map(function(g){
+  return '<div><h2 class="sec" style="margin-top:4px">'+g[0]+'</h2><table class="codes">'+g[1].map(function(c){
+    return '<tr data-q="'+c[0].toLowerCase()+" "+c[1].toLowerCase()+'"><td>'+c[0]+'</td><td>'+c[1]+'</td></tr>';
+  }).join("")+'</table></div>';
+}).join("");
+
+/* ===================== search + panes ===================== */
+function index(sel){
+  $$(sel).forEach(function(el){
+    el.dataset.t = (el.textContent + " " + (el.dataset.q || "")).toLowerCase().replace(/\s+/g, " ");
+  });
+}
+/* searchable units per pane */
+var UNITS = {
+  map:"#p-map .ladder li, #p-map #cov .card, #p-map #intr li",
+  spec:"#spec tr.row",
+  emp:"#emp .syn",
+  renal:"#renal .drug",
+  drugs:"#p-drugs .card",
+  codes:"#codes tr"
+};
+function prep(){
+  index(UNITS.map); index(UNITS.emp); index(UNITS.drugs); index(UNITS.codes);
+  /* spectrum rows search their caveat too */
+  $$("#spec tr.row").forEach(function(tr){
+    tr.dataset.t = (tr.textContent + " " + tr.nextElementSibling.textContent).toLowerCase();
+  });
+}
+function norm(s){ return s.toLowerCase().replace(/[\u2010-\u2015]/g, "-").replace(/\s+/g, " ").trim(); }
+function filter(){
+  var q = norm($("#q").value), terms = q ? q.split(" ") : [];
+  $("#qx").hidden = !q;
+  Object.keys(UNITS).forEach(function(p){
+    var n = 0;
+    $$(UNITS[p]).forEach(function(el){
+      var t = (el.dataset.t || "").replace(/[\u2010-\u2015]/g, "-");
+      var ok = terms.every(function(w){ return t.indexOf(w) >= 0; });
+      if(p === "emp" && sysSel !== "all" && el.dataset.sys !== sysSel) ok = false;
+      el.hidden = !ok;
+      if(p === "spec"){ var nt = el.nextElementSibling; if(!ok) nt.hidden = true; else if(el.classList.contains("open")) nt.hidden = false; }
+      if(ok) n++;
+    });
+    var ct = $('nav.panes button[data-p="'+p+'"] .ct');
+    ct.hidden = !q; ct.textContent = n;
+    var pane = $("#p-" + p);
+    var empty = pane.querySelector(".empty");
+    if(!empty){ empty = document.createElement("div"); empty.className = "empty"; pane.appendChild(empty); }
+    empty.hidden = !(q && n === 0);
+    empty.textContent = 'Nothing here matches "' + $("#q").value.trim() + '". The counts on the tabs above show where it does.';
+  });
+  /* hide spectrum group headers whose rows are all filtered out */
+  $$("#spec tr.grp").forEach(function(g){
+    var r = g.nextElementSibling, any = false;
+    while(r && !r.classList.contains("grp")){ if(r.classList.contains("row") && !r.hidden) any = true; r = r.nextElementSibling; }
+    g.hidden = !any;
+  });
+  /* map: steps strip only when not searching */
+  $$("[data-static]").forEach(function(s){ s.hidden = !!q; });
+  $$("#p-map h2.sec").forEach(function(h){ h.hidden = !!q; });
+}
+var PANES = ["map","spec","emp","renal","drugs","codes"];
+function show(p, push){
+  if(PANES.indexOf(p) < 0) p = "map";
+  PANES.forEach(function(x){
+    $("#p-" + x).hidden = x !== p;
+    $('nav.panes button[data-p="'+x+'"]').setAttribute("aria-selected", x === p ? "true" : "false");
+  });
+  store("abx.pane", p);
+  if(push) history.replaceState(null, "", "#" + p);
+  var b = $('nav.panes button[data-p="'+p+'"]');
+  if(b.scrollIntoView) b.scrollIntoView({block:"nearest", inline:"nearest"});
+}
+$("nav.panes").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  show(b.dataset.p, true); window.scrollTo(0, 0);
+});
+$("#q").addEventListener("input", filter);
+$("#qx").addEventListener("click", function(){ $("#q").value = ""; filter(); $("#q").focus(); });
+addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+
+/* ===================== theme + boot ===================== */
+function syncTheme(){
+  var cur = document.documentElement.getAttribute("data-theme");
+  $("#btn-theme").textContent = "Theme · " + (cur === "dark" ? "Dark" : cur === "light" ? "Light" : "Auto");
+}
+$("#btn-theme").addEventListener("click", function(){
+  var r = document.documentElement, cur = r.getAttribute("data-theme");
+  var next = cur === "dark" ? "light" : cur === "light" ? "" : (matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark");
+  if(next) r.setAttribute("data-theme", next); else r.removeAttribute("data-theme");
+  store("abx.theme", next); syncTheme();
+});
+var th = recall("abx.theme"); if(th) document.documentElement.setAttribute("data-theme", th);
+syncTheme();
+
+prep();
+calc();
+var start = location.hash.slice(1);
+show(PANES.indexOf(start) >= 0 ? start : (recall("abx.pane") || "map"));
+
+window.ABX = {cg:cg, RENAL:RENAL, SPEC:SPEC, EMP:EMP, COLS:COLS};
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+  addEventListener("load", function(){
+    navigator.serviceWorker.register("../sw.js").then(function(reg){ reg.update(); }).catch(function(){});
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(!hadController || reloaded) return;
+    reloaded = true; location.reload();
+  });
+}
+</script>
+</body>
+</html>

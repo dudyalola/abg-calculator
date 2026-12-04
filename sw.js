@@ -1,12 +1,13 @@
-/* Caches the shell, the ABG calculator (abg/) and preop (preop/) so they open
+/* Caches the shell, the ABG calculator (abg/), preop (preop/) and the
+   antibiotic guide (abx/) so they open
    with no signal. The calendar (../opd-calendar/) sits outside this scope and
    is cached by its own service worker, which registers the first time the
    shell loads it.
    Pages are network-first (a new version lands on the next launch with signal),
    keyed by their own URL so abg/ and preop/ never overwrite the shell.
    Bump CACHE whenever the asset list changes. */
-const CACHE = "abg-v4";
-const ASSETS = ["./", "./preop/", "./abg/", "./manifest.webmanifest",
+const CACHE = "abg-v5";
+const ASSETS = ["./", "./preop/", "./abg/", "./abx/", "./manifest.webmanifest",
                 "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png",
                 "./abg/manifest.webmanifest", "./abg/icon-192.png", "./abg/icon-512.png"];
 
@@ -21,7 +22,7 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
-/* "./" and "./index.html" are the same page; so are "abg/" and "abg/index.html" */
+/* "./" and "./index.html" are the same page; so are "abg/" and "abg/index.html", etc. */
 function key(url) {
   const u = new URL(url);
   u.search = ""; u.hash = "";
