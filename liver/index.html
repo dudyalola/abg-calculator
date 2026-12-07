@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Liver">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icon-192.png">
+<style>
+  :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+  body{margin:0;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;}
+  img{max-width:100%;}
+  [hidden]{display:none!important;}
+</style>
+<title>MELD-Na &amp; Child-Pugh</title>
+<style>
+/* Shared with the ABG tab (abg/index.html) so the two read as one app: on wide
+   screens the input panel is a sticky left rail and the worked steps run down
+   the right; on a phone the answer sits in a dock at the thumb. */
+:root{
+  --bg:#f5f5f2; --surface:#ffffff; --surface-2:#eceae5; --line:#d8d6cf;
+  --fg:#17191d; --fg-dim:#5b6066; --fg-faint:#8b9097;
+  --accent:#216b7a; --accent-soft:#dceaed;
+  --acid:#b0443a; --acid-soft:#f7e3e0;
+  --alk:#3a559b; --alk-soft:#e0e5f5;
+  --ok:#3f7347; --ok-soft:#e2eee3;
+  --warn:#9a6713; --warn-soft:#f7ecd6;
+  --crit:#99231f;
+  --font-ui:"Avenir Next","Avenir","Helvetica Neue",-apple-system,system-ui,sans-serif;
+  --font-cond:"Avenir Next Condensed","Avenir Next","Helvetica Neue",sans-serif;
+  --font-data:Menlo,Monaco,ui-monospace,"SF Mono",monospace;
+  --font-prose:Charter,"Iowan Old Style",Georgia,serif;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --surface:#181b21; --surface-2:#21252d; --line:#30353e;
+  --fg:#e7e9ec; --fg-dim:#a3a9b2; --fg-faint:#767d87;
+  --accent:#63b4c6; --accent-soft:#17323a;
+  --acid:#e8786a; --acid-soft:#3a1f1c;
+  --alk:#8aa4e4; --alk-soft:#1d2440;
+  --ok:#78b981; --ok-soft:#182a1c;
+  --warn:#d9a44a; --warn-soft:#33260f;
+  --crit:#f0786f;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#181b21; --surface-2:#21252d; --line:#30353e;
+  --fg:#e7e9ec; --fg-dim:#a3a9b2; --fg-faint:#767d87;
+  --accent:#63b4c6; --accent-soft:#17323a;
+  --acid:#e8786a; --acid-soft:#3a1f1c;
+  --alk:#8aa4e4; --alk-soft:#1d2440;
+  --ok:#78b981; --ok-soft:#182a1c;
+  --warn:#d9a44a; --warn-soft:#33260f;
+  --crit:#f0786f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font:15px/1.5 var(--font-ui);
+  -webkit-text-size-adjust:100%;
+  padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+img{max-width:100%}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* ---------- masthead ---------- */
+/* the masthead is read once; the verdict is read every time, so the title
+   gives up its height and the provenance sentence moves to the footer */
+header.mast{
+  display:flex;align-items:center;gap:10px 16px;
+  padding-block:13px 11px;border-bottom:1px solid var(--line);margin-bottom:14px;
+}
+.mast h1{
+  margin:0;font-family:var(--font-cond);font-size:21px;font-weight:600;
+  letter-spacing:.02em;line-height:1;flex:1 1 auto;min-width:0;white-space:nowrap;
+}
+.mast-actions{display:flex;gap:8px;flex-shrink:0}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+@media (min-width:980px){
+  .shell{grid-template-columns:378px minmax(0,1fr);gap:22px}
+  .rail{position:sticky;top:max(8px,env(safe-area-inset-top,0px));max-height:calc(100dvh - 16px);overflow-y:auto;padding-right:4px}
+}
+.rail,.results{min-width:0;display:flex;flex-direction:column;gap:14px}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px}
+/* the five steps are one worked solution, not five widgets, so they share one
+   frame and are divided by rules — five borders and five gaps of chrome gone */
+.steps{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.step{padding:13px 15px}
+.step+.step{border-top:1px solid var(--line)}
+.card>h2,.step>h2{
+  margin:0 0 10px;font-family:var(--font-cond);font-size:12px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint);
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+}
+.step>h2{margin-bottom:8px}
+.card>h2 .n,.step>h2 .n{
+  font-family:var(--font-data);font-size:11px;color:var(--accent);
+  border:1px solid var(--accent);border-radius:3px;padding:1px 5px;letter-spacing:0;
+}
+.card>h2 .hint,.step>h2 .hint{margin-left:auto;letter-spacing:0;text-transform:none;font-family:var(--font-ui);font-size:11px;color:var(--fg-faint)}
+
+/* ---------- form ---------- */
+fieldset{border:0;margin:0 0 14px;padding:0}
+fieldset:last-of-type{margin-bottom:0}
+legend{
+  font-family:var(--font-cond);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--fg-faint);padding:0 0 6px;
+}
+.grid{display:grid;gap:9px;align-items:end}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:430px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0;justify-content:flex-end}
+/* labels wrap rather than truncate: the unit is part of the label, and the
+   ellipsis was eating it in the narrow four-up rows. Inputs stay bottom-aligned. */
+.f label{font-size:11px;color:var(--fg-dim);font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.f label .u{color:var(--fg-faint);font-weight:400}
+.f input,.f select{
+  width:100%;font:15px/1.2 var(--font-data);font-variant-numeric:tabular-nums;
+  padding:8px 8px;border:1px solid var(--line);border-radius:7px;
+  background:var(--bg);color:var(--fg);min-width:0;
+}
+.f select{font-family:var(--font-ui);font-size:14px}
+.f input:focus-visible,.f select:focus-visible,button:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:1px
+}
+.f input::placeholder{color:var(--fg-faint)}
+.f input.bad{border-color:var(--crit)}
+.f input[readonly]{color:var(--fg-dim)}
+.f textarea#paste{
+  width:100%;font:14px/1.35 var(--font-data);padding:8px;border:1px solid var(--line);border-radius:7px;
+  background:var(--bg);color:var(--fg);resize:vertical;min-height:2.6em;
+}
+.f textarea#paste:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.paste-note{font-size:11px;color:var(--fg-faint);margin-top:4px;min-height:1.3em}
+.paste-note.warn{color:var(--crit)}
+
+/* FiO2 is one control, not three fields: the value, and the delivery mode that
+   derives it. Flow appears only for the two modes that are computed from it. */
+.combo{display:flex;max-width:264px;border:1px solid var(--line);border-radius:7px;background:var(--bg);overflow:hidden}
+.combo input{flex:0 0 70px;width:70px;border:0;border-radius:0;background:transparent}
+.combo select{flex:1 1 auto;border:0;border-radius:0;border-left:1px solid var(--line);background:transparent;min-width:0}
+.combo:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.combo input:focus-visible,.combo select:focus-visible{outline:none}
+#o2row.one{grid-template-columns:1fr}
+
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{
+  flex:1;border:0;background:var(--bg);color:var(--fg-dim);
+  font:12px/1 var(--font-ui);font-weight:500;padding:9px 4px;cursor:pointer;min-width:0;
+}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+
+button.btn{
+  font:12px/1 var(--font-ui);font-weight:600;letter-spacing:.02em;
+  padding:9px 12px;border-radius:7px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--fg);cursor:pointer;
+}
+button.btn:hover{border-color:var(--accent);color:var(--accent)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.btn.primary:hover{color:#fff;filter:brightness(1.08)}
+button.btn.ghost{background:transparent}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* ---------- verdict ---------- */
+.verdict{
+  background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--fg-faint);
+  border-radius:var(--r);padding:14px 15px;
+}
+.verdict[data-side="acid"]{border-left-color:var(--acid);background:linear-gradient(90deg,var(--acid-soft),var(--surface) 55%)}
+.verdict[data-side="alk"]{border-left-color:var(--alk);background:linear-gradient(90deg,var(--alk-soft),var(--surface) 55%)}
+.verdict[data-side="ok"]{border-left-color:var(--ok);background:linear-gradient(90deg,var(--ok-soft),var(--surface) 55%)}
+.verdict .kicker{
+  font-family:var(--font-cond);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--fg-faint);margin-bottom:5px;
+}
+.verdict .dx{
+  font-family:var(--font-cond);font-size:clamp(20px,5.2vw,28px);font-weight:600;
+  line-height:1.12;text-wrap:balance;margin:0;
+}
+.verdict .dx .plus{color:var(--fg-dim);font-weight:500}
+.verdict .why{margin:8px 0 0;font-family:var(--font-prose);font-size:14px;color:var(--fg-dim);max-width:62ch}
+
+/* ---------- strip of primitive values ---------- */
+.strip{display:flex;flex-wrap:wrap;gap:1px;margin-top:12px;background:var(--line);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.strip .cell{flex:1 1 86px;min-width:0;background:var(--surface);padding:7px 9px}
+.strip .cell .k{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-faint);font-family:var(--font-cond)}
+.strip .cell .v{font-family:var(--font-data);font-size:15px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px}
+.strip .cell .v .ar{font-size:12px}
+.strip .cell[data-t="acid"] .v{color:var(--acid)}
+.strip .cell[data-t="alk"] .v{color:var(--alk)}
+.strip .cell[data-t="ok"] .v{color:var(--fg)}
+
+/* the chart line belongs to the verdict — what it is and what to write, one
+   block, one glance, no second card frame between them */
+.lineblock{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.lineblock .lhead{
+  font-family:var(--font-cond);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--fg-faint);margin-bottom:6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;
+}
+.lineblock .lhead span{letter-spacing:0;text-transform:none;font-family:var(--font-ui)}
+.lineblock .row-btns{margin-top:9px}
+
+/* ---------- step body ---------- */
+.lines{display:flex;flex-direction:column;gap:9px}
+.ln{display:grid;grid-template-columns:132px minmax(0,1fr);gap:4px 12px;align-items:baseline}
+@media (max-width:560px){.ln{grid-template-columns:1fr;gap:1px}}
+.ln>.t{font-size:11.5px;color:var(--fg-faint);font-family:var(--font-cond);letter-spacing:.05em;text-transform:uppercase}
+.ln>.d{min-width:0}
+.calc{font-family:var(--font-data);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--fg-dim);overflow-x:auto;white-space:nowrap;padding-bottom:1px}
+.calc b{color:var(--fg);font-weight:600}
+.said{font-size:14px}
+.said strong{font-weight:600}
+.tag{
+  display:inline-block;font:11px/1 var(--font-ui);font-weight:600;letter-spacing:.03em;
+  padding:4px 7px;border-radius:5px;vertical-align:1px;
+}
+.tag.acid{background:var(--acid-soft);color:var(--acid)}
+.tag.alk{background:var(--alk-soft);color:var(--alk)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.flat{background:var(--surface-2);color:var(--fg-dim)}
+.note{font-family:var(--font-prose);font-size:13px;color:var(--fg-dim);margin:0}
+.note.flag{
+  border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--fg);
+  padding:7px 10px;border-radius:0 6px 6px 0;font-family:var(--font-ui);font-size:12.5px;
+}
+.empty{font-family:var(--font-prose);font-style:italic;color:var(--fg-faint);font-size:13.5px;margin:0}
+
+/* ---------- chart line ---------- */
+.chartline{
+  font-family:var(--font-data);font-size:12.5px;line-height:1.65;
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;
+  padding:10px 11px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;
+  font-variant-numeric:tabular-nums;
+}
+.chartline .seg-int{color:var(--accent)}
+.chartline .seg-cmp{color:var(--fg-dim)}
+
+/* ---------- history ---------- */
+.hist{display:flex;flex-direction:column;gap:8px}
+.hrec{
+  border:1px solid var(--line);border-radius:7px;background:var(--bg);
+  padding:8px 10px;display:flex;gap:10px;align-items:flex-start;
+}
+.hrec .body{flex:1;min-width:0}
+.hrec .who{font-family:var(--font-cond);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.hrec .line{font-family:var(--font-data);font-size:11.5px;color:var(--fg-dim);word-break:break-word}
+.hrec .acts{display:flex;gap:4px;flex-shrink:0}
+.hrec .acts button{
+  border:1px solid var(--line);background:var(--surface);color:var(--fg-dim);
+  border-radius:5px;font:10px/1 var(--font-ui);font-weight:600;padding:5px 6px;cursor:pointer
+}
+.hrec .acts button:hover{color:var(--accent);border-color:var(--accent)}
+.privacy{font-size:11.5px;color:var(--fg-faint);font-family:var(--font-prose);font-style:italic;margin:10px 0 0}
+
+/* ---------- reference ---------- */
+details.ref{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.ref>summary{
+  cursor:pointer;padding:12px 15px;font-family:var(--font-cond);font-size:12px;
+  font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint);
+}
+details.ref[open]>summary{border-bottom:1px solid var(--line);color:var(--accent)}
+details.ref .inner{padding:14px 15px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(248px,1fr))}
+.ref h3{margin:0 0 7px;font-size:12px;font-family:var(--font-cond);letter-spacing:.07em;text-transform:uppercase;color:var(--fg)}
+.ref table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.ref table th,.ref table td{text-align:left;padding:3px 7px 3px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ref table th{color:var(--fg-faint);font-weight:500;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.ref table td.n{font-family:var(--font-data)}
+.ref ul{margin:0;padding-left:1.1em;font-size:12.5px;color:var(--fg-dim)}
+.ref ul li{margin-bottom:2px}
+.ref ul li b{color:var(--fg);font-weight:600}
+.ref p{margin:0 0 7px;font-size:12.5px;color:var(--fg-dim);font-family:var(--font-prose)}
+.scroller{overflow-x:auto}
+
+footer.src{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--fg-faint);font-family:var(--font-prose)}
+footer.src p{margin:0 0 4px}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  background:var(--fg);color:var(--bg);font:12px/1 var(--font-ui);font-weight:600;
+  padding:10px 16px;border-radius:20px;z-index:50;pointer-events:none;
+  opacity:0;transition:opacity .18s;
+}
+.toast.on{opacity:1}
+
+/* ---------- phone dock ---------- */
+/* On a phone the whole form sits above the answer, so the answer comes to the
+   thumb instead: the named disorder and Copy line, visible while typing. */
+.dock{display:none}
+@media (max-width:979px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    display:flex;align-items:center;gap:10px;
+    border-top:1px solid var(--line);background:var(--surface);
+    padding:9px max(14px,env(safe-area-inset-left,0px)) calc(9px + env(safe-area-inset-bottom,0px));
+  }
+  .dock .dx{
+    flex:1 1 auto;min-width:0;margin:0;
+    font-family:var(--font-cond);font-size:14px;font-weight:600;line-height:1.2;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .dock[data-side="acid"] .dx{color:var(--acid)}
+  .dock[data-side="alk"] .dx{color:var(--alk)}
+  .dock[data-side="ok"]   .dx{color:var(--ok)}
+  .dock .btn{flex:0 0 auto}
+}
+
+/* ---------- touch sizing ---------- */
+/* 16px keeps iOS from zooming the page on focus; 44px is the tap floor. */
+@media (pointer:coarse){
+  .f input,.f select,.combo input,.combo select{font-size:16px;min-height:44px}
+  .seg button{min-height:44px;font-size:13px}
+  button.btn,select.btn{min-height:44px;padding-inline:14px}
+  .hrec .acts button{min-width:40px;min-height:40px;font-size:12px}
+  details.ref>summary{padding-block:15px}
+}
+
+/* ---------- installed-app mode ---------- */
+@media (display-mode: standalone), (display-mode: fullscreen){
+  body{overscroll-behavior-y:none}
+  header.mast{padding-block:10px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* ---------- liver-only additions ----------
+   Same look as the ABG tab; colour here runs by severity instead of litmus:
+   green (low), amber (intermediate), red (high). */
+.verdict[data-side="mid"]{border-left-color:var(--warn);background:linear-gradient(90deg,var(--warn-soft),var(--surface) 55%)}
+.verdict[data-side="hi"]{border-left-color:var(--acid);background:linear-gradient(90deg,var(--acid-soft),var(--surface) 55%)}
+.strip .cell[data-t="mid"] .v{color:var(--warn)}
+.strip .cell[data-t="hi"] .v{color:var(--acid)}
+.strip .cell[data-t="lo"] .v{color:var(--ok)}
+.strip .cell[data-t="dim"] .v{color:var(--fg-faint)}
+.tag.hi{background:var(--acid-soft);color:var(--acid)}
+.tag.mid{background:var(--warn-soft);color:var(--warn)}
+.tag.lo{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:979px){
+  .dock[data-side="mid"] .dx{color:var(--warn)}
+  .dock[data-side="hi"] .dx{color:var(--acid)}
+}
+.seg.three button{font-size:11.5px}
+.unitnote{font-size:11px;color:var(--fg-faint);margin-top:6px;min-height:1.3em;font-family:var(--font-ui)}
+
+/* Child-Pugh points table: the matched cell in each row is filled */
+table.ctp{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.ctp th,table.ctp td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ctp th{color:var(--fg-faint);font-weight:500;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-family:var(--font-cond)}
+table.ctp td.p{font-family:var(--font-data);text-align:right;width:2.5em}
+table.ctp td.c{color:var(--fg-faint)}
+table.ctp td.c.on{color:var(--fg);background:var(--accent-soft);font-weight:600;border-radius:4px}
+table.ctp tr.tot td{border-bottom:0;font-weight:600}
+.scroller{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <h1>MELD-Na &amp; Child-Pugh</h1>
+  <div class="mast-actions">
+    <button class="btn ghost" id="btn-theme" type="button">Theme</button>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ============ INPUT RAIL ============ -->
+  <div class="rail">
+    <section class="card">
+      <h2>Values <span class="hint" id="src-note"></span></h2>
+
+      <fieldset>
+        <legend>Paste a line</legend>
+        <div class="f">
+          <label for="paste">Type or paste the labs as charted — fills the boxes below</label>
+          <textarea id="paste" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"
+            placeholder="TB 3.2 INR 1.8 Crea 110 Na 129 Alb 28 mild ascites HE gr 1 58M"></textarea>
+          <div class="paste-note" id="paste-note" aria-live="polite"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Labs</legend>
+        <div class="grid g3">
+          <div class="f"><label for="tb">Total bilirubin <span class="u">mg/dL or µmol/L</span></label><input id="tb" inputmode="decimal" placeholder="3.2"></div>
+          <div class="f"><label for="inr">INR</label><input id="inr" inputmode="decimal" placeholder="1.8"></div>
+          <div class="f"><label for="cr">Creatinine <span class="u">µmol/L or mg/dL</span></label><input id="cr" inputmode="decimal" placeholder="110"></div>
+        </div>
+        <div class="grid g2" style="margin-top:9px">
+          <div class="f"><label for="na">Na <span class="u">meq/L</span></label><input id="na" inputmode="decimal" placeholder="129"></div>
+          <div class="f"><label for="alb">Albumin <span class="u">g/L or g/dL</span></label><input id="alb" inputmode="decimal" placeholder="28"></div>
+        </div>
+        <div class="unitnote" id="unitnote" aria-live="polite"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Clinical <span style="text-transform:none;letter-spacing:0">(Child-Pugh)</span></legend>
+        <div class="grid" style="grid-template-columns:1fr">
+          <div class="f"><label>Ascites</label>
+            <div class="seg three" data-k="asc" role="group" aria-label="Ascites">
+              <button type="button" data-v="1">None</button>
+              <button type="button" data-v="2">Mild / diuretic-controlled</button>
+              <button type="button" data-v="3">Moderate–tense</button>
+            </div>
+          </div>
+          <div class="f"><label>Hepatic encephalopathy</label>
+            <div class="seg three" data-k="he" role="group" aria-label="Hepatic encephalopathy">
+              <button type="button" data-v="1">None</button>
+              <button type="button" data-v="2">Grade 1–2 / on lactulose</button>
+              <button type="button" data-v="3">Grade 3–4</button>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Modifiers</legend>
+        <div class="grid g2">
+          <div class="f"><label>Dialysis ≥2× or CRRT ≥24 h, past week</label>
+            <div class="seg" data-k="dial" role="group" aria-label="Dialysis in the past week">
+              <button type="button" data-v="no">No</button>
+              <button type="button" data-v="yes">Yes</button>
+            </div>
+          </div>
+          <div class="f"><label>PBC / PSC <span class="u">cholestatic bili cut-offs</span></label>
+            <div class="seg" data-k="chol" role="group" aria-label="Cholestatic liver disease">
+              <button type="button" data-v="no">No</button>
+              <button type="button" data-v="yes">Yes</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid g2" style="margin-top:9px">
+          <div class="f"><label>Sex <span class="u">for MELD 3.0</span></label>
+            <div class="seg" data-k="sex" role="group" aria-label="Sex">
+              <button type="button" data-v="M">Male</button>
+              <button type="button" data-v="F">Female</button>
+            </div>
+          </div>
+          <div class="f"><label for="ddate">Date <span class="u">of the labs</span></label><input id="ddate" type="date"></div>
+        </div>
+      </fieldset>
+
+      <div class="row-btns">
+        <button class="btn" id="btn-clear" type="button">Clear</button>
+        <select id="loadcase" class="btn" style="font-family:var(--font-ui);cursor:pointer;flex:1 1 150px;min-width:0">
+          <option value="">Load an example&hellip;</option>
+        </select>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div class="results">
+
+    <div class="verdict" id="verdict" data-side="">
+      <div class="kicker">Severity</div>
+      <p class="dx" id="v-dx">Enter bilirubin, INR, creatinine and Na</p>
+      <p class="why" id="v-why"></p>
+      <div class="strip" id="strip" hidden></div>
+
+      <div class="lineblock">
+        <div class="lhead">Chart line <span>for the assessment</span></div>
+        <div class="chartline" id="chartline">&#8212;</div>
+        <div class="row-btns">
+          <button class="btn primary" id="btn-copy" type="button">Copy line</button>
+          <button class="btn" id="btn-copy-block" type="button">Copy computed block</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="steps">
+      <div class="step"><h2><span class="n">1</span>MELD-Na <span class="hint">OPTN 2016</span></h2><div id="s1"></div></div>
+      <div class="step"><h2><span class="n">2</span>Child-Pugh</h2><div id="s2"></div></div>
+      <div class="step"><h2><span class="n">3</span>What it means</h2><div id="s3"></div></div>
+      <div class="step"><h2><span class="n">4</span>MELD 3.0 <span class="hint">OPTN 2023 · for comparison</span></h2><div id="s4"></div></div>
+    </section>
+
+    <details class="ref">
+      <summary>Reference</summary>
+      <div class="inner">
+        <div>
+          <h3>MELD-Na (OPTN, Jan 2016)</h3>
+          <p>Bilirubin, INR and creatinine below 1.0 are set to 1.0. Creatinine above 4.0 is set to 4.0, and to 4.0 outright after ≥2 dialysis sessions or ≥24 h of CRRT in the past week. Na is bounded 125–137.</p>
+          <p><b>MELD(i)</b> = 0.957·ln Cr + 0.378·ln bili + 1.120·ln INR + 0.643, rounded to the tenth, ×10.</p>
+          <p>If MELD(i) &gt; 11: <b>MELD-Na</b> = MELD(i) + 1.32·(137 − Na) − 0.033·MELD(i)·(137 − Na). Capped at 40.</p>
+        </div>
+        <div>
+          <h3>Child-Pugh</h3>
+          <div class="scroller"><table>
+            <tr><th></th><th>1</th><th>2</th><th>3</th></tr>
+            <tr><td>Bilirubin, mg/dL</td><td class="n">&lt;2</td><td class="n">2–3</td><td class="n">&gt;3</td></tr>
+            <tr><td>&nbsp;&nbsp;PBC/PSC</td><td class="n">&lt;4</td><td class="n">4–10</td><td class="n">&gt;10</td></tr>
+            <tr><td>Albumin, g/dL</td><td class="n">&gt;3.5</td><td class="n">2.8–3.5</td><td class="n">&lt;2.8</td></tr>
+            <tr><td>INR</td><td class="n">&lt;1.7</td><td class="n">1.7–2.3</td><td class="n">&gt;2.3</td></tr>
+            <tr><td>Ascites</td><td>None</td><td>Mild</td><td>Mod–severe</td></tr>
+            <tr><td>Encephalopathy</td><td>None</td><td>Gr 1–2</td><td>Gr 3–4</td></tr>
+          </table></div>
+          <p style="margin-top:7px">A 5–6 · B 7–9 · C 10–15.</p>
+        </div>
+        <div>
+          <h3>Outcomes</h3>
+          <div class="scroller"><table>
+            <tr><th>Class</th><th>1-yr</th><th>2-yr</th><th>Abd. surgery mortality</th></tr>
+            <tr><td>A</td><td class="n">100%</td><td class="n">85%</td><td class="n">10%</td></tr>
+            <tr><td>B</td><td class="n">80%</td><td class="n">60%</td><td class="n">30%</td></tr>
+            <tr><td>C</td><td class="n">45%</td><td class="n">35%</td><td class="n">76–82%</td></tr>
+          </table></div>
+          <div class="scroller" style="margin-top:10px"><table>
+            <tr><th>MELD</th><th>3-month mortality</th></tr>
+            <tr><td class="n">≤9</td><td class="n">1.9%</td></tr>
+            <tr><td class="n">10–19</td><td class="n">6.0%</td></tr>
+            <tr><td class="n">20–29</td><td class="n">19.6%</td></tr>
+            <tr><td class="n">30–39</td><td class="n">52.6%</td></tr>
+            <tr><td class="n">≥40</td><td class="n">71.3%</td></tr>
+          </table></div>
+        </div>
+        <div>
+          <h3>MELD 3.0 (OPTN, Jul 2023)</h3>
+          <p>1.33·female + 4.56·ln bili + 0.82·(137 − Na) − 0.24·(137 − Na)·ln bili + 9.09·ln INR + 11.14·ln Cr + 1.85·(3.5 − alb) − 1.83·(3.5 − alb)·ln Cr + 6.</p>
+          <p>Bili, INR, Cr floor 1.0; Cr ceiling 3.0 (3.0 on dialysis); Na 125–137; albumin 1.5–3.5 g/dL. Rounded, capped at 40.</p>
+        </div>
+      </div>
+    </details>
+
+    <footer class="src">
+      <p>MELD: Kamath, Hepatology 2001; Wiesner, Gastroenterology 2003 (mortality bands). MELD-Na: Kim, NEJM 2008, as adopted by OPTN policy 9.1 (2016). MELD 3.0: Kim, Gastroenterology 2021. Child-Pugh: Child &amp; Turcotte 1964, Pugh 1973; survival and surgical figures as usually quoted (Infante-Rivard 1987; Garrison 1984, Mansour 1997).</p>
+      <p>Units are read from the number: bilirubin above 35 is taken as µmol/L, creatinine above 12 as µmol/L, albumin above 10 as g/L. Each conversion is shown under the labs. Nothing typed here is saved.</p>
+    </footer>
+  </div>
+</div>
+</div>
+
+<div class="dock" id="dock" data-side="" hidden>
+  <p class="dx" id="dock-dx"></p>
+  <button class="btn primary" id="btn-dock-copy" type="button">Copy line</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+(function(){
+
+var EL = {};
+["paste","paste-note","tb","inr","cr","na","alb","ddate","unitnote","loadcase","src-note",
+ "verdict","v-dx","v-why","strip","chartline","s1","s2","s3","s4","dock","dock-dx","toast"]
+ .forEach(function(id){ EL[id] = document.getElementById(id); });
+
+var DEF = {asc:"1", he:"1", dial:"no", chol:"no", sex:""};
+var st = Object.assign({}, DEF);
+
+/* ===================== helpers ===================== */
+function num(el){ var v = parseFloat(String(el.value).replace(/[^0-9.\-]/g,"")); return isFinite(v) ? v : null; }
+function f(n,d){ if(n===null||n===undefined||!isFinite(n)) return "—"; return n.toFixed(d===undefined?1:d); }
+/* trims trailing zeros: 1.20 → 1.2, 4.00 → 4 */
+function g(n,d){ if(n===null||!isFinite(n)) return "—"; return String(parseFloat(n.toFixed(d===undefined?2:d))); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function clamp(v,lo,hi){ return Math.min(hi, Math.max(lo, v)); }
+function ln(title, html){ return '<div class="ln"><div class="t">'+title+'</div><div class="d">'+html+'</div></div>'; }
+function toast(msg){
+  EL.toast.textContent = msg; EL.toast.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ EL.toast.classList.remove("on"); }, 1700);
+}
+function copy(text, what){
+  if(!text || text === "—"){ toast("Nothing to copy yet"); return; }
+  try{ navigator.clipboard.writeText(text).then(function(){ toast(what+" copied"); }, fallback); }
+  catch(e){ fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok = document.execCommand("copy"); }catch(e2){}
+    document.body.removeChild(ta);
+    toast(ok ? what+" copied" : "Copy blocked — select the text instead");
+  }
+}
+
+/* ===================== units =====================
+   RADISH reports bilirubin in mg/dL, creatinine in µmol/L and albumin in g/L,
+   but outside charts arrive in the other units. Read the unit off the size of
+   the number, and say so every time a value is converted. */
+function readTB(v){ if(v===null) return null; return v > 35 ? {v:v/17.1, from:v, u:"µmol/L"} : {v:v}; }
+function readCr(v){ if(v===null) return null; return v > 12 ? {v:v/88.4, from:v, u:"µmol/L"} : {v:v}; }
+function readAlb(v){ if(v===null) return null; return v > 10 ? {v:v/10, from:v, u:"g/L"} : {v:v}; }
+
+/* ===================== scores (pure) ===================== */
+/* MELD(i) and MELD-Na exactly as OPTN policy 9.1 (2016) states them */
+function meldNa(tb, inr, cr, na, dial){
+  var B = Math.max(1, tb), I = Math.max(1, inr);
+  var C = dial ? 4 : clamp(cr, 1, 4);
+  var raw = 0.957*Math.log(C) + 0.378*Math.log(B) + 1.120*Math.log(I) + 0.643;
+  var mi = Math.min(40, Math.round(Math.round(raw*10)/10*10));
+  var out = {B:B, I:I, C:C, raw:raw, meld:mi, meldna:null, N:null, adj:false};
+  if(na !== null){
+    var N = clamp(na, 125, 137); out.N = N;
+    var m = mi;
+    if(mi > 11){ m = mi + 1.32*(137-N) - 0.033*mi*(137-N); out.adj = true; }
+    out.exact = m;
+    out.meldna = Math.min(40, Math.round(m));
+  }
+  return out;
+}
+
+function meld3(tb, inr, cr, na, alb, dial, female){
+  var B = Math.max(1, tb), I = Math.max(1, inr);
+  var C = dial ? 3 : clamp(cr, 1, 3);
+  var N = clamp(na, 125, 137), A = clamp(alb, 1.5, 3.5);
+  var m = 1.33*(female?1:0) + 4.56*Math.log(B) + 0.82*(137-N) - 0.24*(137-N)*Math.log(B)
+        + 9.09*Math.log(I) + 11.14*Math.log(C) + 1.85*(3.5-A) - 1.83*(3.5-A)*Math.log(C) + 6;
+  return {B:B, I:I, C:C, N:N, A:A, exact:m, score:Math.min(40, Math.round(m))};
+}
+
+function childPugh(tb, alb, inr, asc, he, chol){
+  var p = {};
+  p.tb  = chol ? (tb < 4 ? 1 : tb <= 10 ? 2 : 3) : (tb < 2 ? 1 : tb <= 3 ? 2 : 3);
+  p.alb = alb > 3.5 ? 1 : alb >= 2.8 ? 2 : 3;
+  p.inr = inr < 1.7 ? 1 : inr <= 2.3 ? 2 : 3;
+  p.asc = asc; p.he = he;
+  var tot = p.tb + p.alb + p.inr + p.asc + p.he;
+  return {p:p, total:tot, cls: tot <= 6 ? "A" : tot <= 9 ? "B" : "C"};
+}
+
+function mortBand(m){
+  return m <= 9 ? "1.9%" : m <= 19 ? "6.0%" : m <= 29 ? "19.6%" : m <= 39 ? "52.6%" : "71.3%";
+}
+function meldTone(m){ return m >= 20 ? "hi" : m >= 10 ? "mid" : "lo"; }
+function ctpTone(c){ return c === "C" ? "hi" : c === "B" ? "mid" : "lo"; }
+var CTP_OUT = {A:{y1:"100%", y2:"85%", s:"10%"}, B:{y1:"80%", y2:"60%", s:"30%"}, C:{y1:"45%", y2:"35%", s:"76–82%"}};
+
+/* ===================== run ===================== */
+var last = {line:"", block:""};
+
+function run(){
+  var tb = readTB(num(EL.tb)), cr = readCr(num(EL.cr)), alb = readAlb(num(EL.alb));
+  var inr = num(EL.inr), na = num(EL.na);
+  var dial = st.dial === "yes", chol = st.chol === "yes";
+  var asc = +st.asc, he = +st.he;
+
+  /* unit notes */
+  var un = [];
+  if(tb && tb.u)  un.push("Bilirubin "+g(tb.from,1)+" read as µmol/L → "+g(tb.v,2)+" mg/dL");
+  if(cr && cr.u)  un.push("Creatinine "+g(cr.from,1)+" read as µmol/L → "+g(cr.v,2)+" mg/dL");
+  if(alb && alb.u) un.push("Albumin "+g(alb.from,1)+" read as g/L → "+g(alb.v,2)+" g/dL");
+  EL.unitnote.textContent = un.join(" · ");
+
+  var M = null, CP = null, M3 = null;
+  if(tb && inr !== null && cr) M = meldNa(tb.v, inr, cr.v, na, dial);
+  if(tb && inr !== null && alb) CP = childPugh(tb.v, alb.v, inr, asc, he, chol);
+  if(tb && inr !== null && cr && na !== null && alb && st.sex) M3 = meld3(tb.v, inr, cr.v, na, alb.v, dial, st.sex === "F");
+
+  /* ---------- step 1: MELD-Na ---------- */
+  var r1 = [];
+  if(!M){
+    var need = [];
+    if(!tb) need.push("bilirubin"); if(inr === null) need.push("INR"); if(!cr) need.push("creatinine");
+    EL.s1.innerHTML = '<p class="empty">Needs '+need.join(", ")+(na===null?" and Na":"")+'.</p>';
+  } else {
+    var bnd = [];
+    if(M.B !== tb.v) bnd.push("bilirubin floored to 1.0");
+    if(M.I !== inr) bnd.push("INR floored to 1.0");
+    if(dial) bnd.push("creatinine set to 4.0 for dialysis");
+    else if(M.C !== cr.v) bnd.push(cr.v < 1 ? "creatinine floored to 1.0" : "creatinine capped at 4.0");
+    if(M.N !== null && M.N !== na) bnd.push("Na bounded to "+M.N);
+    r1.push(ln("Inputs", '<div class="calc">bili <b>'+g(M.B)+'</b> · INR <b>'+g(M.I)+'</b> · Cr <b>'+g(M.C)+'</b> mg/dL'+(M.N!==null?' · Na <b>'+M.N+'</b>':'')+'</div>'+
+      (bnd.length ? '<p class="note">'+esc(bnd.join("; "))+'.</p>' : '')));
+    r1.push(ln("MELD(i)", '<div class="calc">0.957·ln '+g(M.C)+' + 0.378·ln '+g(M.B)+' + 1.120·ln '+g(M.I)+' + 0.643 = '+f(M.raw,3)+' → <b>'+M.meld+'</b></div>'+
+      '<div class="said">Original MELD <strong>'+M.meld+'</strong></div>'));
+    if(M.meldna === null){
+      r1.push(ln("MELD-Na", '<p class="empty">Add Na for MELD-Na.</p>'));
+    } else if(M.adj){
+      var d = 137 - M.N;
+      r1.push(ln("Na correction", '<div class="calc">'+M.meld+' + 1.32·'+d+' − 0.033·'+M.meld+'·'+d+' = '+f(M.exact,2)+' → <b>'+M.meldna+'</b></div>'+
+        '<div class="said">MELD-Na <span class="tag '+meldTone(M.meldna)+'">'+M.meldna+'</span>'+
+        (M.meldna !== M.meld ? ' <span class="note" style="display:inline">('+(M.meldna>M.meld?'+':'')+(M.meldna-M.meld)+' from Na)</span>' : '')+'</div>'));
+    } else {
+      r1.push(ln("Na correction", '<div class="said">MELD(i) is 11 or less, so OPTN applies no Na term: MELD-Na <span class="tag '+meldTone(M.meldna)+'">'+M.meldna+'</span></div>'));
+    }
+    EL.s1.innerHTML = '<div class="lines">'+r1.join("")+'</div>';
+  }
+
+  /* ---------- step 2: Child-Pugh ---------- */
+  if(!CP){
+    var need2 = [];
+    if(!tb) need2.push("bilirubin"); if(!alb) need2.push("albumin"); if(inr === null) need2.push("INR");
+    EL.s2.innerHTML = '<p class="empty">Needs '+need2.join(", ")+'. Ascites and encephalopathy default to none.</p>';
+  } else {
+    var P = CP.p;
+    function row(name, val, pts, cuts){
+      return '<tr><td>'+name+'</td><td class="calc" style="white-space:nowrap">'+val+'</td>'+
+        cuts.map(function(c,i){ return '<td class="c'+(pts===i+1?' on':'')+'">'+c+'</td>'; }).join("")+
+        '<td class="p">'+pts+'</td></tr>';
+    }
+    var html = '<div class="scroller"><table class="ctp"><tr><th></th><th>Value</th><th>1</th><th>2</th><th>3</th><th style="text-align:right">Pts</th></tr>'+
+      row("Bilirubin"+(chol?" (PBC/PSC)":""), g(tb.v)+" mg/dL", P.tb, chol ? ["&lt;4","4–10","&gt;10"] : ["&lt;2","2–3","&gt;3"])+
+      row("Albumin", g(alb.v)+" g/dL", P.alb, ["&gt;3.5","2.8–3.5","&lt;2.8"])+
+      row("INR", g(inr), P.inr, ["&lt;1.7","1.7–2.3","&gt;2.3"])+
+      row("Ascites", ["none","mild","mod–tense"][P.asc-1], P.asc, ["None","Mild","Mod–tense"])+
+      row("Encephalopathy", ["none","gr 1–2","gr 3–4"][P.he-1], P.he, ["None","Gr 1–2","Gr 3–4"])+
+      '<tr class="tot"><td colspan="5">Total — Class '+CP.cls+'</td><td class="p">'+CP.total+'</td></tr></table></div>';
+    EL.s2.innerHTML = html;
+  }
+
+  /* ---------- step 3: meaning ---------- */
+  var r3 = [];
+  if(M && M.meldna !== null){
+    var m = M.meldna;
+    r3.push(ln("MELD-Na "+m, '<div class="said">3-month mortality about <strong>'+mortBand(m)+'</strong>.</div>'+
+      '<p class="note">Band from the original MELD cohort (Wiesner 2003); MELD-Na sorts patients a little better but is read on the same scale.</p>'));
+    r3.push(ln("Transplant", '<div class="said">'+(m >= 15
+      ? 'At 15 or more, transplant survival benefit outweighs its risk — <strong>refer for evaluation</strong>.'
+      : 'Below 15, transplant does not yet beat its own risk; refer earlier only for a complication (HCC, refractory ascites, HRS, recurrent HE or variceal bleeding).')+'</div>'));
+    r3.push(ln("Elective surgery", '<div class="said">'+(m < 10 ? 'MELD under 10: usually acceptable risk.'
+      : m <= 15 ? 'MELD 10–15: proceed with caution; optimise first.'
+      : 'MELD above 15: avoid elective surgery.')+'</div>'));
+  }
+  if(CP){
+    var o = CTP_OUT[CP.cls];
+    r3.push(ln("Child-Pugh "+CP.cls, '<div class="said">About <strong>'+o.y1+'</strong> 1-year and '+o.y2+' 2-year survival; abdominal surgery mortality about '+o.s+'.</div>'));
+  }
+  if(M && dial) r3.push(ln("Note", '<p class="note flag">Dialysis sets creatinine to 4.0 regardless of the measured value — the score reflects renal failure, not the post-dialysis creatinine.</p>'));
+  EL.s3.innerHTML = r3.length ? '<div class="lines">'+r3.join("")+'</div>' : '<p class="empty">Scores appear here once the labs are in.</p>';
+
+  /* ---------- step 4: MELD 3.0 ---------- */
+  if(!M3){
+    var need4 = [];
+    if(!M) need4.push("the MELD labs"); if(na === null) need4.push("Na"); if(!alb) need4.push("albumin"); if(!st.sex) need4.push("sex");
+    EL.s4.innerHTML = '<p class="empty">Needs '+need4.join(", ")+'.</p>';
+  } else {
+    EL.s4.innerHTML = '<div class="lines">'+
+      ln("Bounded", '<div class="calc">bili <b>'+g(M3.B)+'</b> · INR <b>'+g(M3.I)+'</b> · Cr <b>'+g(M3.C)+'</b> · Na <b>'+M3.N+'</b> · alb <b>'+g(M3.A)+'</b> · '+(st.sex==="F"?"female +1.33":"male")+'</div>')+
+      ln("MELD 3.0", '<div class="calc">= '+f(M3.exact,2)+' → <b>'+M3.score+'</b></div>'+
+        '<p class="note">The US allocation score since July 2023; adds albumin and sex, and caps creatinine at 3.0. Shown beside MELD-Na, which is still what is charted here.</p>')+
+      '</div>';
+  }
+
+  /* ---------- verdict ---------- */
+  var parts = [], why = [], cells = [], tones = [];
+  if(CP){ parts.push("Child Pugh "+CP.cls+" ("+CP.total+")"); tones.push(ctpTone(CP.cls)); }
+  if(M && M.meldna !== null){ parts.push("MELD-Na "+M.meldna); tones.push(meldTone(M.meldna)); }
+  else if(M){ parts.push("MELD "+M.meld); tones.push(meldTone(M.meld)); }
+  var side = tones.indexOf("hi") >= 0 ? "hi" : tones.indexOf("mid") >= 0 ? "mid" : tones.length ? "ok" : "";
+  EL.verdict.dataset.side = side;
+
+  if(parts.length){
+    EL["v-dx"].innerHTML = esc(parts.join(" · "));
+    if(M && M.meldna !== null) why.push("MELD-Na "+M.meldna+" carries about "+mortBand(M.meldna)+" 3-month mortality"+(M.meldna >= 15 ? ", past the threshold for transplant referral." : "."));
+    if(CP) why.push("Child-Pugh "+CP.cls+": about "+CTP_OUT[CP.cls].y1+" 1-year survival.");
+    if(M && M.meldna === null) why.push("Add Na for MELD-Na.");
+    if(!CP && M) why.push("Add albumin for Child-Pugh.");
+    EL["v-why"].textContent = why.join(" ");
+
+    if(M && M.meldna !== null) cells.push(["MELD-Na", M.meldna, meldTone(M.meldna)]);
+    if(M) cells.push(["MELD", M.meld, "dim"]);
+    if(M3) cells.push(["MELD 3.0", M3.score, "dim"]);
+    if(CP) cells.push(["Child-Pugh", CP.cls+" "+CP.total, ctpTone(CP.cls)]);
+    if(M && M.meldna !== null) cells.push(["3-mo mort.", mortBand(M.meldna), meldTone(M.meldna)]);
+    EL.strip.innerHTML = cells.map(function(c){ return '<div class="cell" data-t="'+c[2]+'"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>'; }).join("");
+    EL.strip.hidden = false;
+  } else {
+    EL["v-dx"].textContent = "Enter bilirubin, INR, creatinine and Na";
+    EL["v-why"].textContent = "";
+    EL.strip.hidden = true;
+  }
+
+  /* ---------- chart line + block ---------- */
+  last.line = parts.join(", ");
+  var dd = EL.ddate.value ? (function(){ var p = EL.ddate.value.split("-"); return (+p[1])+"/"+(+p[2])+" "; })() : "";
+  var blk = [];
+  if(M){
+    blk.push(dd + (M.meldna !== null ? "MELD-Na "+M.meldna+" (MELD "+M.meld+(M3?", MELD 3.0 "+M3.score:"")+")" : "MELD "+M.meld) +
+      " — TB "+g(tb.v)+" INR "+g(inr)+" Crea "+(cr.u ? g(cr.from,0)+" ("+g(cr.v)+" mg/dL)" : g(cr.v))+(na!==null?" Na "+g(na,0):"")+(dial?" (on HD)":""));
+  }
+  if(CP){
+    blk.push(dd + "Child Pugh "+CP.cls+" ("+CP.total+"): TB "+CP.p.tb+" Alb "+CP.p.alb+" INR "+CP.p.inr+" Ascites "+CP.p.asc+" HE "+CP.p.he+(chol?" (PBC/PSC cut-offs)":""));
+  }
+  last.block = blk.join("\n");
+  EL.chartline.textContent = last.line || "—";
+
+  EL.dock.hidden = !parts.length;
+  EL.dock.dataset.side = side;
+  EL["dock-dx"].textContent = parts.join(" · ");
+}
+
+/* ===================== segmented controls ===================== */
+function syncSeg(){
+  document.querySelectorAll(".seg[data-k]").forEach(function(gp){
+    var k = gp.dataset.k;
+    gp.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === st[k])); });
+  });
+}
+document.querySelectorAll(".seg[data-k]").forEach(function(gp){
+  gp.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    st[gp.dataset.k] = b.dataset.v; syncSeg(); run();
+  });
+});
+
+/* ===================== paste-a-line parser =====================
+   Reads his lab-line shapes ("TB 7.51↑ (6.3x) DB 6.42↑ … Crea 54↓ eGFR 136",
+   "INR 1.53↑ PTT 33.6", "Alb 30↓") plus words for the clinical items. */
+function parseLine(raw){
+  var out = {v:{}, seg:{}, found:[]};
+  var s = " " + String(raw).replace(/[↑↓]/g," ").replace(/\(\s*\d+(?:\.\d+)?\s*x\s*\)/gi," ") + " ";
+  var N = "(\\d+(?:\\.\\d+)?)";
+  function strip(re){ s = s.replace(re, " "); }
+  function grab(key, re, label){
+    var m = s.match(re); if(!m) return;
+    out.v[key] = m[1]; out.found.push(label); s = s.replace(m[0], " ");
+  }
+  /* values that would otherwise be misread */
+  strip(new RegExp("\\b(?:DB|B1|B2|IB|direct\\s*bili\\w*|indirect\\s*bili\\w*)\\s*[:=]?\\s*"+N,"gi"));
+  strip(new RegExp("\\beGFR\\s*[:=]?\\s*"+N,"gi"));
+  strip(new RegExp("\\b(?:a?PTT|PT)\\s*[:=]?\\s*"+N,"gi"));
+  grab("tb",  new RegExp("\\b(?:TB|T\\.?\\s*bili\\w*|total\\s*bili\\w*|bili\\w*)\\s*[:=]?\\s*"+N,"i"), "bili");
+  grab("inr", new RegExp("\\bINR\\s*[:=]?\\s*"+N,"i"), "INR");
+  grab("cr",  new RegExp("\\b(?:crea\\w*|Cr|SCr)\\s*[:=]?\\s*"+N,"i"), "Cr");
+  grab("na",  new RegExp("\\bNa\\+?\\s*[:=]?\\s*"+N,"i"), "Na");
+  grab("alb", new RegExp("\\b(?:alb\\w*)\\s*[:=]?\\s*"+N,"i"), "albumin");
+
+  var t = String(raw);
+  if(/\bno\s+ascites|ascites\s*[:=]?\s*(?:none|nil|neg|-|0)\b/i.test(t)) out.seg.asc = "1";
+  else if(/(?:moderate|mod|severe|massive|tense|gross|refractory|large)\s*(?:volume\s*)?ascites|ascites\s*[:=]?\s*(?:moderate|mod|severe|massive|tense|gross|refractory|large|3\+?)/i.test(t)) out.seg.asc = "3";
+  else if(/ascites/i.test(t)) out.seg.asc = "2";
+
+  var he = t.match(/\b(?:HE|encephalopathy)\s*[:=]?\s*(?:gr(?:ade)?\.?\s*)?([0-4]|I{1,3}V?|IV)\b/i) ||
+           t.match(/\bgr(?:ade)?\.?\s*([1-4]|I{1,3}|IV)\s*(?:HE|encephalopathy)/i);
+  if(/\bno\s+(?:HE|encephalopathy)\b|\b(?:HE|encephalopathy)\s*[:=]?\s*(?:none|nil|neg)\b/i.test(t)) out.seg.he = "1";
+  else if(he){
+    var gr = {"I":1,"II":2,"III":3,"IV":4}[he[1].toUpperCase()] || +he[1];
+    out.seg.he = gr === 0 ? "1" : gr <= 2 ? "2" : "3";
+  } else if(/encephalopath|\bHE\b/i.test(t)) out.seg.he = "2";
+
+  if(/\b(?:HD|hemodialysis|dialysis|CRRT|CVVHD?F?|SLED)\b/i.test(t) && !/\bno\s+(?:HD|dialysis)/i.test(t)) out.seg.dial = "yes";
+  if(/\b(?:PBC|PSC|primary\s+(?:biliary|sclerosing))/i.test(t)) out.seg.chol = "yes";
+  var sx = t.match(/\b\d{1,3}\s*\/?\s*([MF])\b/) || t.match(/\b(male|female)\b/i);
+  if(sx) out.seg.sex = /^f/i.test(sx[1]) ? "F" : "M";
+  return out;
+}
+
+function applyPaste(){
+  var raw = EL.paste.value, note = EL["paste-note"];
+  if(!raw.trim()){ note.textContent = ""; note.className = "paste-note"; return; }
+  var r = parseLine(raw);
+  var segs = Object.keys(r.seg);
+  if(!r.found.length && !segs.length){
+    note.textContent = "Couldn’t read that — try “TB 3.2 INR 1.8 Crea 110 Na 129 Alb 28 mild ascites”.";
+    note.className = "paste-note warn"; return;
+  }
+  Object.keys(r.v).forEach(function(k){ EL[k].value = r.v[k]; });
+  segs.forEach(function(k){ st[k] = r.seg[k]; });
+  syncSeg();
+  var bits = r.found.slice();
+  if(r.seg.asc) bits.push("ascites");
+  if(r.seg.he) bits.push("HE");
+  if(r.seg.dial) bits.push("dialysis");
+  if(r.seg.sex) bits.push(r.seg.sex === "F" ? "female" : "male");
+  if(r.seg.chol) bits.push("PBC/PSC");
+  note.textContent = "Read: " + bits.join(", ");
+  note.className = "paste-note";
+  EL["src-note"].textContent = "";
+  run();
+}
+var pasteT;
+EL.paste.addEventListener("input", function(){ clearTimeout(pasteT); pasteT = setTimeout(applyPaste, 250); });
+EL.paste.addEventListener("paste", function(){ setTimeout(applyPaste, 0); });
+
+/* ===================== examples (invented, not patients) ===================== */
+var CASES = [
+  {n:"Compensated cirrhosis", v:{tb:"1.4", inr:"1.2", cr:"80", na:"138", alb:"36"}, s:{asc:"1", he:"1", sex:"M"}},
+  {n:"Decompensated, hyponatremic", v:{tb:"3.2", inr:"1.8", cr:"110", na:"129", alb:"28"}, s:{asc:"2", he:"2", sex:"M"}},
+  {n:"HRS on dialysis", v:{tb:"8.6", inr:"2.6", cr:"210", na:"124", alb:"22"}, s:{asc:"3", he:"3", dial:"yes", sex:"F"}},
+  {n:"PBC (cholestatic cut-offs)", v:{tb:"5.1", inr:"1.1", cr:"70", na:"136", alb:"34"}, s:{asc:"1", he:"1", chol:"yes", sex:"F"}}
+];
+CASES.forEach(function(c,i){ var o = document.createElement("option"); o.value = i; o.textContent = c.n; EL.loadcase.appendChild(o); });
+function clearAll(keepDate){
+  ["tb","inr","cr","na","alb"].forEach(function(k){ EL[k].value = ""; });
+  st = Object.assign({}, DEF); syncSeg();
+  EL.paste.value = ""; EL["paste-note"].textContent = ""; EL["src-note"].textContent = "";
+  if(!keepDate) initDate();
+}
+EL.loadcase.addEventListener("change", function(){
+  var c = CASES[EL.loadcase.value]; if(!c) return;
+  clearAll(true);
+  Object.keys(c.v).forEach(function(k){ EL[k].value = c.v[k]; });
+  Object.keys(c.s).forEach(function(k){ st[k] = c.s[k]; });
+  syncSeg();
+  EL["src-note"].textContent = "Example";
+  EL.loadcase.value = "";
+  run();
+});
+document.getElementById("btn-clear").addEventListener("click", function(){ clearAll(false); run(); });
+
+["tb","inr","cr","na","alb","ddate"].forEach(function(k){ EL[k].addEventListener("input", function(){ EL["src-note"].textContent = ""; run(); }); });
+document.getElementById("btn-copy").addEventListener("click", function(){ copy(last.line, "Line"); });
+document.getElementById("btn-dock-copy").addEventListener("click", function(){ copy(last.line, "Line"); });
+document.getElementById("btn-copy-block").addEventListener("click", function(){ copy(last.block, "Block"); });
+
+/* ===================== theme ===================== */
+function syncTheme(){
+  var cur = document.documentElement.getAttribute("data-theme");
+  document.getElementById("btn-theme").textContent =
+    "Theme · " + (cur === "dark" ? "Dark" : cur === "light" ? "Light" : "Auto");
+}
+document.getElementById("btn-theme").addEventListener("click", function(){
+  var r = document.documentElement, cur = r.getAttribute("data-theme");
+  var next = cur === "dark" ? "light" : cur === "light" ? "" : (matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark");
+  if(next) r.setAttribute("data-theme", next); else r.removeAttribute("data-theme");
+  try{ localStorage.setItem("liver.theme", next); }catch(e){}
+  syncTheme();
+});
+
+/* ===================== boot ===================== */
+try{ var th = localStorage.getItem("liver.theme"); if(th) document.documentElement.setAttribute("data-theme", th); }catch(e){}
+syncTheme();
+function initDate(){
+  var d = new Date(), p = function(n){ return String(n).padStart(2,"0"); };
+  EL.ddate.value = d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+initDate();
+syncSeg();
+run();
+
+window.LIVER = {meldNa:meldNa, meld3:meld3, childPugh:childPugh, parseLine:parseLine};
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+  addEventListener("load", function(){
+    navigator.serviceWorker.register("../sw.js").then(function(reg){ reg.update(); }).catch(function(){});
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(!hadController || reloaded) return;
+    reloaded = true; location.reload();
+  });
+}
+</script>
+</body>
+</html>

@@ -1,13 +1,13 @@
-/* Caches the shell, the ABG calculator (abg/), preop (preop/) and the
-   antibiotic guide (abx/) so they open
+/* Caches the shell, the ABG calculator (abg/), preop (preop/), the
+   antibiotic guide (abx/) and the liver scores (liver/) so they open
    with no signal. The calendar (../opd-calendar/) sits outside this scope and
    is cached by its own service worker, which registers the first time the
    shell loads it.
    Pages are network-first (a new version lands on the next launch with signal),
    keyed by their own URL so abg/ and preop/ never overwrite the shell.
    Bump CACHE whenever the asset list changes. */
-const CACHE = "abg-v5";
-const ASSETS = ["./", "./preop/", "./abg/", "./abx/", "./manifest.webmanifest",
+const CACHE = "abg-v6";
+const ASSETS = ["./", "./preop/", "./abg/", "./abx/", "./liver/", "./manifest.webmanifest",
                 "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png",
                 "./abg/manifest.webmanifest", "./abg/icon-192.png", "./abg/icon-512.png"];
 

@@ -1,4 +1,4 @@
-# IM Tools: Preop · ABG · Abx · Calendar
+# IM Tools: Preop · ABG · Abx · Liver · Calendar
 
 One installable app with a bottom tab bar:
 
@@ -7,13 +7,14 @@ One installable app with a bottom tab bar:
 | Preop | `preop/` | this repo |
 | ABG | `abg/` | this repo |
 | Abx | `abx/` | this repo |
+| Liver | `liver/` | this repo |
 | Calendar | `../opd-calendar/` | `dudyalola/opd-calendar` (code only; data in a private repo) |
 
 `index.html` is a thin shell that holds each tool in a same-origin iframe.
 Switching tabs keeps each tool's scroll position and inputs. Tapping the active
-tab again scrolls it to the top. `#preop`, `#abg`, `#abx` and `#cal` open a specific tab.
+tab again scrolls it to the top. `#preop`, `#abg`, `#abx`, `#liver` and `#cal` open a specific tab.
 The shell loads the tab you open first and warms the others in the
-background, so all four work offline after one launch with signal.
+background, so all five work offline after one launch with signal.
 
 No analytics, no backend, no patient data in this repo.
 
@@ -63,6 +64,18 @@ polymyxins, daptomycin, oseltamivir) carry an *Update* flag. The other sections
 summarise Sanford's layout and current IDSA/ATS and Philippine guidance without
 reproducing the Sanford Guide. Nothing typed into the CrCl calculator is saved.
 
+## Liver scores (`liver/`)
+
+MELD-Na (OPTN 2016 formula, with its bounds and the dialysis rule) and
+Child-Pugh (with the PBC/PSC bilirubin cut-offs), plus MELD 3.0 for comparison.
+Same input panel as the ABG tab: a paste-a-line box that reads charted labs
+(`TB 3.2 INR 1.8 Crea 110 Na 129 Alb 28 mild ascites HE gr 1 58M`), and units
+read from the size of the number (bilirubin > 35 → µmol/L, creatinine > 12 →
+µmol/L, albumin > 10 → g/L), each conversion shown. Copies a chart line in the
+assessment's own wording, `Child Pugh B (8), MELD-Na 19`, or a computed block
+with the points. Nothing typed is saved. `window.LIVER` exposes the pure
+scoring functions.
+
 ## Preop clearance (`preop/`)
 
 Procedure risk (ESC), RCRI and ARISCAT, feeding the clearance sentence.
@@ -71,7 +84,7 @@ This is the hosted copy of `~/Documents/RESIDENCY WIKI/Preop_Risk_Calculators.ht
 ## One origin, shared storage
 
 Everything on `dudyalola.github.io` shares one localStorage and one cache
-store. Keys are namespaced (`imtools.*`, `abgcalc.*`, `abx.*`, `opd.*`). Each service
+store. Keys are namespaced (`imtools.*`, `abgcalc.*`, `abx.*`, `liver.*`, `opd.*`). Each service
 worker deletes only caches with its own prefix (`abg-` here, `opdcal-` for the
 calendar). Keep it that way: a worker that clears every cache but its own wipes
 the other app's offline copy.
@@ -81,11 +94,12 @@ the other app's offline copy.
 | File | |
 |---|---|
 | `index.html` | the shell (tab bar + iframes) |
-| `sw.js` | offline cache for the shell, `abg/`, `abx/` and `preop/`; bump `CACHE` when assets change |
+| `sw.js` | offline cache for the shell, `abg/`, `abx/`, `liver/` and `preop/`; bump `CACHE` when assets change |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | install metadata for the combined app |
 | `abg/` | the ABG calculator, with its own manifest and icons for the offline build |
 | `preop/` | the preop worksheet |
 | `abx/` | the antibiotic guide |
+| `liver/` | MELD-Na, Child-Pugh, MELD 3.0 |
 | `make-offline.py` | builds the vault's offline ABG file |
 
 ## Caveats
