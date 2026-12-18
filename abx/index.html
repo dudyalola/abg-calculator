@@ -161,6 +161,87 @@ table.spec tr.row.open td.dn::after{content:" ⌄"}
 table.spec tr.note td{text-align:left;font-size:12.5px;color:var(--fg-dim);padding:0;background:var(--bg)}
 table.spec tr.note td div{position:sticky;left:0;width:min(calc(100vw - 32px),760px);padding:6px 10px 9px;white-space:normal}
 table.spec td.sep,table.spec th.sep{border-left:1px solid var(--line)}
+.sx.u{background:transparent;color:var(--fg-faint);opacity:.45}
+.spm{max-width:640px;margin:0 0 12px;flex-wrap:wrap}
+.spm button{flex:1 1 auto;white-space:nowrap;padding:8px 10px}
+/* ---------- Sanford-style matrix ---------- */
+:root{--sg-on:#14285e;--sg-on-fg:#fff;--sg-bar:#121418;--sg-bar-fg:#fff;
+  --pp-bg:#2ea7e6;--pp-fg:#05263d;--p-bg:#c9ecd1;--p-fg:#1d6430;--m-bg:#ffe08c;--m-fg:#6e4b00;
+  --z-bg:#ffcdd3;--z-fg:#a1202f;--u-bg:#d3d4d6;--u-fg:#4a4d52;--na-bg:#e9e9ea;--na-fg:#8b9097}
+:root[data-theme="dark"]{--sg-on:#1b2c5c;--sg-bar:#000;
+  --pp-bg:#1b6f9e;--pp-fg:#e6f6ff;--p-bg:#1f4a2a;--p-fg:#a6e3b3;--m-bg:#5a4510;--m-fg:#ffd77a;
+  --z-bg:#4a2128;--z-fg:#ffb3bd;--u-bg:#3a3d44;--u-fg:#b5bac2;--na-bg:#25282e;--na-fg:#767d87}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sg-on:#1b2c5c;--sg-bar:#000;
+  --pp-bg:#1b6f9e;--pp-fg:#e6f6ff;--p-bg:#1f4a2a;--p-fg:#a6e3b3;--m-bg:#5a4510;--m-fg:#ffd77a;
+  --z-bg:#4a2128;--z-fg:#ffb3bd;--u-bg:#3a3d44;--u-fg:#b5bac2;--na-bg:#25282e;--na-fg:#767d87}}
+.pp{background:var(--pp-bg);color:var(--pp-fg)}
+.p{background:var(--p-bg);color:var(--p-fg)}
+.m{background:var(--m-bg);color:var(--m-fg)}
+.z{background:var(--z-bg);color:var(--z-fg)}
+.u{background:var(--u-bg);color:var(--u-fg)}
+.na{background:var(--na-bg);color:var(--na-fg)}
+.sgl i{font:700 11px/20px var(--font-data);font-style:normal;min-width:24px;text-align:center;border-radius:3px;display:inline-block}
+table.sg{border-collapse:separate;border-spacing:0;font-size:12px}
+table.sg th,table.sg td{border-right:1px solid var(--surface);border-bottom:1px solid var(--surface)}
+table.sg td{font:700 10.5px/1 var(--font-data);text-align:center;min-width:23px;height:22px;padding:0 1px;white-space:nowrap}
+table.sg th.on{position:sticky;left:0;z-index:2;background:var(--sg-on);color:var(--sg-on-fg);text-align:left;font:500 12px/1.2 var(--font-ui);
+  padding:3px 8px;min-width:128px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.sg thead th{position:sticky;top:0;z-index:3}
+table.sg thead tr.cb th{height:24px;box-sizing:border-box;background:var(--sg-bar);color:var(--sg-bar-fg);font:600 10.5px var(--font-cond);
+  letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:4px 5px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:0}
+table.sg thead th.corner{vertical-align:middle;text-align:left;font:600 15px/1.1 var(--font-cond);letter-spacing:.02em;text-transform:none;color:var(--sg-bar-fg);padding:8px}
+table.sg thead tr.ch th{top:24px;background:var(--sg-on);color:var(--sg-on-fg);vertical-align:bottom;padding:6px 1px;font:500 11px/1.1 var(--font-cond);cursor:pointer}
+table.sg thead tr.ch th .v{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;white-space:nowrap}
+table.sg thead th.corner{z-index:5;background:var(--sg-bar);top:0}
+table.sg tr.grp th.on{background:var(--sg-bar);color:var(--sg-bar-fg);font:600 11px/1.2 var(--font-cond);letter-spacing:.06em;text-transform:uppercase;white-space:normal;padding:5px 8px}
+table.sg tr.grp td{background:var(--sg-bar)}
+table.sg tr.row{cursor:pointer}
+table.sg tr.row.nonote{cursor:default}
+table.sg tr.row th.on::after{content:" ›";opacity:.55}
+table.sg tr.row.nonote th.on::after{content:""}
+table.sg tr.row.open th.on::after{content:" ⌄"}
+table.sg .sep{border-left:2px solid var(--sg-bar)}
+table.sg th.hv{background:var(--accent);color:#fff}
+table.sg thead th.hl{background:var(--accent);color:#fff}
+table.sg td.hl{box-shadow:inset 0 0 0 2px var(--accent)}
+table.sg tr.note td{text-align:left;font:13px/1.45 var(--font-ui);color:var(--fg);background:var(--bg);padding:0;height:auto;white-space:normal}
+table.sg tr.note td div{position:sticky;left:0;width:min(calc(100vw - 40px),760px);padding:8px 12px 10px}
+table.sg tr.note .rx2{margin-top:6px}
+.tblwrap.tall{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow:auto}
+table.spec{min-width:0}
+table.spec thead th{position:sticky;top:0;z-index:2}
+table.spec thead tr.bh th{top:26px;cursor:pointer}
+table.spec thead tr.bh th .v{max-height:none}
+table.spec thead tr.bh th:hover{color:var(--accent)}
+table.spec thead th.dn{z-index:4;top:0}
+table.spec tr.gh th{height:26px;box-sizing:border-box;padding:5px 6px;text-align:left;font:600 10.5px var(--font-cond);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint);white-space:nowrap}
+table.spec td.hv,table.spec th.hv{background:var(--accent-soft)}
+table.spec td.hl,table.spec th.hl{background:var(--blue-soft)!important}
+table.spec th.hl{color:var(--blue)}
+.lnk{appearance:none;border:0;background:none;color:var(--accent);font:600 12px var(--font-ui);padding:0 0 0 6px;cursor:pointer}
+.card.bug h3,.card.drg h3{flex-wrap:wrap;line-height:1.3;gap:6px 8px}
+.card.drg h3 small{font-weight:500;color:var(--fg-faint);font-size:12px}
+.gt{font:700 9.5px/1 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:4px}
+.gt.g-gp{background:var(--blue-soft);color:var(--blue)}
+.gt.g-gn{background:var(--bad-soft);color:var(--bad)}
+.gt.g-an{background:var(--warn-soft);color:var(--warn)}
+.gt.g-at{background:var(--ok-soft);color:var(--ok)}
+dl.rx2{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 8px;font-size:13.5px}
+dl.rx2 dt{font:600 10.5px/1.9 var(--font-cond);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-faint)}
+dl.rx2 dd{margin:0}
+.bx{font-size:12.5px;color:var(--fg-dim);margin:0 0 10px}
+.acts{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start;border-top:1px dashed var(--line);padding-top:9px}
+.acts .k{font:600 10.5px/22px var(--font-cond);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-faint);white-space:nowrap}
+.acts .k.pp,.acts .k.p,.acts .k.m{background:none}
+.acts .k.pp{color:var(--blue)}
+.acts .k.p{color:var(--ok)}
+.acts .k.m{color:var(--warn)}
+.acts .k b{font-family:var(--font-data);font-weight:600;margin-left:3px}
+.aps{display:flex;flex-wrap:wrap;gap:4px}
+.ap{appearance:none;border:0;font:600 11.5px/1.25 var(--font-ui);padding:3px 7px;border-radius:999px;cursor:pointer}
+.ap:hover{box-shadow:inset 0 0 0 1px currentColor}
+.none{font-size:12px;color:var(--fg-faint)}
+.card.flash{box-shadow:0 0 0 2px var(--accent)}
 
 /* ---------- empiric ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
@@ -282,14 +363,41 @@ footer.foot p{margin:0 0 6px}
 
 <!-- ================= SPECTRUM ================= -->
 <section class="panel" id="p-spec" role="tabpanel" hidden>
-  <p class="lede">Usual activity against wild-type isolates, in the Sanford grid format. Tap a drug for its caveat. Local resistance overrides the grid: check the PGH antibiogram and the WHONET panel on the actual isolate.</p>
-  <div class="legend">
-    <span><i class="sx p">+</i>Reliably active, a recommended choice</span>
-    <span><i class="sx m">±</i>Variable, resistance common, or second-line</span>
-    <span><i class="sx z">0</i>Not active or not recommended</span>
+  <div class="seg spm" id="spec-mode" role="group" aria-label="Spectrum view">
+    <button type="button" data-v="bact">Antibacterial</button><button type="button" data-v="bug">By organism</button><button type="button" data-v="drug">By drug</button><button type="button" data-v="af">Antifungal</button><button type="button" data-v="av">Antiviral</button>
   </div>
-  <div class="tblwrap"><table class="spec" id="spec"></table></div>
-  <p class="lede" style="margin-top:10px">Columns: MSSA/MRSA = <i>S. aureus</i>; Strep = <i>S. pneumoniae</i>, <i>S. pyogenes</i>, viridans; ESBL = ESBL-producing <i>E. coli</i>/<i>Klebsiella</i>; AmpC = <i>Enterobacter cloacae</i>, <i>Klebsiella aerogenes</i>, <i>Citrobacter freundii</i>; Atypicals = <i>Mycoplasma</i>, <i>Chlamydophila</i>, <i>Legionella</i>.</p>
+  <div class="legend sgl">
+    <span><i class="pp">++</i>Preferred, drug of choice</span>
+    <span><i class="p">+</i>Active, an alternative</span>
+    <span><i class="m">±</i>Variable, combination-only or limited data</span>
+    <span><i class="z">0</i>Not active or not recommended</span>
+    <span><i class="u">?</i>No useful data</span>
+  </div>
+  <style id="spec-hide"></style>
+  <div id="sm-bact">
+    <p class="lede">Organisms down the side, drugs across the top, as in Sanford's spectra table: 87 organisms × 65 drugs. Tap an organism for its drug of choice and alternatives; tap a drug heading for its whole spectrum. Search a drug to light its column and keep only the organisms it covers. Local resistance overrides the grid: check the PGH antibiogram and the WHONET panel on the actual isolate.</p>
+    <div class="chips" id="spec-cls"></div>
+    <div class="tblwrap tall"><table class="sg" id="spec"></table></div>
+    <p class="lede" style="margin-top:10px"><i>E. coli (S)</i> and <i>K. pneumoniae (S)</i> mean non-ESBL isolates. Urine-only drugs are graded for cystitis. Rifampin, polymyxins, fusidic acid and IV fosfomycin are never given alone. Grades are ours, laid out the Sanford way; they are not copied from the Guide.</p>
+  </div>
+  <div id="sm-bug" hidden>
+    <p class="lede">Drug of choice and alternatives for each organism, then every drug that covers it, preferred first. Tap a drug to see its whole spectrum.</p>
+    <div class="chips" id="bug-grp"></div>
+    <div class="grid2" id="pbug"></div>
+  </div>
+  <div id="sm-drug" hidden>
+    <p class="lede">What each drug covers, organism group by organism group. Anything not listed is not covered. Tap an organism to see what else covers it.</p>
+    <div class="chips" id="drg-cls"></div>
+    <div class="grid2" id="pdrug"></div>
+  </div>
+  <div id="sm-af" hidden>
+    <p class="lede">Fungi down the side, antifungals across, as on Sanford's antifungal page. Tap a fungus for the regimen pearl. Echinocandins do nothing for <i>Cryptococcus</i>, the Mucorales or the dimorphic fungi; voriconazole does nothing for the Mucorales.</p>
+    <div class="tblwrap"><table class="sg" id="afgrid"></table></div>
+  </div>
+  <div id="sm-av" hidden>
+    <p class="lede">Antivirals down the side, viruses across, as on Sanford's antiviral page. NA = not applicable. Tap a drug for dosing and pitfalls; renal doses for acyclovir, ganciclovir, foscarnet and oseltamivir are on the Renal dosing tab.</p>
+    <div class="tblwrap"><table class="sg" id="avgrid"></table></div>
+  </div>
 </section>
 
 <!-- ================= EMPIRIC ================= -->
@@ -375,8 +483,8 @@ footer.foot p{margin:0 0 6px}
 </section>
 
 <footer class="foot">
-  <p><b>Sources.</b> Renal dosing is transcribed from the <i>Stanford Hospital &amp; Clinics Antimicrobial Dosing Reference Guide</i> (2014), which draws on <i>The Sanford Guide</i> (39th ed.), Lexi-Comp and Micromedex. Entries tagged <span class="tag g">Added</span> are not in that table. The spectrum grid, empiric regimens and pearls follow Sanford's layout and current IDSA/ATS guidance (CAP 2019, HAP/VAP 2016, <i>C. difficile</i> 2021, AMR guidance 2023, vancomycin AUC consensus 2020) and the Philippine CPGs for leptospirosis and CAP. They summarise; they don't reproduce the Sanford Guide.</p>
-  <p><b>Decision support, not a decision.</b> Check every dose against current labelling, the patient's weight, liver, interactions and the local antibiogram before ordering. Build <b>2026-12-04.1</b>; an older date here means the app opened from its offline cache.</p>
+  <p><b>Sources.</b> Renal dosing is transcribed from the <i>Stanford Hospital &amp; Clinics Antimicrobial Dosing Reference Guide</i> (2014), which draws on <i>The Sanford Guide</i> (39th ed.), Lexi-Comp and Micromedex. Entries tagged <span class="tag g">Added</span> are not in that table. The spectrum grids (87 organisms × 65 antibacterials, plus antifungal and antiviral pages) copy the layout of Sanford's spectra tables, not their grades. The grades, the organism and drug views, empiric regimens and pearls draw on current IDSA/ATS guidance (CAP 2019, HAP/VAP 2016, <i>C. difficile</i> 2021, AMR guidance 2024, vancomycin AUC consensus 2020) and the Philippine CPGs for leptospirosis and CAP. They summarise; they don't reproduce the Sanford Guide.</p>
+  <p><b>Decision support, not a decision.</b> Check every dose against current labelling, the patient's weight, liver, interactions and the local antibiogram before ordering. Build <b>2026-12-18.1</b>; an older date here means the app opened from its offline cache.</p>
 </footer>
 </div>
 
@@ -457,75 +565,531 @@ $("#cov").innerHTML = COV.map(function(c){
 $("#intr").innerHTML = INTR.map(function(r){ return "<li><b>"+r[0]+"</b>: "+r[1]+"</li>"; }).join("");
 
 /* ===================== SPECTRUM ===================== */
-/* column order: MSSA MRSA Strep Efaecalis VRE Hflu/Morax Ecoli/Kleb ESBL AmpC Pseudo Acineto Bfrag Atypicals
-   "+" reliable · "~" variable/second-line · "0" no */
-var COLS = ["MSSA","MRSA","Strep","E. faecalis","VRE","H. flu / M. cat","E. coli / Kleb","ESBL","AmpC","Pseudomonas","Acinetobacter","B. fragilis","Atypicals"];
-var SEPS = {2:1,5:1,11:1};  /* rules before Strep, H. flu, B. fragilis: Gram+ | Gram− | anaerobe/atypical */
+/* Laid out like the Sanford Guide spectra tables (Table 4A): organisms down the
+   side in Sanford's groups, drugs across the top by class, five colour-filled
+   grades: "#" ++ preferred / drug of choice · "+" active, an alternative ·
+   "~" ± variable, resistance common, combination-only or limited data ·
+   "0" not active or not recommended · "?" no useful data.
+   Each SPEC drug row is one grade per BUGS entry, in BUGS order. The grades are
+   ours (standard references + IDSA AMR guidance 2024), not transcribed from
+   Sanford; gen_spec.py in the session scratchpad generated this block. */
+var BGRP = [["gpc", "Aerobic gram-positive cocci"], ["gpb", "Aerobic gram-positive bacilli"], ["gne", "Aerobic GNB · enteric"], ["gnn", "Aerobic GNB · non-enteric"], ["gnf", "Aerobic GNB · non-fermenters"], ["cwd", "Cell wall-deficient"], ["agn", "Anaerobic GNB"], ["agp", "Anaerobic gram-positive"], ["myc", "Mycobacteria"]];
+var BUGS = [
+ {g:"gpc",s:"E. faecalis (S)",n:"Enterococcus faecalis, vancomycin-susceptible",q:"enterococcus enterococcal",
+  d:"Ampicillin (± gentamicin, or + ceftriaxone, for endocarditis)",a:"Vancomycin; urine: amoxicillin, nitrofurantoin, fosfomycin",x:"Intrinsically resistant to every cephalosporin, clindamycin and (in vivo) TMP-SMX. High-level gentamicin resistance (GEH on WHONET) rules out synergy: use ampicillin + ceftriaxone."},
+ {g:"gpc",s:"E. faecalis (VRE)",n:"Enterococcus faecalis, vancomycin-resistant",q:"vre vancomycin-resistant enterococcus faecalis",
+  d:"Ampicillin (most VRE faecalis stay ampicillin-susceptible)",a:"Linezolid, daptomycin; urine: nitrofurantoin, fosfomycin",x:"Check ampicillin on the panel before reaching for linezolid or daptomycin."},
+ {g:"gpc",s:"E. faecium (S)",n:"Enterococcus faecium, vancomycin-susceptible",q:"enterococcus enterococcal",
+  d:"Vancomycin (most are ampicillin-resistant)",a:"Ampicillin if susceptible; linezolid, daptomycin",x:"Treat as ampicillin-resistant until the panel says otherwise."},
+ {g:"gpc",s:"E. faecium (VRE)",n:"Enterococcus faecium, vancomycin-resistant",q:"vre vancomycin-resistant enterococcus faecium",
+  d:"Linezolid or daptomycin 8–12 mg/kg",a:"Tigecycline (not bacteremia); urine: nitrofurantoin, fosfomycin, amoxicillin if ampicillin-S",x:"Most VRE in urine or wounds is colonisation. Persistent bacteremia: daptomycin + ampicillin or ceftaroline. Teicoplanin covers VanB, not VanA."},
+ {g:"gpc",s:"S. aureus MSSA",n:"Staphylococcus aureus, methicillin-susceptible",q:"staph staphylococcus aureus",
+  d:"Cefazolin, or oxacillin / nafcillin / cloxacillin",a:"Oral: cephalexin, dicloxacillin, TMP-SMX, doxycycline, clindamycin (D-test negative); severe β-lactam allergy: vancomycin or daptomycin",x:"Never stay on vancomycin for MSSA bacteremia. Every <i>S. aureus</i> bacteremia: repeat cultures until negative, echo, remove lines, ≥14 days."},
+ {g:"gpc",s:"S. aureus HA-MRSA",n:"MRSA, healthcare-associated",q:"staph staphylococcus aureus methicillin-resistant",
+  d:"Vancomycin (AUC 400–600)",a:"Daptomycin (bacteremia, not lung), linezolid (pneumonia), ceftaroline, teicoplanin, dalbavancin",x:"Vancomycin MIC ≥2 or persistent bacteremia: switch to daptomycin, or daptomycin + ceftaroline / cefazolin."},
+ {g:"gpc",s:"S. aureus CA-MRSA",n:"MRSA, community-associated",q:"staph staphylococcus aureus methicillin-resistant camrsa",
+  d:"Abscess: incision and drainage, then TMP-SMX or doxycycline",a:"Clindamycin (D-test negative), linezolid; severe: vancomycin",x:"Community strains usually stay susceptible to TMP-SMX, tetracyclines and clindamycin, unlike hospital strains."},
+ {g:"gpc",s:"CoNS, meth-S",n:"Coagulase-negative staph (incl. S. epidermidis), methicillin-susceptible",q:"cons coagulase-negative staphylococcus epidermidis haemolyticus hominis",
+  d:"Oxacillin / cloxacillin or cefazolin",a:"Vancomycin; add rifampin with retained prosthetic material",x:"One positive bottle of two is usually a contaminant: repeat before treating."},
+ {g:"gpc",s:"CoNS, meth-R",n:"Coagulase-negative staph (incl. S. epidermidis), methicillin-resistant",q:"cons coagulase-negative staphylococcus epidermidis haemolyticus mrse",
+  d:"Vancomycin",a:"Daptomycin, linezolid; rifampin added for prosthetic material",x:"Most hospital CoNS are methicillin-resistant. <i>S. haemolyticus</i> is often teicoplanin-resistant."},
+ {g:"gpc",s:"S. lugdunensis",n:"Staphylococcus lugdunensis",q:"lugdunensis staphylococcus",
+  d:"Oxacillin / cloxacillin or cefazolin",a:"Penicillin if β-lactamase negative; vancomycin",x:"A coagulase-negative staph that behaves like <i>S. aureus</i>: endocarditis, abscess. Treat every bacteremia."},
+ {g:"gpc",s:"S. saprophyticus",n:"Staphylococcus saprophyticus",q:"saprophyticus cystitis young women",
+  d:"Nitrofurantoin or TMP-SMX (cystitis)",a:"Cephalexin, amoxicillin-clavulanate, fluoroquinolone",x:"Cystitis in young women. Intrinsically resistant to fosfomycin."},
+ {g:"gpc",s:"Strep anginosus gp",n:"Streptococcus anginosus group (S. milleri)",q:"anginosus milleri intermedius constellatus",
+  d:"Penicillin G or ceftriaxone, with drainage",a:"Ampicillin-sulbactam, vancomycin",x:"Forms abscesses (brain, liver, lung, empyema): find and drain them."},
+ {g:"gpc",s:"S. pyogenes (A)",n:"Streptococcus pyogenes (group A)",q:"gas group a pharyngitis cellulitis necrotising toxic shock",
+  d:"Penicillin G, penicillin V or amoxicillin",a:"Cefazolin, cephalexin; allergy: clindamycin, azithromycin (if susceptible)",x:"Never penicillin-resistant. Add clindamycin 900 mg q8h for necrotising infection or toxic shock."},
+ {g:"gpc",s:"S. agalactiae (B)",n:"Streptococcus agalactiae (group B)",q:"gbs group b",
+  d:"Penicillin G or ampicillin",a:"Cefazolin, ceftriaxone, vancomycin",x:"Higher doses than for GAS. Clindamycin and tetracycline resistance is common. Add gentamicin in endocarditis."},
+ {g:"gpc",s:"Strep gp C, F, G",n:"β-hemolytic streptococci, groups C, F, G",q:"group c g f dysgalactiae",
+  d:"Penicillin G",a:"Cefazolin, ceftriaxone, vancomycin",x:"Treat like group A; gentamicin is added in endocarditis."},
+ {g:"gpc",s:"S. pneumo, PCN-S",n:"Streptococcus pneumoniae, penicillin-susceptible",q:"pneumococcus pneumococcal",
+  d:"Penicillin G or amoxicillin (high dose)",a:"Ceftriaxone, levofloxacin / moxifloxacin, doxycycline",x:"Meningitis breakpoints are lower: give ceftriaxone + vancomycin until the MIC is back. Macrolide resistance runs above 25% in Asia."},
+ {g:"gpc",s:"S. pneumo, PCN-R",n:"Streptococcus pneumoniae, penicillin-resistant",q:"pneumococcus prsp drsp",
+  d:"Non-meningeal: ceftriaxone or cefotaxime (if MIC ≤2); meningitis: vancomycin + ceftriaxone",a:"Levofloxacin, moxifloxacin, linezolid, ceftaroline",x:"High-dose amoxicillin still covers many non-meningeal isolates. Dexamethasone lowers vancomycin CSF levels: some add rifampin."},
+ {g:"gpc",s:"Viridans strep",n:"Viridans group streptococci",q:"mitis sanguinis anginosus milleri",
+  d:"Penicillin G or ceftriaxone",a:"Vancomycin",x:"Endocarditis regimens depend on the penicillin MIC (AHA 2015). <i>S. anginosus</i> group forms abscesses: drain them. Penicillin-resistant strains cause bacteremia in neutropenic mucositis."},
+ {g:"gpb",s:"Arcanobacterium",n:"Arcanobacterium haemolyticum",q:"arcanobacterium pharyngitis scarlatiniform",
+  d:"Erythromycin or azithromycin",a:"Penicillin, clindamycin, vancomycin",x:"Pharyngitis with a scarlatiniform rash in young adults. Penicillin tolerance is common. Resistant to TMP-SMX."},
+ {g:"gpb",s:"C. diphtheriae",n:"Corynebacterium diphtheriae",q:"diphtheria",
+  d:"Antitoxin first; then erythromycin or penicillin G × 14 days",a:"Azithromycin, clindamycin, rifampin, vancomycin, linezolid",x:"Notify; isolate; give antitoxin without waiting for culture. Treat contacts with erythromycin or benzathine penicillin."},
+ {g:"gpb",s:"C. jeikeium",n:"Corynebacterium jeikeium",q:"diphtheroids corynebacterium",
+  d:"Vancomycin",a:"Daptomycin, linezolid",x:"Multidrug-resistant; line infections in neutropenia. Most other diphtheroids in blood are contaminants."},
+ {g:"gpb",s:"L. monocytogenes",n:"Listeria monocytogenes",q:"listeriosis",
+  d:"Ampicillin 2 g q4h (+ gentamicin in meningitis or endocarditis)",a:"TMP-SMX (penicillin allergy), meropenem",x:"Intrinsically resistant to every cephalosporin. Think of it in meningitis over 50, pregnancy, alcohol use, immunosuppression."},
+ {g:"gpb",s:"Nocardia",n:"Nocardia",q:"nocardia nocardiosis",
+  d:"TMP-SMX 15 mg/kg/day TMP; add imipenem or amikacin for severe or CNS disease",a:"Linezolid, minocycline, ceftriaxone, amoxicillin-clavulanate (species-dependent)",x:"Image the brain in every pulmonary case. 6–12 months. Species ID and susceptibility guide the regimen."},
+ {g:"gne",s:"Aeromonas",n:"Aeromonas",q:"aeromonas flood water leech",
+  d:"Ciprofloxacin",a:"Cefepime, ceftriaxone, TMP-SMX, doxycycline, carbapenem",x:"Fresh and flood water wounds, leech therapy. Intrinsically ampicillin-resistant; some species carry a carbapenemase that defeats imipenem."},
+ {g:"gne",s:"C. jejuni",n:"Campylobacter jejuni",q:"campylobacter",
+  d:"Azithromycin 500 mg daily × 3 days",a:"Ciprofloxacin if susceptible; bacteremia: carbapenem or gentamicin",x:"Usually self-limited; treat if severe, bloody, prolonged, pregnant or immunocompromised. Fluoroquinolone resistance is high in Asia."},
+ {g:"gne",s:"C. freundii",n:"Citrobacter freundii (AmpC)",q:"citrobacter freundii ampc",
+  d:"Cefepime (if MIC ≤2)",a:"Carbapenem if cefepime MIC ≥4 or ESBL as well; fluoroquinolone, TMP-SMX if susceptible",x:"Inducible AmpC: ceftriaxone, ceftazidime and piperacillin-tazobactam can fail even when reported susceptible."},
+ {g:"gne",s:"C. koseri",n:"Citrobacter koseri",q:"citrobacter koseri diversus brain abscess",
+  d:"Ceftriaxone",a:"Cefepime, carbapenem, fluoroquinolone, TMP-SMX",x:"No inducible AmpC, unlike <i>C. freundii</i>. Intrinsically ampicillin-resistant. Neonatal brain abscess."},
+ {g:"gne",s:"K. aerogenes",n:"Klebsiella (Enterobacter) aerogenes (AmpC)",q:"enterobacter aerogenes klebsiella ampc",
+  d:"Cefepime",a:"Carbapenem, fluoroquinolone, TMP-SMX",x:"Inducible AmpC: avoid ceftriaxone and piperacillin-tazobactam for serious infection."},
+ {g:"gne",s:"E. cloacae",n:"Enterobacter cloacae complex (AmpC)",q:"enterobacter cloacae ampc",
+  d:"Cefepime",a:"Carbapenem, fluoroquinolone, TMP-SMX",x:"Inducible AmpC: avoid ceftriaxone and piperacillin-tazobactam for serious infection."},
+ {g:"gne",s:"E. coli (S)",n:"Escherichia coli, non-ESBL",q:"ecoli enterobacterales enterobacteriaceae",
+  d:"Serious: ceftriaxone; cystitis: nitrofurantoin or fosfomycin",a:"Cefazolin, fluoroquinolone, TMP-SMX or amoxicillin-clavulanate if susceptible",x:"Ampicillin, fluoroquinolone and TMP-SMX resistance are all common: wait for the panel before stepping down. Ceftriaxone-resistant isolates are in the ESBL column."},
+ {g:"gne",s:"E. coli, Kleb ESBL",n:"ESBL-producing E. coli and Klebsiella",q:"esbl ceftriaxone-resistant extended-spectrum",
+  d:"Serious: meropenem, or ertapenem if not critically ill",a:"Step-down if susceptible: fluoroquinolone, TMP-SMX; cystitis: nitrofurantoin, fosfomycin, one dose of an aminoglycoside",x:"Piperacillin-tazobactam lost to meropenem in ESBL bacteremia (MERINO) and cefepime is not recommended even when reported susceptible (IDSA 2024)."},
+ {g:"gne",s:"E. coli, Kleb KPC",n:"CRE, KPC or OXA-48 type",q:"cre kpc oxa-48 carbapenemase carbapenem-resistant",
+  d:"Ceftazidime-avibactam; for KPC also meropenem-vaborbactam or imipenem-relebactam",a:"Cefiderocol; salvage: polymyxin B or tigecycline combinations; urine: an aminoglycoside",x:"Ask the lab for carbapenemase typing. OXA-48: ceftazidime-avibactam only, since vaborbactam and relebactam don't inhibit it."},
+ {g:"gne",s:"E. coli, Kleb MBL",n:"CRE, metallo-β-lactamase (NDM, VIM, IMP)",q:"cre ndm vim imp mbl metallo carbapenemase",
+  d:"Ceftazidime-avibactam + aztreonam (infused together), or aztreonam-avibactam",a:"Cefiderocol; polymyxin B combinations",x:"NDM is the commonest carbapenemase in South and Southeast Asia. Avibactam doesn't touch the MBL: it protects aztreonam from the ESBL and AmpC that travel with it."},
+ {g:"gne",s:"K. oxytoca",n:"Klebsiella oxytoca",q:"klebsiella oxytoca",
+  d:"Ceftriaxone",a:"Cefepime, fluoroquinolone, TMP-SMX",x:"Chromosomal K1 (OXY) β-lactamase: hyperproducers resist ceftriaxone and aztreonam but not ceftazidime. Antibiotic-associated hemorrhagic colitis."},
+ {g:"gne",s:"K. pneumoniae (S)",n:"Klebsiella pneumoniae, non-ESBL",q:"klebsiella oxytoca enterobacterales",
+  d:"Ceftriaxone",a:"Cefazolin if susceptible, fluoroquinolone, TMP-SMX",x:"Intrinsically ampicillin-resistant. Hypervirulent strains cause liver abscess with endophthalmitis or meningitis in diabetics: look at the eyes."},
+ {g:"gne",s:"Morganella",n:"Morganella morganii",q:"morganella",
+  d:"Cefepime",a:"Meropenem or ertapenem, fluoroquinolone, TMP-SMX",x:"Intrinsically resistant to ampicillin, cefazolin, nitrofurantoin, tetracyclines, tigecycline, polymyxins. Imipenem MICs run high."},
+ {g:"gne",s:"P. mirabilis",n:"Proteus mirabilis",q:"proteus",
+  d:"Ampicillin if susceptible; otherwise ceftriaxone",a:"TMP-SMX, fluoroquinolone, cefazolin (cystitis)",x:"Intrinsically resistant to nitrofurantoin, tetracyclines, tigecycline and polymyxins. Urease: struvite stones and blocked catheters."},
+ {g:"gne",s:"P. vulgaris",n:"Proteus vulgaris / penneri",q:"proteus vulgaris penneri",
+  d:"Cefepime or ceftriaxone",a:"Carbapenem (not imipenem), fluoroquinolone, TMP-SMX",x:"Unlike <i>P. mirabilis</i>, resistant to ampicillin, cefazolin and cefuroxime. Same intrinsic polymyxin, nitrofurantoin and tetracycline resistance."},
+ {g:"gne",s:"Providencia",n:"Providencia stuartii / rettgeri",q:"providencia stuartii rettgeri catheter",
+  d:"Cefepime",a:"Carbapenem (not imipenem), fluoroquinolone, amikacin",x:"Long-term catheter urine. <i>P. stuartii</i> often resists gentamicin and tobramycin."},
+ {g:"gne",s:"Salmonella",n:"Salmonella (Typhi, Paratyphi, non-typhoidal)",q:"salmonella typhoid enteric fever paratyphi",
+  d:"Typhoid: azithromycin (uncomplicated) or ceftriaxone (severe)",a:"Cefixime; fluoroquinolone only if nalidixic acid-susceptible; chloramphenicol or TMP-SMX if susceptible; XDR: meropenem ± azithromycin",x:"Non-typhoidal gastroenteritis needs no antibiotic unless under 3 months, over 50 with vascular disease, immunocompromised or bacteremic. Aminoglycosides fail in vivo (intracellular)."},
+ {g:"gne",s:"Serratia",n:"Serratia marcescens",q:"serratia",
+  d:"Cefepime",a:"Ceftriaxone (low AmpC risk), carbapenem, fluoroquinolone, TMP-SMX",x:"Intrinsically resistant to polymyxins, nitrofurantoin, cefazolin, cefuroxime and ampicillin."},
+ {g:"gne",s:"Shigella",n:"Shigella",q:"shigella dysentery shigellosis",
+  d:"Azithromycin 500 mg daily × 3 days",a:"Ceftriaxone; ciprofloxacin if susceptible",x:"XDR strains are spreading in Asia; check the panel."},
+ {g:"gne",s:"Y. enterocolitica",n:"Yersinia enterocolitica",q:"yersinia enterocolitica pseudoappendicitis iron overload",
+  d:"Ciprofloxacin or TMP-SMX (only for severe or invasive disease)",a:"Ceftriaxone, doxycycline + an aminoglycoside (bacteremia)",x:"Most enteritis is self-limited. Iron overload and deferoxamine predispose to bacteremia. Intrinsic ampicillin and cefazolin resistance."},
+ {g:"gnn",s:"Bartonella",n:"Bartonella henselae / quintana",q:"bartonella cat scratch bacillary angiomatosis trench fever culture-negative endocarditis",
+  d:"Cat scratch: azithromycin; bacillary angiomatosis: doxycycline or erythromycin; endocarditis: doxycycline + gentamicin",a:"Rifampin combinations",x:"β-lactams look active in vitro but fail clinically."},
+ {g:"gnn",s:"B. pertussis",n:"Bordetella pertussis",q:"pertussis whooping cough",
+  d:"Azithromycin",a:"Clarithromycin, erythromycin, TMP-SMX",x:"Treat within 3 weeks of cough onset (6 in pregnancy, infants). Prophylaxis for close contacts is the same regimen."},
+ {g:"gnn",s:"B. burgdorferi",n:"Borrelia burgdorferi (Lyme disease)",q:"lyme borrelia",
+  d:"Doxycycline; neurologic or cardiac disease: ceftriaxone",a:"Amoxicillin, cefuroxime axetil; penicillin G IV",x:"Not endemic in the Philippines; relevant after travel. Fluoroquinolones and TMP-SMX don't work."},
+ {g:"gnn",s:"Brucella",n:"Brucella",q:"brucellosis undulant fever",
+  d:"Doxycycline + rifampin × 6 weeks, or doxycycline + streptomycin / gentamicin",a:"TMP-SMX combinations, ciprofloxacin combinations; neurobrucellosis adds ceftriaxone",x:"Never monotherapy: relapse rates are high. Raw milk, livestock; lab-acquired infection is common, so warn the lab."},
+ {g:"gnn",s:"Capnocytophaga",n:"Capnocytophaga canimorsus",q:"capnocytophaga dog bite asplenia",
+  d:"Amoxicillin-clavulanate or ampicillin-sulbactam",a:"Piperacillin-tazobactam, carbapenem, ceftriaxone, clindamycin, doxycycline",x:"Dog bites in asplenic or alcohol-using patients: fulminant sepsis. Resistant to aminoglycosides and aztreonam."},
+ {g:"gnn",s:"C. burnetii",n:"Coxiella burnetii (Q fever)",q:"q fever coxiella",
+  d:"Doxycycline; chronic or endocarditis: doxycycline + hydroxychloroquine ≥18 months",a:"TMP-SMX (pregnancy), fluoroquinolone, clarithromycin",x:"Livestock and parturient animals. β-lactams and aminoglycosides do nothing."},
+ {g:"gnn",s:"Ehrlichia, Anaplasma",n:"Ehrlichia, Anaplasma",q:"ehrlichiosis anaplasmosis tick",
+  d:"Doxycycline",a:"Rifampin (pregnancy, doxycycline allergy)",x:"Leukopenia, thrombocytopenia, transaminitis after a tick bite. Chloramphenicol doesn't work."},
+ {g:"gnn",s:"Eikenella",n:"Eikenella corrodens",q:"eikenella human bite hacek fist",
+  d:"Ampicillin-sulbactam, amoxicillin-clavulanate or ceftriaxone",a:"Fluoroquinolone, doxycycline, TMP-SMX, carbapenem",x:"Human bites and clenched-fist injuries; HACEK endocarditis. Intrinsically resistant to clindamycin, metronidazole and oxacillin."},
+ {g:"gnn",s:"F. tularensis",n:"Francisella tularensis (tularemia)",q:"tularemia francisella rabbit",
+  d:"Streptomycin or gentamicin",a:"Doxycycline, ciprofloxacin (mild); chloramphenicol added for meningitis",x:"β-lactams fail clinically. Warn the lab: aerosol risk."},
+ {g:"gnn",s:"H. ducreyi",n:"Haemophilus ducreyi (chancroid)",q:"chancroid ducreyi genital ulcer",
+  d:"Azithromycin 1 g PO × 1 or ceftriaxone 250 mg IM × 1",a:"Ciprofloxacin 500 mg BID × 3 d, erythromycin × 7 d",x:"Test for HIV and syphilis. Drain fluctuant buboes."},
+ {g:"gnn",s:"H. influenzae",n:"Haemophilus influenzae",q:"haemophilus hib",
+  d:"Mild: amoxicillin-clavulanate; serious: ceftriaxone",a:"Cefuroxime, fluoroquinolone, azithromycin, doxycycline",x:"About a third make β-lactamase. Contacts of invasive Hib may need rifampin."},
+ {g:"gnn",s:"Kingella",n:"Kingella kingae",q:"kingella hacek osteomyelitis septic arthritis children",
+  d:"Ceftriaxone or ampicillin (if β-lactamase negative)",a:"Cefuroxime, TMP-SMX, fluoroquinolone",x:"HACEK endocarditis in adults. Intrinsically resistant to vancomycin, clindamycin and oxacillin."},
+ {g:"gnn",s:"K. granulomatis",n:"Klebsiella granulomatis (donovanosis)",q:"donovanosis granuloma inguinale",
+  d:"Azithromycin 1 g weekly or 500 mg daily ≥3 weeks",a:"Doxycycline, TMP-SMX, ciprofloxacin, erythromycin",x:"Treat until all lesions heal. Add gentamicin if no response in the first days."},
+ {g:"gnn",s:"Legionella",n:"Legionella pneumophila",q:"legionella legionnaires atypical",
+  d:"Levofloxacin 750 mg or azithromycin 500 mg",a:"Moxifloxacin, doxycycline",x:"The urine antigen detects serogroup 1 only. 7–14 days, 21 if immunocompromised."},
+ {g:"gnn",s:"Leptospira",n:"Leptospira",q:"leptospirosis lepto weil",
+  d:"Mild: doxycycline 100 mg BID × 7 d; severe: penicillin G 1.5 MU q6h or ceftriaxone 1 g q24h",a:"Amoxicillin, ampicillin, azithromycin, cefotaxime",x:"Prophylaxis by exposure risk per the PH CPG (see Empiric · Tropical). A Jarisch-Herxheimer reaction can follow the first dose."},
+ {g:"gnn",s:"M. catarrhalis",n:"Moraxella catarrhalis",q:"moraxella",
+  d:"Amoxicillin-clavulanate or cefuroxime",a:"Azithromycin, doxycycline, TMP-SMX, fluoroquinolone",x:"Over 90% make β-lactamase: plain amoxicillin fails."},
+ {g:"gnn",s:"N. gonorrhoeae",n:"Neisseria gonorrhoeae",q:"gonorrhea gonococcus",
+  d:"Ceftriaxone 500 mg IM × 1 (1 g if ≥150 kg)",a:"Gentamicin 240 mg IM + azithromycin 2 g PO; cefixime 800 mg PO",x:"Treat chlamydia too (doxycycline 100 mg BID × 7 d) unless excluded. Fluoroquinolone and penicillin resistance are near-universal."},
+ {g:"gnn",s:"N. meningitidis",n:"Neisseria meningitidis",q:"meningococcus meningococcal",
+  d:"Ceftriaxone 2 g q12h",a:"Penicillin G (if susceptible), meropenem, chloramphenicol",x:"Close contacts: ciprofloxacin 500 mg × 1, rifampin 600 mg BID × 2 d, or ceftriaxone 250 mg IM × 1. Droplet precautions for the first 24 h."},
+ {g:"gnn",s:"P. multocida",n:"Pasteurella multocida",q:"pasteurella dog cat bite",
+  d:"Amoxicillin-clavulanate PO or ampicillin-sulbactam IV",a:"Doxycycline, ceftriaxone, fluoroquinolone, TMP-SMX",x:"Dog and cat bites. Resistant to clindamycin, cephalexin, dicloxacillin and erythromycin."},
+ {g:"gnn",s:"Rickettsia, Orientia",n:"Rickettsia, Orientia tsutsugamushi (scrub typhus)",q:"rickettsia orientia scrub typhus murine",
+  d:"Doxycycline 100 mg BID × 7 days",a:"Azithromycin (pregnancy); chloramphenicol; rifampin where doxycycline fails",x:"Eschar, fever, rash, transaminitis, thrombocytopenia. β-lactams and fluoroquinolones fail."},
+ {g:"gnn",s:"T. pallidum",n:"Treponema pallidum (syphilis)",q:"syphilis treponema neurosyphilis",
+  d:"Benzathine penicillin G 2.4 MU IM × 1 (early) or weekly × 3 (late latent); neurosyphilis: aqueous penicillin G 18–24 MU/day × 10–14 d",a:"Doxycycline 100 mg BID × 14 d (28 d if late); ceftriaxone 1–2 g daily × 10–14 d",x:"Pregnancy: penicillin only, desensitise if allergic. Azithromycin resistance is widespread."},
+ {g:"gnn",s:"V. cholerae",n:"Vibrio cholerae",q:"cholera vibrio rice water",
+  d:"Rehydration first; doxycycline 300 mg × 1",a:"Azithromycin 1 g × 1 (pregnancy, children), ciprofloxacin",x:"Antibiotics shorten diarrhea; fluids save lives. Tetracycline and fluoroquinolone resistance are rising in Asia."},
+ {g:"gnn",s:"V. parahaemolyticus",n:"Vibrio parahaemolyticus",q:"vibrio parahaemolyticus seafood",
+  d:"Usually none (self-limited); severe: doxycycline or a fluoroquinolone",a:"Ceftriaxone, TMP-SMX",x:"Raw shellfish. Intrinsically ampicillin-resistant."},
+ {g:"gnn",s:"V. vulnificus",n:"Vibrio vulnificus",q:"vibrio vulnificus necrotising cirrhosis seawater",
+  d:"Doxycycline + ceftriaxone (or cefotaxime), with urgent debridement",a:"Levofloxacin or ciprofloxacin ± ceftriaxone",x:"Cirrhosis, iron overload: sepsis with hemorrhagic bullae within hours of seawater exposure or raw oysters. Surgery is part of the treatment."},
+ {g:"gnn",s:"Y. pestis",n:"Yersinia pestis (plague)",q:"plague yersinia pestis",
+  d:"Streptomycin or gentamicin; or levofloxacin / ciprofloxacin",a:"Doxycycline; chloramphenicol for meningitis",x:"Pneumonic plague: droplet precautions and prophylaxis (doxycycline or ciprofloxacin × 7 d) for contacts."},
+ {g:"gnf",s:"A. baumannii",n:"Acinetobacter baumannii",q:"acinetobacter crab baumannii",
+  d:"Carbapenem-susceptible: meropenem or ampicillin-sulbactam; CRAB: high-dose ampicillin-sulbactam + a second agent",a:"Sulbactam-durlobactam + a carbapenem; polymyxin B, minocycline, tigecycline, cefiderocol (in combination)",x:"Growth in the tracheal aspirate of a ventilated patient is often colonisation. Intrinsically resistant to ertapenem, cefazolin and ampicillin (sulbactam itself is active)."},
+ {g:"gnf",s:"B. cepacia",n:"Burkholderia cepacia complex",q:"burkholderia cepacia cystic fibrosis",
+  d:"TMP-SMX, meropenem or ceftazidime",a:"Minocycline, levofloxacin, ceftazidime-avibactam",x:"Intrinsically resistant to aminoglycosides and polymyxins. CF lungs, contaminated solutions and devices."},
+ {g:"gnf",s:"P. aeruginosa",n:"Pseudomonas aeruginosa",q:"pseudomonas pseudomonal",
+  d:"Piperacillin-tazobactam, cefepime, ceftazidime or meropenem, by susceptibility",a:"Ciprofloxacin, levofloxacin 750, aztreonam, aminoglycoside (adjunct); DTR: ceftolozane-tazobactam, ceftazidime-avibactam, imipenem-relebactam, cefiderocol",x:"Not ertapenem, ceftriaxone, tigecycline or TMP-SMX. Extended infusions in the ICU. One agent once susceptibilities return."},
+ {g:"gnf",s:"S. maltophilia",n:"Stenotrophomonas maltophilia",q:"stenotrophomonas steno",
+  d:"TMP-SMX (high dose) or minocycline",a:"Levofloxacin; cefiderocol; ceftazidime-avibactam + aztreonam",x:"Intrinsically resistant to carbapenems and aminoglycosides. Two agents for severe infection (IDSA 2023). Often just colonisation."},
+ {g:"gnf",s:"B. pseudomallei",n:"Burkholderia pseudomallei (melioidosis)",q:"melioidosis burkholderia",
+  d:"Intensive phase: ceftazidime 2 g q6–8h or meropenem 1 g q8h for ≥10–14 days",a:"Imipenem; eradication: TMP-SMX ≥12 weeks (amoxicillin-clavulanate or doxycycline second-line)",x:"Intrinsically resistant to aminoglycosides, polymyxins and early cephalosporins; ceftriaxone fails clinically. Diabetes, CKD, soil or flood water."},
+ {g:"cwd",s:"C. trachomatis",n:"Chlamydia trachomatis",q:"chlamydia trachomatis urethritis cervicitis lgv",
+  d:"Doxycycline 100 mg BID × 7 days",a:"Azithromycin 1 g × 1 (pregnancy), levofloxacin × 7 days",x:"LGV: doxycycline × 21 days. Treat partners; retest in pregnancy."},
+ {g:"cwd",s:"Chlamydophila",n:"Chlamydophila (Chlamydia) pneumoniae / psittaci",q:"chlamydophila pneumoniae psittaci psittacosis atypical",
+  d:"Doxycycline or azithromycin",a:"Levofloxacin, moxifloxacin",x:"No cell wall: β-lactams do nothing. Psittacosis: doxycycline."},
+ {g:"cwd",s:"M. genitalium",n:"Mycoplasma genitalium",q:"mycoplasma genitalium urethritis",
+  d:"Doxycycline × 7 d, then moxifloxacin 400 mg × 7 d (or azithromycin if macrolide-sensitive)",a:"Resistance-guided therapy where testing exists",x:"Macrolide resistance is common and fluoroquinolone resistance is rising."},
+ {g:"cwd",s:"M. pneumoniae",n:"Mycoplasma pneumoniae",q:"mycoplasma atypical",
+  d:"Azithromycin or doxycycline",a:"Levofloxacin, moxifloxacin",x:"Macrolide resistance is high in East Asia: switch to doxycycline or a fluoroquinolone if there is no response in 48–72 h."},
+ {g:"cwd",s:"U. urealyticum",n:"Ureaplasma urealyticum",q:"ureaplasma urethritis hyperammonemia transplant",
+  d:"Doxycycline",a:"Azithromycin, levofloxacin",x:"Hyperammonemia after lung transplant. Its role in urethritis is unclear."},
+ {g:"agn",s:"B. fragilis",n:"Bacteroides fragilis group",q:"bacteroides fragilis anaerobes",
+  d:"Metronidazole",a:"β-lactam/β-lactamase inhibitor, carbapenem; moxifloxacin, cefoxitin, clindamycin only if susceptible",x:"The anaerobe below the diaphragm. Clindamycin and cefoxitin resistance now exceed 30%."},
+ {g:"agn",s:"F. necrophorum",n:"Fusobacterium necrophorum (and Fusobacterium spp.)",q:"fusobacterium lemierre necrophorum",
+  d:"Metronidazole, or a β-lactam/β-lactamase inhibitor",a:"Carbapenem, clindamycin; penicillin if β-lactamase negative",x:"Lemierre syndrome: ampicillin-sulbactam or piperacillin-tazobactam, or ceftriaxone + metronidazole. Intrinsically resistant to macrolides."},
+ {g:"agn",s:"Prevotella",n:"Prevotella melaninogenica, Porphyromonas (oral anaerobes)",q:"prevotella porphyromonas oral anaerobes",
+  d:"Amoxicillin-clavulanate or ampicillin-sulbactam",a:"Metronidazole, clindamycin, carbapenem",x:"Many make β-lactamase, so plain penicillin is unreliable."},
+ {g:"agp",s:"Actinomyces",n:"Actinomyces",q:"actinomycosis",
+  d:"Penicillin G or ampicillin, then amoxicillin for 6–12 months",a:"Doxycycline, ceftriaxone, clindamycin",x:"Intrinsically resistant to metronidazole."},
+ {g:"agp",s:"C. difficile",n:"Clostridioides difficile",q:"difficile cdiff cdi colitis",
+  d:"Fidaxomicin 200 mg BID × 10 d, or vancomycin 125 mg PO QID × 10 d",a:"Metronidazole 500 mg PO TID only if neither is available; fulminant: vancomycin 500 mg QID PO/NG + metronidazole IV",x:"Stop the inciting antibiotic. Full regimens under Empiric · Abdominal."},
+ {g:"agp",s:"Clostridium sp.",n:"Clostridium (C. perfringens, C. septicum, C. tetani)",q:"clostridium perfringens septicum tetani gas gangrene",
+  d:"Penicillin G + clindamycin",a:"Ceftriaxone, carbapenem, metronidazole",x:"Gas gangrene is a surgical disease: debride. Clindamycin suppresses toxin."},
+ {g:"agp",s:"C. acnes",n:"Cutibacterium (Propionibacterium) acnes",q:"cutibacterium propionibacterium acnes shoulder prosthetic shunt",
+  d:"Penicillin G or ceftriaxone",a:"Vancomycin, clindamycin, doxycycline; rifampin added for retained hardware",x:"Shoulder arthroplasty, neurosurgical shunts. Intrinsically resistant to metronidazole. Hold cultures 14 days."},
+ {g:"agp",s:"Peptostreptococci",n:"Peptostreptococcus and anaerobic cocci",q:"peptostreptococcus anaerobic",
+  d:"Penicillin",a:"Clindamycin, metronidazole, β-lactam/β-lactamase inhibitor, carbapenem",x:"Part of every polymicrobial oral or pelvic anaerobic infection."},
+ {g:"myc",s:"M. tuberculosis",n:"Mycobacterium tuberculosis",q:"tuberculosis tb mtb koch",
+  d:"Drug-susceptible: 2HRZE / 4HR",a:"Rifampin-resistant: BPaLM (bedaquiline, pretomanid, linezolid, moxifloxacin); levofloxacin, amikacin",x:"Avoid fluoroquinolone monotherapy for pneumonia while TB is in the differential: it masks and breeds resistance. HRZE doses under Drug pearls."}
+];
 var SPEC = [
   ["Penicillins",[
-    ["Penicillin G","00++000000000","Drug of choice for susceptible streptococci, syphilis, severe leptospirosis. Oral anaerobes yes, <i>B. fragilis</i> no."],
-    ["Ampicillin / amoxicillin","00++0~~000000","Drug of choice for <i>E. faecalis</i> and <i>Listeria</i>. Most <i>E. coli</i> are now resistant."],
-    ["Oxacillin / cloxacillin / nafcillin","+0+0000000000","Anti-staphylococcal penicillins: with cefazolin, the drugs of choice for MSSA."],
-    ["Amoxicillin-clavulanate","+0++0++0000+0","Oral step-down for bites, sinusitis, diabetic foot, aspiration. Check the <i>E. coli</i> susceptibility."],
-    ["Ampicillin-sulbactam","+0++0+~000~+0","Sulbactam itself kills <i>Acinetobacter</i>: high-dose regimens are a CRAB backbone."],
-    ["Piperacillin-tazobactam","+0++0++~~+~+0","Broad empiric workhorse. Inferior to meropenem for ESBL bacteremia (MERINO). AKI signal with vancomycin."]]],
-  ["Cephalosporins",[
-    ["Cefazolin (1st)","+0+00~+000000","MSSA drug of choice; surgical prophylaxis. Poor CSF penetration."],
-    ["Cefuroxime (2nd)","+0+00++000000","Respiratory (H. flu, Moraxella) and uncomplicated GNR."],
-    ["Ceftriaxone / cefotaxime (3rd)","~0+00++000000","CAP, pyelonephritis, meningitis, SBP, gonorrhea, typhoid. Avoid for AmpC organisms; no enterococcus."],
-    ["Ceftazidime (3rd)","~0~00++00+~00","Anti-pseudomonal with weak Gram-positive activity. Melioidosis drug of choice."],
-    ["Cefepime (4th)","+0+00++0++~00","Pseudomonas plus Gram-positives; preferred for AmpC. Not recommended for ESBL. Neurotoxic if not renally adjusted."],
-    ["Ceftazidime-avibactam","~0~00+++++000","CRE (KPC, OXA-48) and DTR Pseudomonas. No MBL activity alone: add aztreonam for NDM. Add metronidazole for anaerobes."],
-    ["Ceftaroline (5th)","+++~0++000000","The only β-lactam with MRSA activity. Salvage for MRSA bacteremia."]]],
-  ["Carbapenems / monobactam",[
-    ["Ertapenem","+0+00++++00+0","Once daily; ESBL without Pseudomonas risk. No Pseudomonas, Acinetobacter or enterococcus."],
-    ["Meropenem / imipenem","+0+~0+++++~+0","Broadest β-lactams. Meropenem drops valproate levels to near zero: avoid together. Imipenem lowers the seizure threshold."],
-    ["Aztreonam","00000++0~+000","Gram-negative only. Safe in penicillin allergy (except ceftazidime allergy). Pairs with ceftazidime-avibactam for MBL."]]],
-  ["Aminoglycosides",[
-    ["Gentamicin / tobramycin / amikacin","~00~0++~++~00","Synergy for enterococcal and staphylococcal endocarditis. Never alone except cystitis. Inactive in abscess and low pH; poor lung penetration."]]],
+    ["Penicillin G","+~0000000~~#####0#+#0+00000000000000000000000+0~00+000+00#00#+0#000000000000000+~#0###0","Drug of choice for susceptible streptococci, syphilis, severe leptospirosis, <i>Actinomyces</i>, <i>Pasteurella</i>. Oral anaerobes yes, <i>B. fragilis</i> no.","benzathine aqueous pen"],
+    ["Penicillin V (oral)","+~0000000~~+#+++0+++000000000000000000000000000~00+000+00~000+00000000000000000+~+0~++0","Oral penicillin for strep pharyngitis and rheumatic fever prophylaxis. Absorption is erratic: not for serious infection.","penicillin vk phenoxymethylpenicillin oral"],
+    ["Oxacillin / nafcillin / cloxacillin / dicloxacillin","0000#00#0#+~++++0~??0000000000000000000000000000000000000000000?00000000000000000?0?+?0","Anti-staphylococcal penicillins: with cefazolin, the drugs of choice for MSSA. Dicloxacillin is the oral form.","flucloxacillin anti-staphylococcal"],
+    ["Ampicillin / amoxicillin","##~000000~~+####~+++0#0000000~000000#00~0~000+0~00+00~#00+00++0~000000000000000~~#0+++0","Drug of choice for <i>E. faecalis</i> and <i>Listeria</i>. Most <i>E. coli</i> are now resistant. Amoxicillin 1 g TID covers many intermediate pneumococci.",""],
+    ["Amoxicillin-clavulanate","++~0+00+0+++++++~+++0+~~~0+00~000++0+00~0~~00+0#00#0~#+00~#~+#0??~~00000~00000++#+0+++0","Oral step-down for bites, sinusitis, diabetic foot, aspiration and abscess. Check the <i>E. coli</i> susceptibility.","co-amoxiclav augmentin"],
+    ["Ampicillin-sulbactam","++~0+00+0+++++++~+++0+0~~0~00~000~~0+00~0~~00?0#00#0?++00~+~+#0??~~0#000000000+##+0+++0","Sulbactam itself kills <i>Acinetobacter</i>: high-dose regimens (sulbactam 6–9 g/day) are a CRAB backbone.","unasyn"],
+    ["Piperacillin-tazobactam","++~0+00+0+++++++~++?0~0+?~+~~+~00++++++++++00?0+00+0?++00?+?++0??++0~~#0~00000+#++0+++0","Broad empiric workhorse. Inferior to meropenem for ESBL bacteremia (MERINO); avoid for serious AmpC infection. AKI signal with vancomycin.","tazocin zosyn"],
+    ["Sulbactam-durlobactam","000000000000000000??00??????????????????????????00?0???0???????????0#?00???0?0?????????","CRAB only (ATTACK trial), given with imipenem or meropenem. Durlobactam restores sulbactam against OXA-type carbapenemases. Not yet registered in the Philippines.","xacduro"]]],
+  ["Carbapenems / monobactams",[
+    ["Ertapenem","0000+00+0+++++++~+??000+?+++++#00++++++++++????+00+0?+?00?+??+0??++00000000000++++0+++0","Once daily; ESBL without <i>Pseudomonas</i> risk. No <i>Pseudomonas</i>, <i>Acinetobacter</i> or enterococcus.","invanz"],
+    ["Imipenem-cilastatin","+~00+00+0+++++++~++?0~++?++++++00++~~~~++++????+00+0?+?00?+?++0??++0~~+0+00000++++0+++0","Better than meropenem against <i>E. faecalis</i>, weaker against <i>Proteus</i>/<i>Morganella</i>. The carbapenem for <i>Nocardia</i>. Lowers the seizure threshold.","tienam primaxin"],
+    ["Meropenem","~000+00+0+++++++~++?0~~+?+++++#00++++++++++????+00+0?+?00?+?++0??++0~##0#00000++++0+++0","Broadest workhorse β-lactam. Meningitis dose 2 g q8h. Drops valproate levels to near zero: avoid together. Extended infusions in the ICU.","meronem"],
+    ["Meropenem-vaborbactam","~000+00+0+++++++~+??0~0+?++++++#0+++++++++??????00?0?+?00?+?++0????0~?+0+00000++++0+?+0","KPC-producing CRE. No OXA-48 or MBL activity, and adds nothing over meropenem for CRAB or CR-<i>Pseudomonas</i>.","vabomere vaborem"],
+    ["Imipenem-relebactam","+~00+00+0+++++++~+??0~0+?+++++++0++~~~~+++??????00?0?+?00?+?++0????0~~+0+00000++++0+?+0","KPC CRE and many imipenem-non-susceptible <i>Pseudomonas</i>. No OXA-48, MBL or <i>Acinetobacter</i> benefit.","recarbrio"],
+    ["Aztreonam","00000000000000000000000+?0+00+00~++~+~~?+?+0000000~0?+?00?+???0??++000+0?00000000000000","Gram-negative only. Safe in penicillin allergy (except ceftazidime allergy: shared side chain). Stable to MBL, so it pairs with ceftazidime-avibactam for NDM.","azactam monobactam"],
+    ["Aztreonam-avibactam","00000000000000000000000??+++++++#++++++?+???????00?0?+?00?+???0????00~~+?00000000000000","Fixed combination for MBL (NDM) CRE, approved 2024 (EU) and 2025 (US). Where unavailable, give ceftazidime-avibactam and aztreonam together. Add metronidazole for anaerobes.","emblaveo"]]],
   ["Fluoroquinolones",[
-    ["Ciprofloxacin","~0000+~0++~0~","Best FQ for Pseudomonas; weak against pneumococcus. High <i>E. coli</i> resistance in Asia."],
-    ["Levofloxacin","+0+~0+~0++~0+","Respiratory FQ; 750 mg for Pseudomonas. Masks TB: rule TB out first."],
-    ["Moxifloxacin","+0+~0+~0+0~~+","Respiratory FQ with some anaerobic activity. No Pseudomonas; poor urine levels."]]],
-  ["Macrolides / tetracyclines",[
-    ["Azithromycin","~0~00+000000+","Atypicals, typhoid, scrub typhus. Pneumococcal macrolide resistance is high in Asia. QT."],
-    ["Doxycycline","++~00+~000~0+","Atypicals, leptospirosis, scrub typhus, CA-MRSA skin. Minocycline covers <i>Acinetobacter</i> and <i>Stenotrophomonas</i>."],
-    ["Tigecycline","+++++++++0~++","Broad but bacteriostatic; low blood and urine levels; FDA mortality warning. Never for Pseudomonas or <i>Proteus</i>."]]],
-  ["Anti-Gram-positive",[
-    ["Vancomycin","++++000000000","MRSA, PCN-allergic serious Gram-positive. Dose to AUC 400–600. Oral for <i>C. difficile</i> only."],
-    ["Linezolid","+++++00000000","MRSA pneumonia, VRE. 100% oral bioavailability. Thrombocytopenia after ~2 weeks; serotonin syndrome."],
-    ["Daptomycin","+++++00000000","MRSA/VRE bacteremia and endocarditis. Not for pneumonia (surfactant). Weekly CK."],
-    ["Clindamycin","+~+00000000~0","Toxin suppression in GAS/necrotising infection. D-test inducible resistance. Highest <i>C. difficile</i> risk."]]],
-  ["Others",[
-    ["TMP-SMX","++~00~~~~0~00","CA-MRSA skin, cystitis, PCP, <i>Stenotrophomonas</i>, melioidosis eradication, <i>Nocardia</i>. Hyperkalemia."],
-    ["Metronidazole","00000000000+0","Anaerobes below the diaphragm, <i>C. difficile</i> (2nd line), amoebiasis, trichomonas."],
-    ["Colistin / polymyxin B","00000++++++00","Last line for CRE, CRAB, DTR Pseudomonas, in combination. Polymyxin B for blood, colistin for urine."],
-    ["Nitrofurantoin","+~0++0++~0000","Cystitis only (bladder levels). Covers ESBL <i>E. coli</i> and most VRE. Avoid CrCl &lt;30."]]]
+    ["Ciprofloxacin","0000~00~0~+0~~~~00~?000#~+~++~~00~~++++~+~#~~0~~~0+++++++?+0++00+++#~~+~0~~0~0000000~0~","Best fluoroquinolone for <i>Pseudomonas</i>; weak against pneumococcus. High <i>E. coli</i> and <i>Campylobacter</i> resistance in Asia. Meningococcal prophylaxis.","quinolone"],
+    ["Levofloxacin","~~00~00~0~+~+++++~+?0~0+~+~++~~00~~++++~+~+~~0~~~0++?++?#?+0++00+++#~~+~0++~+~000?00+~+","Respiratory fluoroquinolone; 750 mg for <i>Pseudomonas</i>. Masks TB: rule TB out first. <i>Stenotrophomonas</i> alternative.","quinolone"],
+    ["Moxifloxacin","~~00+0~+0++++++++++?0~~+~~~~~~~00~~~~~~~~~+?~0?~~0++?+??+?+0++00++++~~0~0++#+~~~~~0~+++","Respiratory fluoroquinolone with some anaerobic activity. No <i>Pseudomonas</i>; poor urine levels. Part of BPaLM for MDR-TB.","quinolone"],
+    ["Delafloxacin","~?00++++++++++++++???????~~~~~~00~~~~~~?~????0???0???+??+?+?????????~?~??++?+??????????","Anionic fluoroquinolone with MRSA activity, for ABSSSI and CAP. Same boxed warnings as the class.","baxdela quinolone"]]],
+  ["Parenteral cephalosporins",[
+    ["Cefazolin (1st)","0000#00#0#++++++0++?000000+00+000++0+0000000000~00~0?~+000~0000?000000000000000~~+0+++0","MSSA drug of choice; surgical prophylaxis. Poor CSF penetration.","cefalexin cefadroxil first-generation"],
+    ["Cefuroxime (2nd)","0000+00+0+++++++0++?000000+00+000++0+00000~00+0+00+0?++00?#~++0????000000000000~~+0+++0","Respiratory (<i>H. influenzae</i>, <i>Moraxella</i>) and uncomplicated GNR.","second-generation axetil"],
+    ["Cefoxitin / cefotetan (2nd, cephamycins)","0000~00~0~~+++++0+??000~00+00+~00++~+~~0~0+00?0+00+0?+?00?+~?+0??++00000000000~+++0+++0","The only cephalosporins with <i>B. fragilis</i> activity, now unreliable (20–40% resistant). Colorectal surgical prophylaxis. Stable to ESBL in vitro, but not a treatment for it.","cephamycin"],
+    ["Ceftriaxone / cefotaxime (3rd)","0000~00~0~~#++++##+?00~+00#00#000##~#~~#~++~0#~+00#0###00#+##+0~++#000000000000~~+0+#+0","CAP, pyelonephritis, meningitis, SBP, gonorrhea, typhoid, severe leptospirosis. Avoid for AmpC organisms; no enterococcus, no <i>Listeria</i>.","third-generation"],
+    ["Ceftazidime (3rd)","00000000000~~~~~0~??000+?0+00+000++~+~~?+?~????~00~0?+?00?+?~~0??++0~##0#00000000?0?~~0","Anti-pseudomonal with weak Gram-positive activity. Melioidosis drug of choice.","fortum"],
+    ["Cefoperazone-sulbactam","0000~00~0~~+++++0+??000+?~+~~+~00++++++?+???????00?0?+?00?+???0????0~?~~?00000~++?0+?+0","Widely used in the Philippines. Cefoperazone is cleared in bile; the sulbactam part is capped in renal failure. NMTT side chain: vitamin K-responsive coagulopathy, disulfiram-like reaction. Not a carbapenem substitute in ESBL bacteremia.","sulperazon"],
+    ["Cefepime (4th)","0000+00+0+++++++~+??000+?#+##+000++#+##?#?+????+00+0?+?00?+?+?0??++0~~#0~00000000?0?+~0","<i>Pseudomonas</i> plus Gram-positives; preferred for AmpC. Not recommended for ESBL even if susceptible. Neurotoxic if not renally adjusted.","fourth-generation maxipime"],
+    ["Ceftaroline (5th)","~000++++++++++++++????0??0+00+000++~+~~?~???????00?0?+?00?+???0????00?00?000000~~?0+?+0","The only marketed β-lactam with MRSA activity. Salvage for MRSA bacteremia, with daptomycin. No <i>Pseudomonas</i>.","fifth-generation"],
+    ["Ceftazidime-avibactam","00000000000~~~~~0~??000??++++++#0++++++?+???????00?0?+?00?+???0????00++0~00000000?0??~0","CRE (KPC, OXA-48) and DTR <i>Pseudomonas</i>. No MBL activity alone: add aztreonam for NDM. Add metronidazole for anaerobes. No <i>Acinetobacter</i>.","avycaz zavicefta"],
+    ["Ceftolozane-tazobactam","00000000000~~~~~0~??000??0+00+~00++~+~~?~???????00?0?+?00?????0????00~+0?000000~~?0??~0","Most potent β-lactam against <i>Pseudomonas</i>, including many MDR isolates: first pick for DTR <i>Pseudomonas</i> without a carbapenemase. Add metronidazole for intra-abdominal infection. No KPC, MBL or <i>Acinetobacter</i>.","zerbaxa"],
+    ["Cefiderocol","000000000000000000??000??++++++++++++++?+???????00?0?+?00?????0????0~+++?00000000000?00","Siderophore cephalosporin: KPC, OXA-48 and MBL CRE, DTR <i>Pseudomonas</i>, <i>Stenotrophomonas</i>. Excess mortality in CRAB (CREDIBLE-CR): combine for <i>Acinetobacter</i>. No Gram-positive or anaerobic activity.","fetroja"]]],
+  ["Oral cephalosporins",[
+    ["Cephalexin / cefadroxil (oral 1st)","0000+00+0+++++++0++?000000+00+000~+0+0000000000~00~0?~+000~0000?000000000000000~~+0+++0","Oral step-down for MSSA and streptococcal SSTI, and for cystitis. No <i>Pasteurella</i> (use amoxicillin-clavulanate for bites).","cefalexin cefadroxil first-generation oral"],
+    ["Cefuroxime axetil / cefprozil / cefaclor (oral 2nd)","0000+00+0+++++++0++?000000+00+000++0+00000~00+0+00+0?++00?+00+0????000000000000~~+0+++0","Oral 2nd-generation: sinusitis, otitis, CAP step-down, early Lyme. Cefuroxime axetil is only ~50% absorbed; cefaclor is the weakest against <i>H. influenzae</i>.","cefuroxime axetil cefprozil cefaclor second-generation oral"],
+    ["Cefixime / ceftibuten (oral 3rd)","00000000000~+++~0~??000~00+00+000++~+~~~0++?0??+00+0?++00?+#?~0????00000000000000?0??~0","Gonorrhea alternative (cefixime 800 mg × 1), typhoid step-down (more failures than azithromycin). Weak on <i>S. aureus</i> and pneumococcus. Don't step a bacteremia down onto oral cephalosporins.","cefixime ceftibuten third-generation oral suprax"],
+    ["Cefpodoxime / cefdinir / cefditoren (oral 3rd)","0000~00~0~0~++++0~??000~00+00+000++~+~~~0++?0??+00+0?++00?+~?~0????00000000000000?0??~0","Oral 3rd-generation with better Gram-positive activity than cefixime: CAP and sinusitis step-down, pyelonephritis step-down if susceptible. Cefdinir + iron turns stools red.","cefpodoxime cefdinir cefditoren third-generation oral"]]],
+  ["Aminoglycosides",[
+    ["Gentamicin / tobramycin","~~00~00~0~~~0~000~~?0~0+~+++++~~~+++++~0+0++00+000~#?~+~00~~0000?~~#~0+0000000000000000","Synergy for enterococcal, streptococcal and staphylococcal endocarditis. Never alone except cystitis. Inactive in abscess and low pH; poor lung penetration. Tobramycin is the better anti-pseudomonal.",""],
+    ["Amikacin","0000~00~0~~0000000??00++?++++++~~++++++0+0+??0?000~~?~??00~?0000?~~+~0+000000000000000~","Most stable to modifying enzymes: often keeps ESBL and some CRE. <i>Nocardia</i> (with TMP-SMX or imipenem), NTM, MDR-TB. Once daily 15–20 mg/kg.",""],
+    ["Plazomicin","0000~00~0~~0000000???????+++++++~++~+~~?+????0?000???~??????????????~0~0???0?000000000?","Next-generation aminoglycoside for cUTI including CRE. Inactive against strains with 16S rRNA methylases (common with NDM). Trough &lt;3 mg/L.","zemdri"],
+    ["Streptomycin","~~~0~~~~~~~0000000???~0???~??~???~~?~????????0+?00?#??????????0????#000000000000000000+","Tularemia and plague drug of choice; brucellosis combinations; TB (second-line injectable); enterococcal synergy if no high-level resistance (STH). IM. Vestibular toxicity.","streptomycin aminoglycoside"]]],
+  ["Chloramphenicol / clindamycin",[
+    ["Chloramphenicol","~~~~~00~0~~+++++~+???~0?~0~00~000~~0~00~0~+???~+~0?~?+??~~+?+++?~+++0~0~~~~?~?++++0+++0","Old, cheap and broad: typhoid, rickettsia, meningitis where nothing else is available. Dose-related marrow suppression plus idiosyncratic aplastic anemia; gray baby syndrome.",""],
+    ["Clindamycin","0000+0~+0++~+~+~~~++000000000000000000000000000+0000?0000?00000?00000000000000~+++0+++0","Toxin suppression in GAS and necrotising infection. Inducible resistance: trust it only if the D-test is negative. Highest <i>C. difficile</i> risk. Above the diaphragm for anaerobes.","dalacin lincosamide"]]],
+  ["Macrolides",[
+    ["Erythromycin","0000~00~0~~0~~~~00##??00+000000000000000000++~0~00~0+0~++?+0?000+~~000000++0++00~+0~~~0","Used today more as a prokinetic (gastroparesis, before endoscopy for UGIB). CYP3A4 inhibitor, QT, GI upset.",""],
+    ["Azithromycin","0000~00~0~~0~~~~00#+??00#00000000000000#0#~##~0~~0~~#++##~+~~~+~+~~000000##~#+00~+0~~~0","Atypicals, typhoid, <i>Shigella</i>, <i>Campylobacter</i>, scrub typhus. Pneumococcal macrolide resistance is high in Asia. QT.","zithromax"],
+    ["Clarithromycin","0000~00~0~~0~~~~00++??~0+00000000000000?0?0++~0~~0~0?~??+?+??~?0???000000++0++00~+0~~~0","<i>H. pylori</i> regimens, MAC. Strong CYP3A4 inhibitor (statins, colchicine, calcium channel blockers, tacrolimus). QT.","klacid"]]],
+  ["Tetracyclines",[
+    ["Doxycycline","0~00+~#+~++0~0~~~0++??~+~~~~~~~00~~0000?0?+#~##+##++~++++#+0?+#~#+#+~~0~~##~##0~~+0~+~0","Atypicals, leptospirosis, scrub typhus, CA-MRSA skin, bites, <i>Aeromonas</i>/<i>Vibrio</i>. No renal adjustment.","tetracycline"],
+    ["Minocycline","0~00+~++~++0~0~~~0????++~~~~~~~00~~0000?0????++++++??+??+++0?++~+++?~+0#~++~++0~~+0~+~0","IV or PO. <i>Stenotrophomonas</i> and CRAB (200 mg q12h, in combination); oral <i>Nocardia</i> alternative. Vestibular toxicity, pigmentation.","tetracycline"],
+    ["Tigecycline","++++++++++++++++++???~~??+++++~~~++0000?~????????????+??+?+?????????~~0~?++?+?++++~+?+0","Broad but bacteriostatic; low blood and urine levels; FDA all-cause mortality warning. Never for <i>Pseudomonas</i>, <i>Proteus</i>, <i>Morganella</i> or <i>Providencia</i>.","glycylcycline tygacil"],
+    ["Omadacycline","+++~++++++++++++++???????~+~~+~~?++0000?~????????????+??+?+?????????~?0~?++?+?~+++0+?+?","Aminomethylcycline for CAP and ABSSSI, once daily IV or PO. Salvage for <i>M. abscessus</i>.","nuzyra tetracycline"],
+    ["Eravacycline","+++~++++++++++++++???????++++++~~++0000?+????????????+????+?????????~?0~??????++++0+?+?","Fluorocycline for complicated intra-abdominal infection; spectrum like tigecycline, including CRAB in vitro. Failed in cUTI.","xerava tetracycline"]]],
+  ["Glyco- / lipopeptides",[
+    ["Vancomycin (IV)","+0#0~##~#~~+++++#+++#0000000000000000000000000000000?0000000000000000000000000000+0+++0","MRSA, serious Gram-positive infection in β-lactam allergy. Dose to AUC 400–600. Inferior to cefazolin for MSSA. IV doesn't reach the colon.","glycopeptide"],
+    ["Teicoplanin","+~+~~++~~~~+++++++??+0000000000000000000000000000000?0000000000000000000000000000+0+?+0","Glycopeptide available in the Philippines; once daily after loading 6–12 mg/kg q12h × 3–5 doses. Covers VanB (not VanA) VRE. Less nephrotoxic than vancomycin.","targocid glycopeptide"],
+    ["Dalbavancin / oritavancin","+~+~++++++++++++++????000000000000000000000000000000?0000000000000000000000000000+0+?+0","Long-acting lipoglycopeptides: one or two doses for ABSSSI; off-label for osteomyelitis and endocarditis step-down. Oritavancin covers VanA VRE, dalbavancin doesn't. Oritavancin falsely prolongs PT/aPTT.","lipoglycopeptide"],
+    ["Daptomycin","+++#+#+++++++++~~+??+0000000000000000000000000000000?0000000000000000000000000000?0+++0","MRSA and VRE bacteremia and endocarditis. Not for pneumonia (inactivated by surfactant). Weekly CK; hold statins.","cubicin lipopeptide"]]],
+  ["Oxazolidinones",[
+    ["Linezolid","+++#+#++++++++++++?++~+00000000000000000000000000000?000??0000??000000000??0~0~~~+0++++","MRSA pneumonia, VRE, <i>Nocardia</i>, MDR-TB. 100% oral bioavailability. Thrombocytopenia after ~2 weeks; serotonin syndrome with SSRIs.","zyvox oxazolidinone"],
+    ["Tedizolid","++++++++++++++++++????~00000000000000000000000000000?000??0000??000000000??0?0????0???~","Once-daily oxazolidinone for ABSSSI; less marrow suppression and fewer serotonergic interactions than linezolid.","sivextro oxazolidinone"]]],
+  ["Polymyxins",[
+    ["Colistin / polymyxin B","00000000000000000000000~?++++++++++0000?0?~0000000000+0000000?000000+0+~000000000000000","Last line for CRE, CRAB, DTR <i>Pseudomonas</i>, always in combination. Polymyxin B for blood and lung, colistin for urine. Intrinsic resistance: <i>Proteus</i>, <i>Morganella</i>, <i>Providencia</i>, <i>Serratia</i>, <i>Burkholderia</i>, <i>Neisseria</i>.","polymyxin"]]],
+  ["Other",[
+    ["Lefamulin","00~~++++++++++++++???????00000000000000?0????????????+??+?+~????????0000?++?+??????????","Pleuromutilin for CAP: pneumococcus, <i>S. aureus</i> including MRSA, <i>H. influenzae</i>, atypicals. QT; CYP3A4 substrate; avoid in pregnancy.","xenleta pleuromutilin"],
+    ["Fusidic acid","0000+~++~+~~~~~~~~?+~??00000000000000000000?????????????????????????0000000000~???~+++~","Available in the Philippines (oral and topical). Staphylococcal skin and bone infection, always with a second agent for systemic use: resistance emerges fast. Hepatotoxic; don't combine with statins.","fusidic fucidin fusidate"],
+    ["Rifampin","0000~~~~~~~?~~~~~??+~~???00000000000000000?+??#?~+?~?+??~???+?~?????~?000?????????0?+?#","Never alone: resistance emerges in days. Adjunct for staphylococcal prosthetic-material infection once bacteremia clears; meningococcal and Hib prophylaxis; TB. Strong CYP3A4/P-gp inducer.","rifampicin"],
+    ["TMP-SMX","0000+~#+~+#0~~~~000~?+#+0~~~~~~00~~~~~~~~~#~+0+~~0+?~~++~0+0?+00~+++0#0#+00000000000~00","CA-MRSA skin, cystitis, PCP, <i>Stenotrophomonas</i>, melioidosis eradication, <i>Nocardia</i>, <i>Listeria</i> (allergy). Hyperkalemia; creatinine rises without GFR loss.","cotrimoxazole bactrim trimethoprim sulfamethoxazole"],
+    ["Nitrofurantoin (urine only)","++++++++++#??????????????~~~~++~~~~0000?0???????????????????????????0?00???0?0?????????","Cystitis only (bladder levels). Covers ESBL <i>E. coli</i>, VRE and <i>S. saprophyticus</i>. Avoid at CrCl &lt;30.","macrobid"],
+    ["Fosfomycin (oral, urine only)","++++++++++0??????????????~~~~++~~~~~~~~?~???????????????????????????0?0????0?0?????????","Single 3 g sachet for cystitis, including ESBL and VRE. IV fosfomycin is a combination partner for MDR infection (not in this grid).","monurol"],
+    ["Fosfomycin (IV)","~~~~+++~~+?~~~~~~~???0???~~~~++~~~~~~~~?~???????????????????????????00~0000000000000000","IV fosfomycin is a combination partner for MDR Gram-negatives (ESBL, some CRE) and MRSA. Never alone: resistance emerges on therapy. Heavy sodium load (~14 mmol/g).","fosfomycin iv intravenous"],
+    ["Metronidazole","000000000000000000000000000000000000000000000000000000000000000000000000000000###0~+0+0","Anaerobes below the diaphragm, amoebiasis, trichomonas, BV; <i>C. difficile</i> only if vancomycin and fidaxomicin are unavailable. <i>Actinomyces</i> and <i>Cutibacterium</i> are intrinsically resistant.","flagyl nitroimidazole"],
+    ["Vancomycin (oral)","0000000000000000000000000000000000000000000000000000000000000000000000000000000000#0000","Not absorbed: <i>C. difficile</i> only. 125 mg QID × 10 days; 500 mg QID in fulminant disease.","po vancomycin"],
+    ["Fidaxomicin","0000000000000000000000000000000000000000000000000000000000000000000000000000000000#0000","<i>C. difficile</i>: fewer recurrences than vancomycin, preferred first line (IDSA 2021). Narrow spectrum spares the gut flora.","dificid"]]]
 ];
-(function(){
-  var h = '<thead><tr><th class="dn" scope="col"></th>' + COLS.map(function(c, i){
-    return '<th scope="col"'+(SEPS[i]?' class="sep"':'')+'><span class="v">'+c+'</span></th>';
-  }).join("") + "</tr></thead><tbody>";
-  SPEC.forEach(function(g){
-    h += '<tr class="grp" data-grp><td class="dn">'+g[0]+'</td><td colspan="'+COLS.length+'"></td></tr>';
-    g[1].forEach(function(r, i){
-      if(r[1].length !== COLS.length) console.warn("spectrum row length", r[0], r[1].length);
-      h += '<tr class="row" tabindex="0" aria-expanded="false"><td class="dn">'+r[0]+'</td>' + r[1].split("").map(function(ch, j){
-        var cls = ch === "+" ? "p" : ch === "~" ? "m" : "z", sym = ch === "~" ? "±" : ch;
-        return '<td'+(SEPS[j]?' class="sep"':'')+' title="'+COLS[j]+'"><i class="sx '+cls+'" aria-label="'+COLS[j]+': '+({p:"active",m:"variable",z:"not active"})[cls]+'">'+sym+'</i></td>';
-      }).join("") + '</tr><tr class="note" hidden><td colspan="'+(COLS.length+1)+'"><div>'+r[2]+'</div></td></tr>';
+
+/* ---------- antifungal grid: fungi down, drugs across (Sanford antifungal page layout; grades ours) ---------- */
+var AFCOLS = [["Azoles",[["Fluconazole","fluconazole diflucan"],["Itraconazole","itraconazole"],["Voriconazole","voriconazole vfend"],["Posaconazole","posaconazole"],["Isavuconazole","isavuconazole cresemba"]]],
+  ["Echinocandins",[["Anidulafungin","anidulafungin echinocandin"],["Caspofungin","caspofungin echinocandin"],["Micafungin","micafungin echinocandin"]]],
+  ["Polyene",[["Amphotericin B","amphotericin ambisome liposomal deoxycholate"]]],["Other",[["Flucytosine","flucytosine 5-fc 5fc"]]]];
+var AFROWS = [
+ ["Yeasts",[
+  ["Candida albicans","#++++###+~","Fluconazole for stable patients once susceptible; an echinocandin first in candidemia with sepsis. Remove the line, dilated eye exam, cultures until clear, 14 days after the first negative."],
+  ["Candida auris","0~~~~###~~","Echinocandin. Most isolates are fluconazole-resistant; some are pan-resistant. Contact precautions: it spreads within units."],
+  ["Candida dubliniensis","#++++###+~",""],
+  ["Candida glabrata","~~~~~###+~","Now <i>Nakaseomyces glabratus</i>. Echinocandin first; fluconazole only if susceptible-dose-dependent at 800 mg/day."],
+  ["Candida guilliermondii","+++++~~~+?","Echinocandin MICs run high."],
+  ["Candida krusei","0~+++###+0","Now <i>Pichia kudriavzevii</i>. Intrinsically fluconazole-resistant."],
+  ["Candida lusitaniae","+++++###~~","Can resist amphotericin B."],
+  ["Candida parapsilosis","#++++++++~","Fluconazole preferred: echinocandin MICs are higher. Line-associated; neonates, parenteral nutrition."],
+  ["Candida tropicalis","+++++###+~","Azole resistance is rising in Asia."],
+  ["Cryptococcus","#~+++000##","Meningitis: amphotericin B + flucytosine induction (or single high-dose liposomal AmB + 5-FC + fluconazole, AMBITION), then fluconazole consolidation and maintenance. Therapeutic LPs for high opening pressure. Echinocandins are inactive."],
+  ["Trichosporon","~+#++000~0","Voriconazole. Echinocandins are inactive; amphotericin B is unreliable."]]],
+ ["Molds",[
+  ["Aspergillus fumigatus","0~#+#~~~+0","Voriconazole or isavuconazole first; liposomal amphotericin B if azole-resistant or intolerant. Voriconazole trough 1–5.5 mg/L."],
+  ["Aspergillus flavus","0~#+#~~~~0","Higher amphotericin B MICs than <i>A. fumigatus</i>."],
+  ["Aspergillus terreus","0~#+#~~~00","Intrinsically resistant to amphotericin B."],
+  ["Mucorales (mucormycosis)","000++000#0","Liposomal amphotericin B 5–10 mg/kg/day plus surgical debridement and control of diabetes; isavuconazole or posaconazole for step-down or salvage. Voriconazole does nothing and breakthrough mucormycosis occurs on it."],
+  ["Fusarium","0~#++000+0","Voriconazole and/or liposomal amphotericin B. Recovery of neutrophils matters most."],
+  ["Scedosporium apiospermum","0~#++00000","Voriconazole. Amphotericin B and echinocandins are inactive."],
+  ["Lomentospora prolificans","00~~~00000","Pan-resistant: voriconazole + terbinafine, with surgery."],
+  ["Dematiaceous molds","0##++~~~+?","Phaeohyphomycosis, chromoblastomycosis, mycetoma: itraconazole or voriconazole, often with surgery."]]],
+ ["Dimorphic & other",[
+  ["Histoplasma","~#+++000#0","Severe or disseminated: liposomal amphotericin B, then itraconazole (check levels). Mild–moderate: itraconazole."],
+  ["Talaromyces marneffei","~#+++000#?","Southeast Asia, advanced HIV: amphotericin B induction 2 weeks, then itraconazole; secondary prophylaxis until CD4 >100."],
+  ["Blastomyces","~#+++000#0","Amphotericin B for severe or CNS disease, then itraconazole."],
+  ["Coccidioides","##+++000#0","Fluconazole for most; amphotericin B for severe disease. Meningitis: lifelong fluconazole."],
+  ["Sporothrix","~#0+?000#0","Itraconazole for cutaneous disease; amphotericin B if disseminated. Voriconazole is inactive."]]]
+];
+/* ---------- antiviral grid: drugs down, viruses across (Sanford antiviral page layout; grades ours) ---------- */
+var AVCOLS = [["DNA viruses",[["Adenovirus","adenovirus"],["BK virus","bk polyomavirus nephropathy"],["CMV","cmv cytomegalovirus"],["HSV","hsv herpes simplex"],["VZV","vzv varicella zoster shingles chickenpox"],["Hepatitis B","hbv hepatitis b"]]],
+  ["RNA viruses",[["Hepatitis C","hcv hepatitis c"],["Influenza A","influenza flu a h1n1 h3n2 h5n1"],["Influenza B","influenza flu b"],["RSV","rsv respiratory syncytial"],["SARS-CoV-2","covid sars-cov-2 coronavirus"]]]];
+var AVROWS = [
+ ["Hepatitis B",[
+  ["Entecavir",".....#.....","First-line, high barrier to resistance. 0.5 mg daily (1 mg if lamivudine-experienced). Renally adjust."],
+  ["Tenofovir (TDF / TAF)",".....#.....","First-line; TAF spares kidney and bone. TDF in pregnancy to prevent transmission. Also treats HIV: test first."],
+  ["Lamivudine",".....~.....","Resistance develops in most within 5 years: no longer first-line for HBV. Never use alone in HIV co-infection."]]],
+ ["Hepatitis C",[
+  ["Sofosbuvir-velpatasvir","......#....","Pan-genotypic, 12 weeks; simplified treatment without genotyping in treatment-naive patients without decompensated cirrhosis."],
+  ["Glecaprevir-pibrentasvir","......#....","Pan-genotypic, 8 weeks in treatment-naive. Protease inhibitor: avoid in decompensated cirrhosis (Child-Pugh B/C)."],
+  ["Ledipasvir-sofosbuvir","......+....","Genotypes 1, 4, 5, 6. Acid suppressants lower ledipasvir levels."],
+  ["Ribavirin","~.....~..~.","Adjunct for HCV in decompensated cirrhosis; aerosolised or oral for RSV in transplant recipients. Teratogenic; hemolytic anemia."]]],
+ ["Influenza",[
+  ["Oseltamivir",".......#+..","75 mg BID × 5 days; start in any hospitalised or high-risk patient regardless of symptom duration. Renally adjust."],
+  ["Zanamivir",".......#+..","Inhaled; avoid in asthma and COPD (bronchospasm). Active against most oseltamivir-resistant (H275Y) strains."],
+  ["Peramivir",".......++..","Single IV dose for patients who can't take oral or inhaled drugs."],
+  ["Baloxavir",".......++..","Single oral dose; cap-dependent endonuclease inhibitor. Resistance emerges on therapy, more in children. Avoid with dairy, calcium, iron."]]],
+ ["Herpes viruses & CMV",[
+  ["Acyclovir","...#+......","IV 10 mg/kg q8h for HSV encephalitis and disseminated or severe VZV (ideal body weight). Hydrate: crystal nephropathy."],
+  ["Valacyclovir","...##......","Oral prodrug of acyclovir: zoster 1 g TID × 7 days, genital HSV, suppression."],
+  ["Famciclovir","...++......","Oral alternative for HSV and zoster."],
+  ["Ganciclovir","..#++......","IV CMV treatment, 5 mg/kg q12h induction. Myelosuppression: CBC twice weekly."],
+  ["Valganciclovir","..#~~......","Oral CMV treatment and prophylaxis after transplant; 900 mg BID induction."],
+  ["Foscarnet","..+++......","Ganciclovir-resistant CMV and acyclovir-resistant HSV/VZV. Nephrotoxic; check Ca, Mg, K, phosphate."],
+  ["Cidofovir","+~+++......","Weekly IV; adenovirus and resistant CMV. Give probenecid and saline: nephrotoxic."],
+  ["Letermovir","..+........","CMV prophylaxis only (HSCT, kidney transplant); no activity against HSV or VZV, so add acyclovir."],
+  ["Maribavir","..+........","Refractory or resistant post-transplant CMV. Don't combine with ganciclovir (antagonism)."]]],
+ ["COVID-19",[
+  ["Nirmatrelvir-ritonavir","..........#","Within 5 days of symptoms in high-risk outpatients. Ritonavir interactions: check every drug (tacrolimus, statins, anticoagulants, amiodarone). eGFR 30–60: reduced dose."],
+  ["Remdesivir","..........+","Hospitalised on low-flow oxygen; 3-day outpatient course for high-risk patients who can't take nirmatrelvir."],
+  ["Molnupiravir","..........~","Less effective; for when nirmatrelvir and remdesivir aren't options. Not in pregnancy."]]]
+];
+
+/* ---------- shared renderer: Sanford-style colour-filled matrix ---------- */
+var GRADE = {"#":["pp","++","preferred"],"+":["p","+","active"],"~":["m","±","variable"],"0":["z","0","not active"],"?":["u","?","no data"],".":["na","NA","not applicable"]};
+var MATS = {};
+function renderMatrix(key, el, colGroups, rowGroups, title){
+  var cols = [], colText = [], k = 0;
+  colGroups.forEach(function(g, gi){ g[1].forEach(function(c, ci){ cols.push({g:gi, s:c[0], first:ci === 0}); colText.push((c[0] + " " + (c[1] || "") + " " + g[0]).toLowerCase()); }); });
+  var h = '<thead><tr class="cb"><th class="on corner" rowspan="2">'+(title || "")+'</th>' + colGroups.map(function(g, gi){
+    return '<th colspan="'+g[1].length+'" class="k-'+gi+' sep" scope="colgroup" title="'+g[0]+'">'+(g[2] || g[0])+'</th>'; }).join("") +
+    '</tr><tr class="ch">' + cols.map(function(c, i){
+      return '<th scope="col" data-c="'+i+'" class="k-'+c.g+(c.first?" sep":"")+'" title="'+c.s+'"><span class="v">'+(c.short || c.s)+'</span></th>'; }).join("") +
+    '</tr></thead><tbody>';
+  rowGroups.forEach(function(g){
+    h += '<tr class="grp"><th class="on" scope="rowgroup">'+g[0]+'</th><td colspan="'+cols.length+'"></td></tr>';
+    g[1].forEach(function(r){
+      var code = r.code;
+      if(code.length !== cols.length) console.warn("matrix", key, r.s, code.length, "≠", cols.length);
+      h += '<tr class="row'+(r.note?"":" nonote")+'" tabindex="0" aria-expanded="false" data-code="'+code+'"'+(r.attr||"")+' data-q="'+(r.q||"").replace(/"/g,"")+'">' +
+        '<th class="on" scope="row" title="'+(r.title||r.s).replace(/<[^>]+>/g,"")+'">'+r.s+'</th>' +
+        code.split("").map(function(ch, i){
+          var gd = GRADE[ch] || GRADE["?"];
+          return '<td class="'+gd[0]+' k-'+cols[i].g+(cols[i].first?" sep":"")+'" data-c="'+i+'" aria-label="'+cols[i].s+': '+gd[2]+'">'+gd[1]+'</td>';
+        }).join("") + '</tr><tr class="note" hidden><td colspan="'+(cols.length+1)+'"><div>'+(r.note||"")+'</div></td></tr>';
     });
   });
-  $("#spec").innerHTML = h + "</tbody>";
-  $("#spec").addEventListener("click", function(e){
-    var tr = e.target.closest("tr.row"); if(!tr) return;
+  el.innerHTML = h + "</tbody>";
+  MATS[key] = {el:el, colText:colText};
+  el.addEventListener("click", function(e){
+    if(e.target.closest("[data-go]")) return;
+    var th = e.target.closest("thead th[data-c]");
+    if(th){ if(el.onCol) el.onCol(+th.dataset.c); return; }
+    var tr = e.target.closest("tr.row"); if(!tr || tr.classList.contains("nonote")) return;
     var n = tr.nextElementSibling, open = n.hidden;
     n.hidden = !open; tr.classList.toggle("open", open); tr.setAttribute("aria-expanded", open);
   });
-  $("#spec").addEventListener("keydown", function(e){
+  el.addEventListener("keydown", function(e){
     if((e.key === "Enter" || e.key === " ") && e.target.matches("tr.row")){ e.preventDefault(); e.target.click(); }
   });
+  /* crosshair: light the row and column headers under the pointer */
+  el.addEventListener("mouseover", function(e){
+    var td = e.target.closest("td[data-c], th[data-c]"), tr = e.target.closest("tr.row");
+    $$(".hv", el).forEach(function(x){ x.classList.remove("hv"); });
+    if(td){ var c = el.querySelector('thead th[data-c="'+td.dataset.c+'"]'); if(c) c.classList.add("hv"); }
+    if(tr) tr.firstElementChild.classList.add("hv");
+  });
+  el.addEventListener("mouseleave", function(){ $$(".hv", el).forEach(function(x){ x.classList.remove("hv"); }); });
+}
+
+/* short column labels for the antibacterial grid */
+var SHORT = {"Penicillin G":"Pen G","Penicillin V (oral)":"Pen V (po)","Oxacillin / nafcillin / cloxacillin / dicloxacillin":"Oxa/naf/clox","Ampicillin / amoxicillin":"Amp/amox",
+ "Amoxicillin-clavulanate":"Amox-clav","Ampicillin-sulbactam":"Amp-sulb","Piperacillin-tazobactam":"Pip-tazo","Sulbactam-durlobactam":"Sulb-durlob","Imipenem-cilastatin":"Imipenem",
+ "Meropenem-vaborbactam":"Mero-vabor","Imipenem-relebactam":"Imi-releb","Aztreonam-avibactam":"Aztreo-avib","Ciprofloxacin":"Cipro","Levofloxacin":"Levo","Moxifloxacin":"Moxi",
+ "Cefazolin (1st)":"Cefazolin","Cefuroxime (2nd)":"Cefuroxime","Cefoxitin / cefotetan (2nd, cephamycins)":"Cefoxitin","Ceftriaxone / cefotaxime (3rd)":"Ceftriaxone",
+ "Ceftazidime (3rd)":"Ceftazidime","Cefoperazone-sulbactam":"Cefoperaz-sulb","Cefepime (4th)":"Cefepime","Ceftaroline (5th)":"Ceftaroline","Ceftazidime-avibactam":"Ceftaz-avib",
+ "Ceftolozane-tazobactam":"Ceftolo-tazo","Cephalexin / cefadroxil (oral 1st)":"Cephalexin","Cefuroxime axetil / cefprozil / cefaclor (oral 2nd)":"Cefurox axetil",
+ "Cefixime / ceftibuten (oral 3rd)":"Cefixime","Cefpodoxime / cefdinir / cefditoren (oral 3rd)":"Cefpodoxime","Gentamicin / tobramycin":"Genta/tobra",
+ "Vancomycin (IV)":"Vancomycin","Dalbavancin / oritavancin":"Dalba/orita","Colistin / polymyxin B":"Colistin/PMB","Nitrofurantoin (urine only)":"Nitrofurantoin",
+ "Fosfomycin (oral, urine only)":"Fosfo (po)","Fosfomycin (IV)":"Fosfo (IV)","Vancomycin (oral)":"Vanco (po)","Chloramphenicol":"Chloramphen."};
+
+/* flatten the antibacterial data */
+var DRUGS = [], NB = BUGS.length;
+SPEC.forEach(function(g, gi){
+  g[1].forEach(function(r){
+    if(r[1].length !== NB) console.warn("spectrum", r[0], r[1].length, "≠", NB);
+    DRUGS.push({n:r[0], c:r[1], t:r[2], q:r[3] || "", cls:g[0], ci:gi});
+  });
+});
+var BGN = {}; BGRP.forEach(function(g){ BGN[g[0]] = g[1]; });
+
+var SPM = recall("abx.specMode") || "bact";      /* bact · bug · drug · af · av */
+if(SPM === "grid") SPM = "bact";
+var SCLS = recall("abx.specCls") || "all";       /* all, or a class index */
+var BUGSEL = "all", DRGSEL = "all";
+function scls(ch){ return (GRADE[ch] || GRADE["?"])[0]; }
+function pill(kind, i, ch){
+  var lab = kind === "drug" ? DRUGS[i].n.replace(/ \((1st|2nd|3rd|4th|5th|oral 1st|oral 2nd|oral 3rd|2nd, cephamycins)\)$/, "") : BUGS[i].s;
+  return '<button type="button" class="ap '+scls(ch)+'" data-go="'+kind+':'+i+'" title="'+(kind === "drug" ? DRUGS[i].n : BUGS[i].n)+'">'+lab+'</button>';
+}
+
+(function(){
+  /* ---------- antibacterial grid: organisms down, drugs across ---------- */
+  var BAND = {"Carbapenems / monobactams":"Carbapenems","Fluoroquinolones":"FQs","Parenteral cephalosporins":"Parenteral cephalosporins","Oral cephalosporins":"Oral cephs",
+    "Aminoglycosides":"Aminoglyc.","Chloramphenicol / clindamycin":"Chl/Cli","Tetracyclines":"Tetracyclines","Glyco- / lipopeptides":"Glyco/Lipo","Oxazolidinones":"Ox-lid","Polymyxins":"Poly"};
+  var colGroups = SPEC.map(function(g){ return [g[0], g[1].map(function(r){ return [SHORT[r[0]] || r[0], r[0] + " " + (r[3] || "")]; }), BAND[g[0]]]; });
+  var rowGroups = BGRP.map(function(G){
+    return [G[1], BUGS.map(function(b, j){ return [b, j]; }).filter(function(x){ return x[0].g === G[0]; }).map(function(x){
+      var b = x[0], j = x[1];
+      return {s:b.s, title:b.n, code:DRUGS.map(function(d){ return d.c[j]; }).join(""), attr:' data-b="'+j+'"',
+        q:b.n + " " + b.q + " " + G[1],
+        note:'<b>'+b.n+'</b><dl class="rx2"><dt>Drug of choice</dt><dd>'+b.d+'</dd><dt>Alternatives</dt><dd>'+b.a+'</dd></dl>'+
+             (b.x ? '<p class="bx">'+b.x+'</p>' : "")+'<button type="button" class="lnk" data-go="bug:'+j+'">Every drug that covers it ›</button>'};
+    })];
+  });
+  renderMatrix("bact", $("#spec"), colGroups, rowGroups, "Antibacterials");
+  $("#spec").onCol = function(i){ goTo("drug", i); };
+  /* the shared renderer labels columns by their short name; restore it */
+  $$("#spec thead tr.ch th").forEach(function(th, i){ th.title = DRUGS[i].n; });
+
+  renderMatrix("af", $("#afgrid"), AFCOLS, AFROWS.map(function(g){ return [g[0], g[1].map(function(r){ return {s:r[0], code:r[1], note:r[2], q:g[0]}; })]; }), "Antifungals");
+  renderMatrix("av", $("#avgrid"), AVCOLS, AVROWS.map(function(g){ return [g[0], g[1].map(function(r){ return {s:r[0], code:r[1], note:r[2], q:g[0]}; })]; }), "Antivirals");
+
+  /* ---------- by organism ---------- */
+  $("#pbug").innerHTML = BUGS.map(function(b, j){
+    var t = {"#":[], "+":[], "~":[]};
+    DRUGS.forEach(function(d, i){ var ch = d.c[j]; if(t[ch]) t[ch].push(pill("drug", i, ch)); });
+    function blk(ch, lab, cls){ return '<div class="k '+cls+'">'+lab+' <b>'+t[ch].length+'</b></div><div class="aps">'+(t[ch].join("") || '<span class="none">none</span>')+'</div>'; }
+    return '<article class="card bug" id="bug-'+j+'" data-g="'+b.g+'" data-q="'+b.q+' '+BGN[b.g]+'">'+
+      '<h3><span class="gt g-'+b.g+'">'+BGN[b.g]+'</span>'+b.n+'</h3>'+
+      '<dl class="rx2"><dt>Drug of choice</dt><dd>'+b.d+'</dd><dt>Alternatives</dt><dd>'+b.a+'</dd></dl>'+
+      (b.x ? '<p class="bx">'+b.x+'</p>' : "")+
+      '<div class="acts">'+blk("#","Preferred ++","pp")+blk("+","Active +","p")+blk("~","Variable ±","m")+'</div></article>';
+  }).join("");
+
+  /* ---------- by drug ---------- */
+  $("#pdrug").innerHTML = DRUGS.map(function(d, i){
+    var body = BGRP.map(function(G){
+      var ps = [];
+      BUGS.forEach(function(b, j){ if(b.g === G[0] && "#+~".indexOf(d.c[j]) >= 0) ps.push(pill("bug", j, d.c[j])); });
+      return ps.length ? '<div class="k">'+G[1]+'</div><div class="aps">'+ps.join("")+'</div>' : "";
+    }).join("");
+    return '<article class="card drg" id="drg-'+i+'" data-c="'+d.ci+'" data-q="'+d.q+'"><h3>'+d.n+' <small>'+d.cls+'</small></h3>'+
+      '<p class="bx">'+d.t+'</p><div class="acts">'+(body || '<div class="k">Covers</div><div class="aps"><span class="none">nothing in the grid</span></div>')+'</div></article>';
+  }).join("");
+
+  /* ---------- chips + modes ---------- */
+  $("#spec-cls").innerHTML = '<button type="button" data-v="all">All drugs</button>' +
+    SPEC.map(function(g, gi){ return '<button type="button" data-v="'+gi+'">'+g[0]+'</button>'; }).join("");
+  $("#bug-grp").innerHTML = '<button type="button" data-v="all">All</button>' +
+    BGRP.map(function(G){ return '<button type="button" data-v="'+G[0]+'">'+G[1]+'</button>'; }).join("");
+  $("#drg-cls").innerHTML = '<button type="button" data-v="all">All</button>' +
+    SPEC.map(function(g, gi){ return '<button type="button" data-v="'+gi+'">'+g[0]+'</button>'; }).join("");
+  function press(sel, v){ $$(sel + " button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.v === String(v) ? "true" : "false"); }); }
+  function applyCls(){
+    press("#spec-cls", SCLS);
+    $("#spec-hide").textContent = SCLS === "all" ? "" :
+      SPEC.map(function(g, gi){ return String(gi) === String(SCLS) ? "" : "#spec .k-"+gi+"{display:none}"; }).join("");
+  }
+  $("#spec-cls").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    SCLS = b.dataset.v; store("abx.specCls", SCLS); applyCls();
+  });
+  $("#bug-grp").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    BUGSEL = b.dataset.v; press("#bug-grp", BUGSEL); filter();
+  });
+  $("#drg-cls").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    DRGSEL = b.dataset.v; press("#drg-cls", DRGSEL); filter();
+  });
+  $("#spec-mode").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    setSpecMode(b.dataset.v); filter();
+  });
+  $("#p-spec").addEventListener("click", function(e){
+    var g = e.target.closest("[data-go]"); if(!g) return;
+    var p = g.dataset.go.split(":"); goTo(p[0], +p[1]);
+  });
+  press("#bug-grp", "all"); press("#drg-cls", "all"); applyCls();
+  setSpecMode(SPM);
 })();
+function setSpecMode(m){
+  if(["bact","bug","drug","af","av"].indexOf(m) < 0) m = "bact";
+  SPM = m; store("abx.specMode", m);
+  $$("#spec-mode button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.v === m ? "true" : "false"); });
+  ["bact","bug","drug","af","av"].forEach(function(x){ $("#sm-" + x).hidden = x !== m; });
+}
+/* jump to one organism or drug card: clears the search and chip filters so the card is visible */
+function goTo(kind, i){
+  $("#q").value = ""; BUGSEL = "all"; DRGSEL = "all";
+  $$("#bug-grp button, #drg-cls button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.v === "all" ? "true" : "false"); });
+  setSpecMode(kind === "bug" ? "bug" : "drug"); filter();
+  var el = $(kind === "bug" ? "#bug-" + i : "#drg-" + i);
+  $$("#p-spec .card.flash").forEach(function(x){ x.classList.remove("flash"); });
+  el.classList.add("flash");
+  el.scrollIntoView({block:"start"}); window.scrollBy(0, -($(".bar").offsetHeight + 8));
+}
+var SPSEL = {bact:"#spec tr.row", bug:"#pbug .bug", drug:"#pdrug .drg", af:"#afgrid tr.row", av:"#avgrid tr.row"};
+function specSel(){ return SPSEL[SPM]; }
+/* a query that names a column (a drug, or a virus) lights it; rows then filter on that column's grade */
+function specHits(terms){
+  var hit = [];
+  Object.keys(MATS).forEach(function(k){ $$(".hl", MATS[k].el).forEach(function(x){ x.classList.remove("hl"); }); });
+  var M = MATS[SPM];
+  if(!M || !terms.length) return hit;
+  M.colText.forEach(function(t, i){
+    t = t.replace(/[\u2010-\u2015]/g, "-");
+    if(terms.every(function(w){ return t.indexOf(w) >= 0; })){
+      hit.push(i);
+      $$('[data-c="'+i+'"]', M.el).forEach(function(x){ x.classList.add("hl"); });
+    }
+  });
+  return hit;
+}
 
 /* ===================== EMPIRIC ===================== */
 var SYS = {resp:"Respiratory", gu:"Urinary", gi:"Abdominal", ssti:"Skin & soft tissue", cns:"CNS", blood:"Blood & sepsis", trop:"Tropical"};
@@ -761,8 +1325,32 @@ var RENAL = [
   fl:"Superseded for serious MRSA: the 2020 ASHP/IDSA consensus doses to an <b>AUC/MIC of 400–600</b> (two levels or Bayesian software), not to a 15–20 trough, which adds nephrotoxicity without benefit."},
  {n:"Vancomycin",r:"PO",s:"S",b:[[0,INF,"Any","C. difficile 125 mg QID × 10 days · fulminant 500 mg QID; no renal change (not absorbed)"]],ihd:"No change",crrt:"No change"},
  {n:"Voriconazole",r:"IV/PO",s:"S",w:"Adjusted BW in obesity",b:[[0,INF,"Any","IV 6 mg/kg q12h × 2, then 4 mg/kg q12h · PO 400 mg q12h × 2, then 200 mg q12h"]],ihd:"No change to PO; avoid IV",crrt:"No change to PO; avoid IV",
-  nt:"IV to PO 1:1 (200 mg and 50 mg tablets). The IV vehicle (cyclodextrin) accumulates in renal impairment, so prefer PO. Check a trough 4–7 days after a dose change."}
+  nt:"IV to PO 1:1 (200 mg and 50 mg tablets). The IV vehicle (cyclodextrin) accumulates in renal impairment, so prefer PO. Check a trough 4–7 days after a dose change."},
+ {n:"Cefiderocol",r:"IV",s:"G",b:[[120,INF,"≥120","2 g q6h (3-h infusion)"],[60,119,"60–119","2 g q8h"],[30,59,"30–59","1.5 g q8h"],[15,29,"15–29","1 g q8h"],[0,14,"<15","0.75 g q12h"]],ihd:"0.75 g q12h, after HD on HD days",crrt:"By effluent rate: ≤2 L/h 1.5 g q12h · 2.1–3 L/h 2 g q12h · 3.1–4 L/h 1.5 g q8h · ≥4.1 L/h 2 g q8h"},
+ {n:"Cefixime",r:"PO",s:"G",b:[[60,INF,"≥60","400 mg q24h (or 200 mg q12h) · gonorrhea 800 mg × 1"],[21,59,"21–59","260 mg q24h"],[0,20,"≤20","200 mg q24h"]],ihd:"260 mg q24h",crrt:"No data"},
+ {n:"Cefoperazone-sulbactam",r:"IV",s:"G",b:[[31,INF,">30","1:1 product 2–4 g/day ÷ q12h · severe up to 8 g/day (sulbactam max 4 g/day)"],[15,30,"15–30","Sulbactam max 1 g q12h (2 g of 1:1 product q12h)"],[0,14,"<15","Sulbactam max 500 mg q12h (1 g of 1:1 product q12h)"]],ihd:"As CrCl <15; give after HD",crrt:"No data; consult pharmacy",nt:"Cefoperazone is cleared in bile and needs no renal change. Biliary obstruction or severe liver disease: cefoperazone max 2 g/day. Give vitamin K on long courses."},
+ {n:"Cefotaxime",r:"IV",s:"G",b:[[20,INF,"≥20","1–2 g q8h · meningitis 2 g q4–6h"],[0,19,"<20","Half the dose, same interval"]],ihd:"1–2 g q24h, after HD on HD days",crrt:"1–2 g q8–12h"},
+ {n:"Cefoxitin",r:"IV",s:"G",b:[[51,INF,">50","1–2 g q6–8h"],[30,50,"30–50","1–2 g q8–12h"],[10,29,"10–29","1–2 g q12–24h"],[5,9,"5–9","0.5–1 g q12–24h"],[0,4,"<5","0.5–1 g q24–48h"]],ihd:"1–2 g load after each HD, then as CrCl <5",crrt:"1–2 g q8–12h"},
+ {n:"Cefpodoxime",r:"PO",s:"G",b:[[30,INF,"≥30","100–400 mg q12h"],[0,29,"<30","Same dose q24h"]],ihd:"Same dose 3× weekly, after HD",crrt:"No data"},
+ {n:"Ceftolozane-tazobactam",r:"IV",s:"G",b:[[51,INF,">50","cIAI/cUTI 1.5 g q8h · HAP/VAP 3 g q8h"],[30,50,"30–50","750 mg q8h · HAP/VAP 1.5 g q8h"],[15,29,"15–29","375 mg q8h · HAP/VAP 750 mg q8h"]],ihd:"750 mg load, then 150 mg q8h · HAP/VAP 2.25 g load, then 450 mg q8h; dose after HD on HD days",crrt:"Consult pharmacy",nt:"No data below CrCl 15 off dialysis. Add metronidazole 500 mg q8h for intra-abdominal infection."},
+ {n:"Cephalexin",r:"PO",s:"G",b:[[60,INF,"≥60","250–500 mg q6h (or 500 mg–1 g q12h)"],[30,59,"30–59","No change; max 1 g/day"],[15,29,"15–29","250 mg q8–12h"],[5,14,"5–14","250 mg q24h"],[0,4,"<5","250 mg q48–60h"]],ihd:"250–500 mg q12–24h, after HD on HD days",crrt:"No data"},
+ {n:"Chloramphenicol",r:"IV/PO",s:"G",b:[[0,INF,"Any","50 mg/kg/day ÷ q6h (meningitis up to 100 mg/kg/day; max 4 g/day); no renal change"]],ihd:"No change",crrt:"No change",nt:"Reduce in liver failure. CBC twice weekly for dose-related marrow suppression; peak 10–20 mg/L where levels are available."},
+ {n:"Dalbavancin",r:"IV",s:"G",b:[[30,INF,"≥30","1500 mg × 1, or 1000 mg then 500 mg on day 8"],[0,29,"<30 (not on HD)","1125 mg × 1, or 750 mg then 375 mg on day 8"]],ihd:"No change",crrt:"No data"},
+ {n:"Delafloxacin",r:"IV/PO",s:"G",b:[[30,INF,"≥30","300 mg IV q12h · 450 mg PO q12h"],[15,29,"15–29","200 mg IV q12h · PO no change"],[0,14,"<15","Not recommended"]],ihd:"Not recommended",crrt:"No data"},
+ {n:"Eravacycline",r:"IV",s:"G",b:[[0,INF,"Any","1 mg/kg q12h; no renal change"]],ihd:"No change",crrt:"No change",nt:"Child–Pugh C: 1 mg/kg q12h on day 1, then q24h. With strong CYP3A inducers: 1.5 mg/kg q12h."},
+ {n:"Imipenem-relebactam",r:"IV",s:"G",b:[[90,INF,"≥90","1.25 g q6h"],[60,89,"60–89","1 g q6h"],[30,59,"30–59","0.75 g q6h"],[15,29,"15–29","0.5 g q6h"],[0,14,"<15","Not recommended unless on HD"]],ihd:"0.5 g q6h, after HD on HD days",crrt:"Consult pharmacy"},
+ {n:"Lefamulin",r:"IV/PO",s:"G",b:[[0,INF,"Any","150 mg IV q12h, or 600 mg PO q12h, × 5–7 days; no renal change"]],ihd:"No change",crrt:"No data",nt:"Child–Pugh C: 150 mg IV q24h; avoid PO. PO on an empty stomach."},
+ {n:"Meropenem-vaborbactam",r:"IV",s:"G",b:[[50,INF,"≥50","4 g q8h (3-h infusion)"],[30,49,"30–49","2 g q8h"],[15,29,"15–29","2 g q12h"],[0,14,"<15","1 g q12h"]],ihd:"1 g q12h, after HD on HD days",crrt:"Consult pharmacy"},
+ {n:"Minocycline",r:"IV/PO",s:"G",b:[[0,INF,"Any","200 mg load, then 100 mg q12h · CRAB / Stenotrophomonas 200 mg IV q12h"]],ihd:"Max 200 mg/day",crrt:"No data",nt:"The label caps the total at 200 mg/day in renal impairment."},
+ {n:"Omadacycline",r:"IV/PO",s:"G",b:[[0,INF,"Any","Load 200 mg IV × 1 (or 100 mg IV q12h × 2), or 450 mg PO q24h × 2 days; then 100 mg IV or 300 mg PO q24h; no renal change"]],ihd:"No change",crrt:"No change",nt:"PO fasting: nothing to eat 4 h before or 2 h after; no dairy, antacids or iron for 4 h."},
+ {n:"Oritavancin",r:"IV",s:"G",b:[[30,INF,"≥30","1200 mg × 1"],[0,29,"<30","No data"]],ihd:"No data",crrt:"No data",nt:"Falsely prolongs PT/INR for up to 12 h and aPTT for up to 120 h: no IV unfractionated heparin for 5 days."},
+ {n:"Plazomicin",r:"IV",s:"G",w:"Total body weight; adjusted BW if >25% above ideal",b:[[60,INF,"≥60","15 mg/kg q24h"],[30,59,"30–59","10 mg/kg q24h"],[15,29,"15–29","10 mg/kg q48h"],[0,14,"<15","No data"]],ihd:"No data",crrt:"No data",nt:"TDM below CrCl 90: trough &lt;3 mg/L."},
+ {n:"Sulbactam-durlobactam",r:"IV",s:"G",b:[[130,INF,"≥130","1 g / 1 g q4h"],[45,129,"45–129","1 g / 1 g q6h"],[30,44,"30–44","1 g / 1 g q8h"],[15,29,"15–29","1 g / 1 g q12h"],[0,14,"<15","1 g / 1 g q12h × 3 doses, then q24h"]],ihd:"As CrCl <15; after HD on HD days",crrt:"Consult pharmacy",nt:"3-hour infusion. Always with imipenem-cilastatin or meropenem."},
+ {n:"Tedizolid",r:"IV/PO",s:"G",b:[[0,INF,"Any","200 mg q24h × 6 days; no renal change"]],ihd:"No change",crrt:"No change"},
+ {n:"Teicoplanin",r:"IV/IM",s:"G",b:[[81,INF,">80","Load 6–12 mg/kg q12h × 3–5 doses, then 6–12 mg/kg q24h"],[30,80,"30–80","Same load; from day 5, the maintenance dose q48h (or half the dose q24h)"],[0,29,"<30","Same load; from day 5, the maintenance dose q72h (or a third of the dose q24h)"]],ihd:"As CrCl <30",crrt:"Same load, then maintenance q48h; check levels",nt:"Trough ≥15 mg/L for most serious infections; endocarditis 30–40 mg/L (SmPC)."},
 ];
+/* keep the list alphabetical, whichever source an entry came from */
+RENAL.sort(function(x, y){ return x.n.localeCompare(y.n); });
 var R = {sex:"M", unit:recall("abx.unit") || "umol", mode:"crcl"};
 function num(id){ var v = parseFloat($(id).value); return isFinite(v) ? v : null; }
 function cg(age, sex, wt, ht, scr, unit){
@@ -882,7 +1470,7 @@ function index(sel){
 /* searchable units per pane */
 var UNITS = {
   map:"#p-map .ladder li, #p-map #cov .card, #p-map #intr li",
-  spec:"#spec tr.row",
+  spec:"#spec tr.row",   /* the live selector is specSel(): it follows the grid / organism / drug view */
   emp:"#emp .syn",
   renal:"#renal .drug",
   drugs:"#p-drugs .card",
@@ -891,22 +1479,31 @@ var UNITS = {
 function prep(){
   index(UNITS.map); index(UNITS.emp); index(UNITS.drugs); index(UNITS.codes);
   /* spectrum rows search their caveat too */
-  $$("#spec tr.row").forEach(function(tr){
-    tr.dataset.t = (tr.textContent + " " + tr.nextElementSibling.textContent).toLowerCase();
+  $$("table.sg tr.row").forEach(function(tr){
+    tr.dataset.t = (tr.firstElementChild.textContent + " " + tr.firstElementChild.title + " " + tr.nextElementSibling.textContent + " " + tr.dataset.q).toLowerCase();
   });
+  index("#pbug .bug"); index("#pdrug .drg");
 }
 function norm(s){ return s.toLowerCase().replace(/[\u2010-\u2015]/g, "-").replace(/\s+/g, " ").trim(); }
 function filter(){
   var q = norm($("#q").value), terms = q ? q.split(" ") : [];
   $("#qx").hidden = !q;
+  var hitCols = specHits(terms);
   Object.keys(UNITS).forEach(function(p){
     var n = 0;
-    $$(UNITS[p]).forEach(function(el){
+    $$(p === "spec" ? specSel() : UNITS[p]).forEach(function(el){
       var t = (el.dataset.t || "").replace(/[\u2010-\u2015]/g, "-");
       var ok = terms.every(function(w){ return t.indexOf(w) >= 0; });
       if(p === "emp" && sysSel !== "all" && el.dataset.sys !== sysSel) ok = false;
+      /* a query that names an organism keeps the drugs graded + or ± against it, not every caveat that mentions it */
+      if(p === "spec" && hitCols.length && el.dataset.code){
+        var cc = el.dataset.code;
+        ok = hitCols.some(function(j){ return "#+~".indexOf(cc[j]) >= 0; });
+      }
+      if(p === "spec" && SPM === "bug" && BUGSEL !== "all" && el.dataset.g !== BUGSEL) ok = false;
+      if(p === "spec" && SPM === "drug" && DRGSEL !== "all" && el.dataset.c !== DRGSEL) ok = false;
       el.hidden = !ok;
-      if(p === "spec"){ var nt = el.nextElementSibling; if(!ok) nt.hidden = true; else if(el.classList.contains("open")) nt.hidden = false; }
+      if(p === "spec" && el.matches("tr.row")){ var nt = el.nextElementSibling; if(!ok) nt.hidden = true; else if(el.classList.contains("open")) nt.hidden = false; }
       if(ok) n++;
     });
     var ct = $('nav.panes button[data-p="'+p+'"] .ct');
@@ -918,7 +1515,7 @@ function filter(){
     empty.textContent = 'Nothing here matches "' + $("#q").value.trim() + '". The counts on the tabs above show where it does.';
   });
   /* hide spectrum group headers whose rows are all filtered out */
-  $$("#spec tr.grp").forEach(function(g){
+  $$("table.sg tr.grp").forEach(function(g){
     var r = g.nextElementSibling, any = false;
     while(r && !r.classList.contains("grp")){ if(r.classList.contains("row") && !r.hidden) any = true; r = r.nextElementSibling; }
     g.hidden = !any;
@@ -966,7 +1563,7 @@ calc();
 var start = location.hash.slice(1);
 show(PANES.indexOf(start) >= 0 ? start : (recall("abx.pane") || "map"));
 
-window.ABX = {cg:cg, RENAL:RENAL, SPEC:SPEC, EMP:EMP, COLS:COLS};
+window.ABX = {cg:cg, RENAL:RENAL, SPEC:SPEC, EMP:EMP, BUGS:BUGS, DRUGS:DRUGS, MATS:MATS};
 })();
 </script>
 <script>
