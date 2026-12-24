@@ -6,7 +6,7 @@
    Pages are network-first (a new version lands on the next launch with signal),
    keyed by their own URL so abg/ and preop/ never overwrite the shell.
    Bump CACHE whenever the asset list changes. */
-const CACHE = "abg-v7";
+const CACHE = "abg-v8";
 const ASSETS = ["./", "./preop/", "./abg/", "./abx/", "./liver/", "./manifest.webmanifest",
                 "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png",
                 "./abg/manifest.webmanifest", "./abg/icon-192.png", "./abg/icon-512.png"];

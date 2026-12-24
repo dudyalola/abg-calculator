@@ -1,0 +1,28 @@
+:root,:root[data-theme="dark"]{--sg-on:#24221d;--sg-on-fg:#f8f5ee;--sg-bar:#0e0d0b;--sg-bar-fg:#f8f5ee;
+  --pp-bg:#75e1af;--pp-fg:#0a2419;--p-bg:#1f4435;--p-fg:#a9edcd;--m-bg:#4b3a13;--m-fg:#f7d083;
+  --z-bg:#47251e;--z-fg:#ffb7a9;--u-bg:#2f2d27;--u-fg:#bab5a8;--na-bg:#1b1a16;--na-fg:#948f82}
+:root[data-theme="light"]{--sg-on:#2b2923;--sg-on-fg:#f8f5ee;--sg-bar:#171612;--sg-bar-fg:#f8f5ee;
+  --pp-bg:#0b7450;--pp-fg:#fff;--p-bg:#c6ead7;--p-fg:#0d4f37;--m-bg:#fbdf95;--m-fg:#5f4100;
+  --z-bg:#fbd0c6;--z-fg:#8c2413;--u-bg:#d9d6cc;--u-fg:#4c4941;--na-bg:#eceae3;--na-fg:#6d695f}
+.search input{border-radius:999px;padding-block:11px;padding-left:40px;font-weight:500}
+.search svg{left:15px}
+nav.panes{gap:2px;padding:3px;border:1px solid var(--n-line);border-radius:999px;background:var(--n-card);width:fit-content;max-width:100%}
+nav.panes button{border:0;background:transparent;min-height:36px;padding:0 15px}
+nav.panes button[aria-selected="true"]{background:var(--n-ink);color:var(--n-bg)}
+nav.panes button[aria-selected="true"] .ct{background:color-mix(in srgb,var(--n-bg) 18%,transparent)}
+.chips button{min-height:32px;padding-inline:13px}
+.card,.syn,.drug,.steps4 div,.ladder li{border-radius:var(--n-r)}
+.steps4 div{padding:14px 16px}
+.ladder li{border-left:1px solid var(--line);padding:13px 16px 13px 52px}
+.ladder li::before{left:15px;top:13px}
+/* the grids need the narrow face to keep 72 drugs legible */
+.bar{z-index:10} /* above the grid's own sticky corner */
+.tblwrap{border-radius:14px;--font-cond:"Avenir Next Condensed","Avenir Next","Helvetica Neue",sans-serif}
+.spm{border-radius:24px}
+.spm button{padding:8px 13px}
+h2.sec{font-family:var(--n-sans)}
+.result .big{font-family:var(--n-sans);font-size:38px;letter-spacing:-.04em}
+table.sg th.hv,table.sg thead th.hl{background:var(--n-mint);color:var(--n-on-mint)}
+/* the system colours were tuned for paper; lift them on the dark cards */
+:root[data-theme="dark"] .syn header .ic{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 32%,var(--n-card))}
+@media (pointer:coarse){nav.panes button,.chips button{min-height:44px}}

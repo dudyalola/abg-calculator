@@ -7,8 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Abx">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0e0d0b">
 <title>Antibiotic Guide</title>
 <style>
 /* Antibiotic guide, laid out the way the Sanford Guide is used on the ward:
@@ -16,38 +15,10 @@
    regimens by syndrome, renal dosing against a live CrCl, drug pearls, and the
    WHONET codes that the micro reports print. Tokens match the ABG tab. */
 :root{
-  --bg:#f5f5f2; --surface:#ffffff; --surface-2:#eceae5; --line:#d8d6cf;
-  --fg:#17191d; --fg-dim:#5b6066; --fg-faint:#8b9097;
-  --accent:#216b7a; --accent-soft:#dceaed;
-  --ok:#3f7347; --ok-soft:#e2eee3;
-  --warn:#9a6713; --warn-soft:#f7ecd6;
-  --bad:#b0443a; --bad-soft:#f7e3e0;
-  --blue:#3a559b; --blue-soft:#e0e5f5;
   --font-ui:"Avenir Next","Avenir","Helvetica Neue",-apple-system,system-ui,sans-serif;
   --font-cond:"Avenir Next Condensed","Avenir Next","Helvetica Neue",sans-serif;
   --font-data:Menlo,Monaco,ui-monospace,"SF Mono",monospace;
   --r:10px;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1115; --surface:#181b21; --surface-2:#21252d; --line:#30353e;
-  --fg:#e7e9ec; --fg-dim:#a3a9b2; --fg-faint:#767d87;
-  --accent:#63b4c6; --accent-soft:#17323a;
-  --ok:#78b981; --ok-soft:#182a1c;
-  --warn:#d9a44a; --warn-soft:#33260f;
-  --bad:#e8786a; --bad-soft:#3a1f1c;
-  --blue:#8aa4e4; --blue-soft:#1d2440;
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#0f1115; --surface:#181b21; --surface-2:#21252d; --line:#30353e;
-  --fg:#e7e9ec; --fg-dim:#a3a9b2; --fg-faint:#767d87;
-  --accent:#63b4c6; --accent-soft:#17323a;
-  --ok:#78b981; --ok-soft:#182a1c;
-  --warn:#d9a44a; --warn-soft:#33260f;
-  --bad:#e8786a; --bad-soft:#3a1f1c;
-  --blue:#8aa4e4; --blue-soft:#1d2440;
-  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -82,8 +53,6 @@ nav.panes::-webkit-scrollbar{display:none}
 nav.panes button{appearance:none;flex:none;border:1px solid var(--line);background:var(--surface);color:var(--fg-dim);
   font:600 12.5px var(--font-ui);padding:6px 12px;border-radius:999px;cursor:pointer;display:flex;gap:6px;align-items:center}
 nav.panes button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-:root[data-theme="dark"] nav.panes button[aria-selected="true"]{color:#0f1115}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.panes button[aria-selected="true"]{color:#0f1115}}
 nav.panes .ct{font:600 10.5px var(--font-data);background:var(--surface-2);color:var(--fg-dim);border-radius:999px;padding:0 6px}
 nav.panes button[aria-selected="true"] .ct{background:rgba(255,255,255,.25);color:inherit}
 
@@ -165,15 +134,6 @@ table.spec td.sep,table.spec th.sep{border-left:1px solid var(--line)}
 .spm{max-width:640px;margin:0 0 12px;flex-wrap:wrap}
 .spm button{flex:1 1 auto;white-space:nowrap;padding:8px 10px}
 /* ---------- Sanford-style matrix ---------- */
-:root{--sg-on:#14285e;--sg-on-fg:#fff;--sg-bar:#121418;--sg-bar-fg:#fff;
-  --pp-bg:#2ea7e6;--pp-fg:#05263d;--p-bg:#c9ecd1;--p-fg:#1d6430;--m-bg:#ffe08c;--m-fg:#6e4b00;
-  --z-bg:#ffcdd3;--z-fg:#a1202f;--u-bg:#d3d4d6;--u-fg:#4a4d52;--na-bg:#e9e9ea;--na-fg:#8b9097}
-:root[data-theme="dark"]{--sg-on:#1b2c5c;--sg-bar:#000;
-  --pp-bg:#1b6f9e;--pp-fg:#e6f6ff;--p-bg:#1f4a2a;--p-fg:#a6e3b3;--m-bg:#5a4510;--m-fg:#ffd77a;
-  --z-bg:#4a2128;--z-fg:#ffb3bd;--u-bg:#3a3d44;--u-fg:#b5bac2;--na-bg:#25282e;--na-fg:#767d87}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sg-on:#1b2c5c;--sg-bar:#000;
-  --pp-bg:#1b6f9e;--pp-fg:#e6f6ff;--p-bg:#1f4a2a;--p-fg:#a6e3b3;--m-bg:#5a4510;--m-fg:#ffd77a;
-  --z-bg:#4a2128;--z-fg:#ffb3bd;--u-bg:#3a3d44;--u-fg:#b5bac2;--na-bg:#25282e;--na-fg:#767d87}}
 .pp{background:var(--pp-bg);color:var(--pp-fg)}
 .p{background:var(--p-bg);color:var(--p-fg)}
 .m{background:var(--m-bg);color:var(--m-fg)}
@@ -317,10 +277,248 @@ footer.foot p{margin:0 0 6px}
 </style>
 </head>
 <body>
+<!--THEME-->
+<script>
+window.IM_TOOL='abx';
+/* One theme for every tool: dark by default, shared across tabs and frames. */
+(function(){
+  var KEY="imtools.theme", R=document.documentElement, mq=matchMedia("(prefers-color-scheme: dark)"), mode="dark", subs=[];
+  function read(){ try{ return localStorage.getItem(KEY)||"dark"; }catch(e){ return "dark"; } }
+  function apply(){
+    var t = mode==="auto" ? (mq.matches?"dark":"light") : mode;
+    R.setAttribute("data-theme",t);
+    var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content = t==="dark"?"#0e0d0b":"#ecebe5";
+    var b=document.getElementById("btn-theme");
+    if(b){ b.textContent=mode.charAt(0).toUpperCase()+mode.slice(1); b.setAttribute("aria-label","Theme: "+mode+". Change theme"); }
+    subs.forEach(function(f){ f(mode,t); });
+  }
+  function cycle(){
+    mode = mode==="dark"?"light":mode==="light"?"auto":"dark";
+    try{ localStorage.setItem(KEY,mode); }catch(e){}
+    apply();
+  }
+  mode=read(); apply();
+  mq.addEventListener("change",apply);
+  addEventListener("storage",function(e){ if(e.key===KEY){ mode=read(); apply(); } });
+  document.addEventListener("DOMContentLoaded",function(){
+    var b=document.getElementById("btn-theme"); if(b) b.addEventListener("click",cycle);
+    apply();
+  });
+  window.IMTheme={cycle:cycle,watch:function(f){ subs.push(f); f(mode,R.getAttribute("data-theme")); }};
+})();
+/* The hero scene. An instrument stands on the pad; a dotted arc carries the
+   tool's own scale and the mint marker sits at the value being worked on. */
+(function(){
+  var $=function(s){ return document.querySelector(s); };
+  var tick=function(v,a,b,l){ return {t:(v-a)/(b-a),l:l==null?String(v):l}; };
+  var num=function(s){ var n=parseFloat(s); return isFinite(n)?n:null; };
+  var OBJ={
+    syringe:'<path d="M0-94V-70" stroke="var(--sc-mid)" stroke-width="1.6"/><path d="M-4-62l2-9h4l2 9z" fill="var(--sc-mid)"/><rect x="-12" y="-62" width="24" height="46" rx="4" fill="url(#gBody)"/><rect x="-8" y="-44" width="16" height="24" rx="2" fill="var(--n-mint)"/><path d="M4-56h5M4-50h5M4-38h5M4-32h5" stroke="var(--sc-lo)"/><rect x="-17" y="-17" width="34" height="4" rx="2" fill="var(--sc-mid)"/><rect x="-4" y="-13" width="8" height="9" fill="var(--sc-lo)"/><rect x="-13" y="-4" width="26" height="4" rx="2" fill="var(--sc-hi)"/>',
+    liver:'<path d="M-48-34C-52-66-20-78 8-73 32-69 58-68 56-57 53-42 26-38 8-24-10-10-44-6-48-34z" fill="url(#gBody)"/><path d="M12-72C4-58 3-42 9-25" fill="none" stroke="var(--sc-lo)" stroke-width="1.6"/><path d="M-10-15c-2 7 1 12 6 12s8-6 7-17z" fill="var(--n-mint)"/><path d="M-30 0H30" stroke="var(--sc-mid)" stroke-width="3" stroke-linecap="round"/>',
+    lamp:'<path d="M46 0V-88H8" fill="none" stroke="var(--sc-mid)" stroke-width="3" stroke-linejoin="round"/><path d="M-14-76L-40-28H40L14-76z" fill="url(#gBeam)"/><path d="M-22-76c0-10 10-15 22-15s22 5 22 15z" fill="url(#gBody)"/><circle cy="-78" r="3" fill="var(--n-mint)"/><rect x="-40" y="-28" width="80" height="7" rx="3.5" fill="var(--sc-hi)"/><path d="M0-21V-3M-20-1H20" stroke="var(--sc-mid)" stroke-width="5" stroke-linecap="round"/>',
+    capsule:'<path d="M-15-46v-26a15 15 0 0 1 30 0v26z" fill="url(#gBody)"/><path d="M-15-42v26a15 15 0 0 0 30 0v-26z" fill="var(--sc-lo)"/><rect x="-15" y="-46" width="30" height="5" fill="var(--n-mint)"/><path d="M-8-74v20" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>',
+    page:'<rect x="-31" y="-64" width="62" height="61" rx="8" fill="url(#gBody)"/><path d="M-31-49v-7a8 8 0 0 1 8-8h46a8 8 0 0 1 8 8v7z" fill="var(--n-mint)"/><path d="M-15-70v11M15-70v11" stroke="var(--sc-mid)" stroke-width="4" stroke-linecap="round"/><text y="-15" style="font-size:28px;font-weight:700;letter-spacing:-.04em;fill:#171612">'+new Date().getDate()+'</text>'
+  };
+  var TOOLS={
+    abg:{obj:"syringe",el:".mast",watch:"#verdict",
+      ticks:function(){ return [6.9,7,7.1,7.2,7.3,7.4,7.5,7.6,7.7].map(function(v){ return tick(v,6.9,7.7,v.toFixed(1)); }); },
+      at:function(){ var p=num($("#pH").value); return p===null?null:{t:(p-6.9)/.8,l:p.toFixed(2),read:"<b>"+p.toFixed(2)+"</b> pH"}; }, idle:"Enter a pH to place it on the arc"},
+    liver:{obj:"liver",el:".mast",watch:"#verdict",
+      ticks:function(){ return [6,10,15,20,25,30,35,40].map(function(v){ return tick(v,6,40); }); },
+      at:function(){ var m=null; document.querySelectorAll("#strip .cell").forEach(function(c){ if(c.querySelector(".k").textContent==="MELD-Na") m=num(c.querySelector(".v").textContent); });
+        return m===null||$("#strip").hidden?null:{t:(m-6)/34,l:String(m),read:"<b>"+m+"</b> MELD-Na"}; }, idle:"Enter the labs to score"},
+    preop:{obj:"lamp",el:".mast",watch:"#chip-rcri-v",
+      ticks:function(){ return [0,1,2,3,4,5,6].map(function(v){ return tick(v,0,6); }); },
+      at:function(){ var r=num($("#chip-rcri-v").textContent); return r===null?null:{t:r/6,l:String(r),read:"<b>"+r+"</b> of 6 RCRI"}; }, idle:"Score the patient below"},
+    abx:{obj:"capsule",el:".mast",watch:"nav.panes",
+      ticks:function(){ return ["Map","Spectrum","Empiric","Renal","Drugs","WHONET"].map(function(l,i){ return {t:i/5,l:l}; }); },
+      at:function(){ var b=[].slice.call(document.querySelectorAll("nav.panes button")), i=b.findIndex(function(x){ return x.getAttribute("aria-selected")==="true"; });
+        return i<0?null:{t:i/5,l:"",read:"<b>"+b[i].firstChild.textContent.trim()+"</b>"}; }, idle:""},
+    cal:{obj:"page",el:".masthead",moon:true,
+      ticks:function(){ var d=new Date(), out=[], n={};
+        ALL_PATIENTS.forEach(function(p){ if(isISO(p.date)&&p.date>=TODAY){ var k=p.date.slice(0,7); n[k]=(n[k]||0)+1; } });
+        for(var i=0;i<12;i++){ var m=new Date(d.getFullYear(),d.getMonth()+i,1), k=m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0");
+          out.push({t:i/11.5,l:"JFMAMJJASOND"[m.getMonth()],r:n[k]?Math.min(innerWidth<620?3.6:6,2+Math.sqrt(n[k])*.6):0}); }
+        return out; },
+      at:function(){ var c={}, a=ALL_PATIENTS.filter(function(p){ return isISO(p.date)&&p.date>=TODAY; }).map(function(p){ c[p.date]=(c[p.date]||0)+1; return p.date; }).sort()[0];
+        if(!a) return null; var d=new Date(), x=parseISO(a), mo=(x.getFullYear()-d.getFullYear())*12+x.getMonth()-d.getMonth();
+        return {t:mo/11.5,l:"",read:"Next clinic <b>"+x.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+"</b> · "+c[a]+(c[a]===1?" patient":" patients")}; },
+      idle:"No clinic days booked"}
+  };
+  var T=TOOLS[window.IM_TOOL], host, svg, rd;
+  function stars(W,H){ var s="",x=7; for(var i=0;i<34;i++){ x=(x*73+41)%997; var y=(x*31)%991; s+='<circle cx="'+(W*.42+x/997*W*.58).toFixed(1)+'" cy="'+(y/991*(H-60)+6).toFixed(1)+'" r="'+(i%5?.7:1.2)+'" opacity="'+(i%3?.35:.7)+'"/>'; } return '<g fill="var(--sc-mid)">'+s+'</g>'; }
+  function draw(){
+    var box=svg.getBoundingClientRect(), W=box.width, H=box.height; if(!W||!H) return;
+    var sm=W<620, gy=H-(sm?20:26), px=W*(sm?.65:.5), k=sm?.74:1.05;
+    /* phone: the arc passes over the instrument; wide: it leaves the pad to the right */
+    var A=sm?[W*.5,66]:[px+92,gy-44], B=sm?[W*.72,-16]:[px+92+W*.1,T.moon?46:14], C=sm?[W-22,62]:[W-W*.07,T.moon?96:80];
+    var pt=function(t){ t=Math.max(0,Math.min(1,t)); var u=1-t; return [u*u*A[0]+2*u*t*B[0]+t*t*C[0],u*u*A[1]+2*u*t*B[1]+t*t*C[1]]; };
+    var g='<defs><linearGradient id="gBody"><stop stop-color="var(--sc-hi)"/><stop offset=".55" stop-color="var(--sc-hi)"/><stop offset="1" stop-color="var(--sc-mid)"/></linearGradient>'+
+      '<linearGradient id="gBeam" x2="0" y2="1"><stop stop-color="var(--sc-hi)" stop-opacity=".42"/><stop offset="1" stop-color="var(--sc-hi)" stop-opacity=".04"/></linearGradient>'+
+      '<radialGradient id="gGlow"><stop stop-color="var(--sc-hi)" stop-opacity=".26"/><stop offset="1" stop-color="var(--sc-hi)" stop-opacity="0"/></radialGradient></defs>'+stars(W,H);
+    if(T.moon) g+='<g transform="translate('+(W-(sm?30:W*.07))+' '+(gy-(sm?14:30))+')"><circle r="'+(sm?38:62)+'" fill="url(#gGlow)"/><circle r="'+(sm?15:25)+'" fill="url(#gBody)"/><g fill="var(--sc-mid)" opacity=".45"><circle cx="-5" cy="-4" r="3.5"/><circle cx="5" cy="5" r="2.4"/></g></g>';
+    g+='<path d="M'+W*(sm?.46:.32)+' '+gy+'H'+W+'" stroke="var(--sc-line)" stroke-opacity=".7"/>';
+    g+='<g transform="translate('+px+' '+gy+') scale('+k+')"><ellipse cy="-36" rx="84" ry="56" fill="url(#gGlow)"/>';
+    [-1,1].forEach(function(s){ g+='<g transform="scale('+s+' 1)"><path d="M62 0V-44" stroke="var(--sc-line)" stroke-width="1.5"/><path d="M60-49L10-66V-6z" fill="url(#gBeam)" opacity=".35"/><circle cx="62" cy="-47" r="3.5" fill="var(--sc-hi)"/></g>'; });
+    g+=OBJ[T.obj]+'</g>';
+    g+='<path d="M'+A+'Q'+B+' '+C+'" fill="none" stroke="var(--sc-line)" stroke-width="1.4" stroke-dasharray="1 5" stroke-linecap="round"/>';
+    var tk=T.ticks();
+    var a=T.at();
+    tk.forEach(function(q){ var p=pt(q.t), on=a&&Math.abs(q.t-a.t)<.01; g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(on?0:q.r||1.8)+'" fill="'+(q.r?"var(--sc-dot)":"var(--sc-line)")+'"/>'; if(!sm) g+='<text x="'+p[0]+'" y="'+(p[1]+19)+'">'+q.l+'</text>'; });
+    if(a){ var p=pt(a.t); g+='<g class="mk" transform="translate('+p[0]+' '+p[1]+')"><circle r="11" fill="var(--n-mint)" opacity=".2"/><path d="M0-6L6 5H-6z" fill="var(--n-mint)"/>'+(a.l&&!sm?'<text y="-14">'+a.l+'</text>':'')+'</g>'; }
+    svg.innerHTML=g;
+    rd.innerHTML=a?a.read:T.idle; rd.hidden=!(a?a.read:T.idle);
+  }
+  var q=0;
+  function refresh(){ if(svg&&!q) q=requestAnimationFrame(function(){ q=0; draw(); }); }
+  window.IMHero={refresh:refresh};
+  document.addEventListener("DOMContentLoaded",function(){
+    if(!T||!(host=$(T.el))) return;
+    svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("class","scene"); svg.setAttribute("aria-hidden","true"); host.prepend(svg);
+    rd=document.createElement("p"); rd.className="hero-read"; rd.setAttribute("aria-hidden","true"); host.appendChild(rd);
+    new ResizeObserver(refresh).observe(host);
+    if(T.watch) new MutationObserver(refresh).observe($(T.watch),{subtree:true,childList:true,characterData:true,attributes:true});
+    refresh();
+  });
+})();
+</script>
+<style>
+/* IM Tools theme: warm near-black, cream type, one mint accent.
+   Mint marks the live value and the primary action; amber and red are kept
+   for clinical severity. Source: theme/. Injected by theme/build.py. */
+:root,:root[data-theme="dark"]{
+  --n-bg:#0e0d0b; --n-card:#171612; --n-inset:#100f0c; --n-raise:#24221d;
+  --n-line:#2b2923; --n-line2:#45413a; --n-ctl:#6f6a5e;
+  --n-ink:#f8f5ee; --n-dim:#b7b2a5; --n-faint:#948f82;
+  --n-mint:#75e1af; --n-mint-soft:#17342a; --n-on-mint:#0a2419;
+  --n-red:#ff9d8a; --n-red-soft:#3a1e18; --n-amber:#f0c06c; --n-amber-soft:#33280f;
+  --n-blue:#a3bff2; --n-blue-soft:#1c2638; --n-violet:#cbb4f1; --n-violet-soft:#2a2138;
+  --n-cyan:#8fd3e4; --n-cyan-soft:#142c33;
+  --sc-sky:#1f1d19; --sc-hi:#f1ede2; --sc-mid:#a19c90; --sc-lo:#4b473f; --sc-line:#7d786c; --sc-dot:#f1ede2;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --n-bg:#ecebe5; --n-card:#fbfaf7; --n-inset:#f3f2ed; --n-raise:#e6e4dc;
+  --n-line:#dbd8ce; --n-line2:#bdb9ac; --n-ctl:#89857a;
+  --n-ink:#171612; --n-dim:#55524a; --n-faint:#6d695f;
+  --n-mint:#0b7450; --n-mint-soft:#d3eee0; --n-on-mint:#ffffff;
+  --n-red:#a5301d; --n-red-soft:#f8e2dc; --n-amber:#7d5200; --n-amber-soft:#f7eacb;
+  --n-blue:#2d5394; --n-blue-soft:#e1e9f7; --n-violet:#5b3892; --n-violet-soft:#ebe4f7;
+  --n-cyan:#0e6070; --n-cyan-soft:#d8eef2;
+  --sc-sky:#e3e1d8; --sc-hi:#ffffff; --sc-mid:#a9a497; --sc-lo:#6a665b; --sc-line:#8d887b; --sc-dot:#55524a;
+  color-scheme:light;
+}
+:root{--n-sans:"DM Sans","Avenir Next","Avenir",-apple-system,system-ui,sans-serif;--n-r:18px;--n-rs:10px}
+body{font-family:var(--n-sans);-webkit-font-smoothing:antialiased}
+
+/* ---------- hero: title left, scene right, live marker on the arc ---------- */
+header.im-hero{position:relative;overflow:hidden;isolation:isolate;display:block;min-height:176px;
+  margin-top:14px;margin-bottom:14px;padding:22px 24px;border:1px solid var(--n-line);border-radius:22px;
+  background:linear-gradient(180deg,var(--n-card),var(--sc-sky))}
+.im-hero .scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.im-hero .hero-k{margin:0 0 8px;font:600 11px/1.2 var(--n-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--n-dim)}
+.im-hero h1{display:block;margin:0;max-width:40%;font:700 clamp(28px,4vw,46px)/1 var(--n-sans);letter-spacing:-.04em;
+  color:var(--n-ink);white-space:normal;text-wrap:balance}
+.im-hero .hero-read{position:absolute;left:24px;bottom:20px;margin:0;font:500 14px/1.2 var(--n-sans);color:var(--n-dim)}
+.im-hero .hero-read b{color:var(--n-ink);font-weight:700;font-size:18px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.im-hero .hero-read::before{content:"";display:inline-block;width:10px;height:9px;margin-right:8px;background:var(--n-mint);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.im-hero #btn-theme{position:absolute;top:16px;right:16px;min-height:36px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--n-line2);background:var(--n-card);color:var(--n-dim);font:600 12px/1 var(--n-sans);cursor:pointer}
+.im-hero #btn-theme:hover{color:var(--n-ink);border-color:var(--n-ctl)}
+.scene text{font:500 10px var(--n-sans);fill:var(--n-dim);text-anchor:middle}
+.scene .mk{transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+.scene .mk text{font-weight:700;font-size:12px;fill:var(--n-mint)}
+select{appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;
+  background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+/* two-line titles step down so the live reading keeps its own line */
+@media (min-width:641px){.im-hero.long h1{font-size:36px;max-width:36%}}
+@media (max-width:640px){
+  header.im-hero{min-height:140px;padding:16px 18px;margin-top:10px}
+  .im-hero h1{max-width:56%;font-size:26px}
+  .im-hero .hero-k{font-size:10px;margin-bottom:6px;max-width:64%}
+  .im-hero .hero-read{left:18px;bottom:14px;font-size:12.5px}
+  .im-hero .hero-read b{font-size:16px}
+  .im-hero #btn-theme{top:auto;bottom:8px;right:8px;padding:0 11px}
+}
+@media (pointer:coarse){.im-hero #btn-theme{min-height:44px}}
+@media print{.scene{display:none}}
+@media (prefers-reduced-motion:reduce){.scene .mk{transition:none}}
+/* ABG, Liver and Abx share these class names. */
+:root,:root[data-theme="dark"],:root[data-theme="light"]{
+  --bg:var(--n-bg); --surface:var(--n-card); --surface-2:var(--n-raise); --line:var(--n-line);
+  --fg:var(--n-ink); --fg-dim:var(--n-dim); --fg-faint:var(--n-faint);
+  --accent:var(--n-mint); --accent-soft:var(--n-mint-soft);
+  --acid:var(--n-red); --acid-soft:var(--n-red-soft); --alk:var(--n-blue); --alk-soft:var(--n-blue-soft);
+  --bad:var(--n-red); --bad-soft:var(--n-red-soft); --blue:var(--n-blue); --blue-soft:var(--n-blue-soft);
+  --ok:var(--n-mint); --ok-soft:var(--n-mint-soft); --warn:var(--n-amber); --warn-soft:var(--n-amber-soft);
+  --crit:var(--n-red);
+  --font-ui:var(--n-sans); --font-prose:var(--n-sans); --font-cond:var(--n-sans); --r:var(--n-r);
+}
+.f input,.f select,.f textarea#paste,.combo,.search input{background:var(--n-inset);border-color:var(--n-line2);border-radius:var(--n-rs)}
+.f input,.combo input{font-family:var(--n-sans);font-weight:600;padding-inline:11px}
+.f select,select.btn{padding-left:11px;padding-right:28px}
+.combo input,.combo select{background-color:transparent;border-radius:0}
+.f input::placeholder{font-weight:400}
+.seg{padding:3px;gap:2px;border-color:var(--n-line2);border-radius:999px;background:var(--n-inset)}
+.seg button{border-radius:999px;background:transparent;font-weight:600}
+.seg button+button{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--n-ink);color:var(--n-bg)}
+button.btn,select.btn{border-radius:999px;padding-inline:15px;border-color:var(--n-line2)}
+button.btn.primary{background:var(--n-mint);border-color:var(--n-mint);color:var(--n-on-mint)}
+button.btn.primary:hover{color:var(--n-on-mint)}
+.card,.step{padding:18px}
+.verdict{padding:20px;border:1px solid var(--n-line);border-radius:22px}
+.verdict[data-side]{border-left-width:1px}
+.verdict[data-side="acid"],.verdict[data-side="hi"]{border-color:color-mix(in srgb,var(--n-red) 45%,var(--n-line));background:linear-gradient(180deg,var(--n-red-soft),var(--n-card) 62%)}
+.verdict[data-side="alk"]{border-color:color-mix(in srgb,var(--n-blue) 45%,var(--n-line));background:linear-gradient(180deg,var(--n-blue-soft),var(--n-card) 62%)}
+.verdict[data-side="mid"]{border-color:color-mix(in srgb,var(--n-amber) 45%,var(--n-line));background:linear-gradient(180deg,var(--n-amber-soft),var(--n-card) 62%)}
+.verdict[data-side="ok"],.verdict[data-side="lo"]{border-color:color-mix(in srgb,var(--n-mint) 45%,var(--n-line));background:linear-gradient(180deg,var(--n-mint-soft),var(--n-card) 62%)}
+.verdict .dx{font-family:var(--n-sans);font-weight:700;letter-spacing:-.03em;font-size:clamp(23px,5.4vw,34px);line-height:1.08}
+.strip{border-radius:14px}
+.strip .cell{padding:10px 12px;background:var(--n-card)}
+.strip .cell .v{font-family:var(--n-sans);font-weight:700;font-size:19px;letter-spacing:-.02em}
+.chartline,.hrec,.note.flag,.flag{border-radius:12px}
+.chartline{background:var(--n-inset);padding:13px 14px}
+.note.flag,.flag{border-left:0;padding:10px 13px}
+.tag{border-radius:999px;padding-inline:9px}
+.card>h2 .n,.step>h2 .n{border-radius:999px;padding:2px 7px}
+.dock{border-radius:20px 20px 0 0}
+:root,:root[data-theme="dark"]{--sg-on:#24221d;--sg-on-fg:#f8f5ee;--sg-bar:#0e0d0b;--sg-bar-fg:#f8f5ee;
+  --pp-bg:#75e1af;--pp-fg:#0a2419;--p-bg:#1f4435;--p-fg:#a9edcd;--m-bg:#4b3a13;--m-fg:#f7d083;
+  --z-bg:#47251e;--z-fg:#ffb7a9;--u-bg:#2f2d27;--u-fg:#bab5a8;--na-bg:#1b1a16;--na-fg:#948f82}
+:root[data-theme="light"]{--sg-on:#2b2923;--sg-on-fg:#f8f5ee;--sg-bar:#171612;--sg-bar-fg:#f8f5ee;
+  --pp-bg:#0b7450;--pp-fg:#fff;--p-bg:#c6ead7;--p-fg:#0d4f37;--m-bg:#fbdf95;--m-fg:#5f4100;
+  --z-bg:#fbd0c6;--z-fg:#8c2413;--u-bg:#d9d6cc;--u-fg:#4c4941;--na-bg:#eceae3;--na-fg:#6d695f}
+.search input{border-radius:999px;padding-block:11px;padding-left:40px;font-weight:500}
+.search svg{left:15px}
+nav.panes{gap:2px;padding:3px;border:1px solid var(--n-line);border-radius:999px;background:var(--n-card);width:fit-content;max-width:100%}
+nav.panes button{border:0;background:transparent;min-height:36px;padding:0 15px}
+nav.panes button[aria-selected="true"]{background:var(--n-ink);color:var(--n-bg)}
+nav.panes button[aria-selected="true"] .ct{background:color-mix(in srgb,var(--n-bg) 18%,transparent)}
+.chips button{min-height:32px;padding-inline:13px}
+.card,.syn,.drug,.steps4 div,.ladder li{border-radius:var(--n-r)}
+.steps4 div{padding:14px 16px}
+.ladder li{border-left:1px solid var(--line);padding:13px 16px 13px 52px}
+.ladder li::before{left:15px;top:13px}
+/* the grids need the narrow face to keep 72 drugs legible */
+.bar{z-index:10} /* above the grid's own sticky corner */
+.tblwrap{border-radius:14px;--font-cond:"Avenir Next Condensed","Avenir Next","Helvetica Neue",sans-serif}
+.spm{border-radius:24px}
+.spm button{padding:8px 13px}
+h2.sec{font-family:var(--n-sans)}
+.result .big{font-family:var(--n-sans);font-size:38px;letter-spacing:-.04em}
+table.sg th.hv,table.sg thead th.hl{background:var(--n-mint);color:var(--n-on-mint)}
+/* the system colours were tuned for paper; lift them on the dark cards */
+:root[data-theme="dark"] .syn header .ic{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 32%,var(--n-card))}
+@media (pointer:coarse){nav.panes button,.chips button{min-height:44px}}
+</style>
+<!--/THEME-->
 <div class="wrap">
-<header class="mast">
-  <h1>Antibiotic Guide <small>Sanford-style · adult</small></h1>
-  <button class="btn" id="btn-theme" type="button">Theme · Auto</button>
+<header class="mast im-hero">
+  <p class="hero-k">Sanford-style · adult</p>
+  <h1>Antibiotic Guide</h1>
+  <button id="btn-theme" type="button">Theme</button>
 </header>
 
 <div class="bar">
@@ -1555,19 +1753,7 @@ $("#q").addEventListener("input", filter);
 $("#qx").addEventListener("click", function(){ $("#q").value = ""; filter(); $("#q").focus(); });
 addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
 
-/* ===================== theme + boot ===================== */
-function syncTheme(){
-  var cur = document.documentElement.getAttribute("data-theme");
-  $("#btn-theme").textContent = "Theme · " + (cur === "dark" ? "Dark" : cur === "light" ? "Light" : "Auto");
-}
-$("#btn-theme").addEventListener("click", function(){
-  var r = document.documentElement, cur = r.getAttribute("data-theme");
-  var next = cur === "dark" ? "light" : cur === "light" ? "" : (matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark");
-  if(next) r.setAttribute("data-theme", next); else r.removeAttribute("data-theme");
-  store("abx.theme", next); syncTheme();
-});
-var th = recall("abx.theme"); if(th) document.documentElement.setAttribute("data-theme", th);
-syncTheme();
+/* ===================== boot ===================== */
 
 prep();
 calc();

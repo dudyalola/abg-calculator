@@ -1,0 +1,40 @@
+/* ABG, Liver and Abx share these class names. */
+:root,:root[data-theme="dark"],:root[data-theme="light"]{
+  --bg:var(--n-bg); --surface:var(--n-card); --surface-2:var(--n-raise); --line:var(--n-line);
+  --fg:var(--n-ink); --fg-dim:var(--n-dim); --fg-faint:var(--n-faint);
+  --accent:var(--n-mint); --accent-soft:var(--n-mint-soft);
+  --acid:var(--n-red); --acid-soft:var(--n-red-soft); --alk:var(--n-blue); --alk-soft:var(--n-blue-soft);
+  --bad:var(--n-red); --bad-soft:var(--n-red-soft); --blue:var(--n-blue); --blue-soft:var(--n-blue-soft);
+  --ok:var(--n-mint); --ok-soft:var(--n-mint-soft); --warn:var(--n-amber); --warn-soft:var(--n-amber-soft);
+  --crit:var(--n-red);
+  --font-ui:var(--n-sans); --font-prose:var(--n-sans); --font-cond:var(--n-sans); --r:var(--n-r);
+}
+.f input,.f select,.f textarea#paste,.combo,.search input{background:var(--n-inset);border-color:var(--n-line2);border-radius:var(--n-rs)}
+.f input,.combo input{font-family:var(--n-sans);font-weight:600;padding-inline:11px}
+.f select,select.btn{padding-left:11px;padding-right:28px}
+.combo input,.combo select{background-color:transparent;border-radius:0}
+.f input::placeholder{font-weight:400}
+.seg{padding:3px;gap:2px;border-color:var(--n-line2);border-radius:999px;background:var(--n-inset)}
+.seg button{border-radius:999px;background:transparent;font-weight:600}
+.seg button+button{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--n-ink);color:var(--n-bg)}
+button.btn,select.btn{border-radius:999px;padding-inline:15px;border-color:var(--n-line2)}
+button.btn.primary{background:var(--n-mint);border-color:var(--n-mint);color:var(--n-on-mint)}
+button.btn.primary:hover{color:var(--n-on-mint)}
+.card,.step{padding:18px}
+.verdict{padding:20px;border:1px solid var(--n-line);border-radius:22px}
+.verdict[data-side]{border-left-width:1px}
+.verdict[data-side="acid"],.verdict[data-side="hi"]{border-color:color-mix(in srgb,var(--n-red) 45%,var(--n-line));background:linear-gradient(180deg,var(--n-red-soft),var(--n-card) 62%)}
+.verdict[data-side="alk"]{border-color:color-mix(in srgb,var(--n-blue) 45%,var(--n-line));background:linear-gradient(180deg,var(--n-blue-soft),var(--n-card) 62%)}
+.verdict[data-side="mid"]{border-color:color-mix(in srgb,var(--n-amber) 45%,var(--n-line));background:linear-gradient(180deg,var(--n-amber-soft),var(--n-card) 62%)}
+.verdict[data-side="ok"],.verdict[data-side="lo"]{border-color:color-mix(in srgb,var(--n-mint) 45%,var(--n-line));background:linear-gradient(180deg,var(--n-mint-soft),var(--n-card) 62%)}
+.verdict .dx{font-family:var(--n-sans);font-weight:700;letter-spacing:-.03em;font-size:clamp(23px,5.4vw,34px);line-height:1.08}
+.strip{border-radius:14px}
+.strip .cell{padding:10px 12px;background:var(--n-card)}
+.strip .cell .v{font-family:var(--n-sans);font-weight:700;font-size:19px;letter-spacing:-.02em}
+.chartline,.hrec,.note.flag,.flag{border-radius:12px}
+.chartline{background:var(--n-inset);padding:13px 14px}
+.note.flag,.flag{border-left:0;padding:10px 13px}
+.tag{border-radius:999px;padding-inline:9px}
+.card>h2 .n,.step>h2 .n{border-radius:999px;padding:2px 7px}
+.dock{border-radius:20px 20px 0 0}

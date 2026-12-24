@@ -1,0 +1,21 @@
+:root,:root[data-theme="dark"],:root[data-theme="light"]{
+  --paper:var(--n-bg); --card:var(--n-card); --inset:var(--n-inset); --ink:var(--n-ink); --sub:var(--n-dim); --line:var(--n-line);
+  --accent:var(--n-mint); --accent-soft:var(--n-raise);
+  --low-bg:var(--n-mint-soft); --low-line:color-mix(in srgb,var(--n-mint) 50%,var(--n-line)); --low-ink:var(--n-mint);
+  --mid-bg:var(--n-amber-soft); --mid-line:color-mix(in srgb,var(--n-amber) 50%,var(--n-line)); --mid-ink:var(--n-amber);
+  --high-bg:var(--n-red-soft); --high-line:color-mix(in srgb,var(--n-red) 50%,var(--n-line)); --high-ink:var(--n-red);
+  --shadow:none; --sans:var(--n-sans);
+}
+.wrap{max-width:860px}
+.dek{margin:0 2px 6px}
+.chip{border-radius:16px;padding:11px 14px}
+.chip .v{font-size:20px;letter-spacing:-.03em}
+section.card{border-radius:var(--n-r);padding:20px;margin-top:14px}
+.card-title{color:var(--n-ink);font-size:17px;letter-spacing:-.02em;text-transform:none}
+select,input[type="number"],input[type="text"]{border-color:var(--n-line2);border-radius:var(--n-rs);min-height:44px;font-size:16px;font-weight:500}
+select{padding-right:32px;text-overflow:ellipsis}
+.result,.summary-out,.workup,.flag{border-radius:14px}
+.result .num{font-size:36px;letter-spacing:-.04em}
+button.act{border-radius:999px;min-height:44px;padding-inline:20px;color:var(--n-on-mint)}
+button.ghost{border-color:var(--n-line2);color:var(--n-ink)}
+@media (max-width:430px){.chip{padding:9px 8px}.chip .v{font-size:14.5px}}

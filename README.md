@@ -106,3 +106,11 @@ the other app's offline copy.
 
 Decision support, not a decision. Every figure is an estimate, and none
 replaces the clinical read on the patient.
+
+## Theme
+
+The look of all five tools (including `../opd-calendar/`) lives in `theme/`:
+`shared.css` holds the palette and hero, the other CSS files map it onto each
+tool, `hero.js` draws the scene. Every page stays self-contained, so after an
+edit run `python3 theme/build.py` to inline it; never edit between the
+`<!--THEME-->` markers. The light/dark choice is one key, `imtools.theme`.

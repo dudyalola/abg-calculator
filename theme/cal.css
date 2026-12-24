@@ -1,0 +1,61 @@
+:root,:root[data-theme="dark"],:root[data-theme="light"]{
+  --paper:var(--n-bg); --field:var(--n-card); --raised:var(--n-raise);
+  --rule:var(--n-line); --rule-hi:var(--n-line2); --edge:var(--n-line2); --control:var(--n-ctl);
+  --ink:var(--n-ink); --ink-2:var(--n-dim); --ink-3:var(--n-faint);
+  --alert:var(--n-red); --alert-bg:var(--n-red-soft); --caution:var(--n-amber); --caution-bg:var(--n-amber-soft);
+  --flag:var(--n-violet); --flag-bg:var(--n-violet-soft);
+  --leave:var(--n-blue); --leave-bg:var(--n-blue-soft); --leave-edge:color-mix(in srgb,var(--n-blue) 32%,var(--n-line));
+  /* a holiday is stone, not green: mint means booked clinic load */
+  --holiday:var(--n-dim); --holiday-bg:var(--n-raise); --holiday-edge:var(--n-line2);
+  --duty:var(--n-cyan); --duty-bg:var(--n-cyan-soft); --duty-edge:color-mix(in srgb,var(--n-cyan) 40%,var(--n-line));
+  --gauge-on:var(--n-mint); --gauge-off:var(--n-line2);
+  --r:10px; --r-lg:18px;
+  --f-struct:var(--n-sans); --f-text:var(--n-sans); --f-data:var(--n-sans);
+}
+/* .wrap centres with auto margins, so the hero only sets its block margins */
+header.masthead.im-hero{margin-bottom:12px;margin-top:0;min-height:204px}
+.im-hero .mast-actions{position:absolute;top:16px;right:16px}
+p.dateline{margin-top:0;margin-bottom:var(--s5)}
+.tbtn,.theme-toggle,.btn-mark,.tab{font-size:12.5px;letter-spacing:0;text-transform:none;border-radius:999px}
+.tbtn,.theme-toggle{height:36px;background:var(--n-card);border-color:var(--n-line2)}
+.tbtn.is-primary{background:var(--n-mint);border-color:var(--n-mint);color:var(--n-on-mint)}
+.tbtn.is-primary:hover{color:var(--n-on-mint)}
+.tbtn.s-ok .sdot{background:var(--n-mint)}
+.stats{gap:10px;border:0;background:none;overflow:visible}
+.stat,.stat:first-child{border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--field);padding:16px 18px}
+.stat .v{font-weight:700;font-size:34px;letter-spacing:-.045em;line-height:1.1}
+.tablist{padding:3px;gap:2px;border:1px solid var(--rule);border-radius:999px;background:var(--field)}
+.tab{border:0;min-height:34px}
+/* below a very wide window the views take a row and the filters the next */
+@media (min-width:641px) and (max-width:1500px){.tablist{flex:0 0 100%}}
+.tab.is-memorial::before{display:none}
+.tab.is-memorial{margin-left:0}
+.field-wrap input,.select{border-radius:999px;height:36px;border-color:var(--n-line2);background-color:var(--n-card)}
+.select{padding-left:14px}
+.month{border-radius:22px;padding:18px}
+.month>h2{font-size:24px;font-weight:700;letter-spacing:-.035em}
+.day.has-pts{background:var(--n-inset)}
+button.day:hover{border-color:var(--n-mint)}
+.day.is-today .daynum{border-radius:999px;padding:1px 6px}
+.flag{border-radius:999px;padding-inline:6px}
+.pill{border-radius:999px;letter-spacing:0;text-transform:none;font-size:11.5px;padding-inline:9px}
+.pill.cleared{background:var(--n-mint-soft);color:var(--n-mint)}
+table.data tr.group-row.is-cleared td{color:var(--n-mint)}
+.sheet{border-radius:22px}
+.sheet-close{border-radius:999px;border-color:var(--n-line2)}
+.scrim{background:rgba(6,6,5,.72)}
+.toast.is-error{color:var(--n-bg)}
+@media (max-width:640px){
+  /* phone: the action buttons get their own row under the scene */
+  header.masthead.im-hero{min-height:214px}
+  .im-hero .scene{height:134px;bottom:auto}
+  .im-hero .hero-read{bottom:66px}
+  .im-hero .mast-actions{top:auto;bottom:12px;right:auto;left:14px}
+  .tbtn,.theme-toggle{height:44px}
+  .tab{min-height:44px}
+  .field-wrap input,.select{height:44px}
+  .stat,.stat:nth-child(n){border:1px solid var(--rule);padding:13px 15px}
+  .stat .v{font-size:28px}
+  .sheet{border-radius:22px 22px 0 0}
+  .month{padding:16px 10px}
+}

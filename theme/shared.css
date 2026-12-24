@@ -1,0 +1,61 @@
+/* IM Tools theme: warm near-black, cream type, one mint accent.
+   Mint marks the live value and the primary action; amber and red are kept
+   for clinical severity. Source: theme/. Injected by theme/build.py. */
+:root,:root[data-theme="dark"]{
+  --n-bg:#0e0d0b; --n-card:#171612; --n-inset:#100f0c; --n-raise:#24221d;
+  --n-line:#2b2923; --n-line2:#45413a; --n-ctl:#6f6a5e;
+  --n-ink:#f8f5ee; --n-dim:#b7b2a5; --n-faint:#948f82;
+  --n-mint:#75e1af; --n-mint-soft:#17342a; --n-on-mint:#0a2419;
+  --n-red:#ff9d8a; --n-red-soft:#3a1e18; --n-amber:#f0c06c; --n-amber-soft:#33280f;
+  --n-blue:#a3bff2; --n-blue-soft:#1c2638; --n-violet:#cbb4f1; --n-violet-soft:#2a2138;
+  --n-cyan:#8fd3e4; --n-cyan-soft:#142c33;
+  --sc-sky:#1f1d19; --sc-hi:#f1ede2; --sc-mid:#a19c90; --sc-lo:#4b473f; --sc-line:#7d786c; --sc-dot:#f1ede2;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --n-bg:#ecebe5; --n-card:#fbfaf7; --n-inset:#f3f2ed; --n-raise:#e6e4dc;
+  --n-line:#dbd8ce; --n-line2:#bdb9ac; --n-ctl:#89857a;
+  --n-ink:#171612; --n-dim:#55524a; --n-faint:#6d695f;
+  --n-mint:#0b7450; --n-mint-soft:#d3eee0; --n-on-mint:#ffffff;
+  --n-red:#a5301d; --n-red-soft:#f8e2dc; --n-amber:#7d5200; --n-amber-soft:#f7eacb;
+  --n-blue:#2d5394; --n-blue-soft:#e1e9f7; --n-violet:#5b3892; --n-violet-soft:#ebe4f7;
+  --n-cyan:#0e6070; --n-cyan-soft:#d8eef2;
+  --sc-sky:#e3e1d8; --sc-hi:#ffffff; --sc-mid:#a9a497; --sc-lo:#6a665b; --sc-line:#8d887b; --sc-dot:#55524a;
+  color-scheme:light;
+}
+:root{--n-sans:"DM Sans","Avenir Next","Avenir",-apple-system,system-ui,sans-serif;--n-r:18px;--n-rs:10px}
+body{font-family:var(--n-sans);-webkit-font-smoothing:antialiased}
+
+/* ---------- hero: title left, scene right, live marker on the arc ---------- */
+header.im-hero{position:relative;overflow:hidden;isolation:isolate;display:block;min-height:176px;
+  margin-top:14px;margin-bottom:14px;padding:22px 24px;border:1px solid var(--n-line);border-radius:22px;
+  background:linear-gradient(180deg,var(--n-card),var(--sc-sky))}
+.im-hero .scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.im-hero .hero-k{margin:0 0 8px;font:600 11px/1.2 var(--n-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--n-dim)}
+.im-hero h1{display:block;margin:0;max-width:40%;font:700 clamp(28px,4vw,46px)/1 var(--n-sans);letter-spacing:-.04em;
+  color:var(--n-ink);white-space:normal;text-wrap:balance}
+.im-hero .hero-read{position:absolute;left:24px;bottom:20px;margin:0;font:500 14px/1.2 var(--n-sans);color:var(--n-dim)}
+.im-hero .hero-read b{color:var(--n-ink);font-weight:700;font-size:18px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.im-hero .hero-read::before{content:"";display:inline-block;width:10px;height:9px;margin-right:8px;background:var(--n-mint);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.im-hero #btn-theme{position:absolute;top:16px;right:16px;min-height:36px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--n-line2);background:var(--n-card);color:var(--n-dim);font:600 12px/1 var(--n-sans);cursor:pointer}
+.im-hero #btn-theme:hover{color:var(--n-ink);border-color:var(--n-ctl)}
+.scene text{font:500 10px var(--n-sans);fill:var(--n-dim);text-anchor:middle}
+.scene .mk{transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+.scene .mk text{font-weight:700;font-size:12px;fill:var(--n-mint)}
+select{appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;
+  background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+/* two-line titles step down so the live reading keeps its own line */
+@media (min-width:641px){.im-hero.long h1{font-size:36px;max-width:36%}}
+@media (max-width:640px){
+  header.im-hero{min-height:140px;padding:16px 18px;margin-top:10px}
+  .im-hero h1{max-width:56%;font-size:26px}
+  .im-hero .hero-k{font-size:10px;margin-bottom:6px;max-width:64%}
+  .im-hero .hero-read{left:18px;bottom:14px;font-size:12.5px}
+  .im-hero .hero-read b{font-size:16px}
+  .im-hero #btn-theme{top:auto;bottom:8px;right:8px;padding:0 11px}
+}
+@media (pointer:coarse){.im-hero #btn-theme{min-height:44px}}
+@media print{.scene{display:none}}
+@media (prefers-reduced-motion:reduce){.scene .mk{transition:none}}
