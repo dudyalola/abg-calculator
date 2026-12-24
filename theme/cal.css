@@ -35,7 +35,70 @@ p.dateline{margin-top:0;margin-bottom:var(--s5)}
 .month{border-radius:22px;padding:18px}
 .month>h2{font-size:24px;font-weight:700;letter-spacing:-.035em}
 .day.has-pts{background:var(--n-inset)}
-button.day:hover{border-color:var(--n-mint)}
+/* rotations: hues from the batch schedule grid, mixed down into the card so
+   they read as ground. ER is white on the grid, so it takes a neutral wash.
+   Dark mode lifts the deep hues, which would otherwise sink into the card. */
+[data-rot]{--rot:#f8f5ee;--rot-a:9%}
+[data-rot="GI"]{--rot:#6cb044;--rot-a:25%} [data-rot="NEURO"]{--rot:#f3b2aa;--rot-a:25%}
+[data-rot="RENAL"]{--rot:#cfa94e;--rot-a:27%} [data-rot="RHEUMA"]{--rot:#d8cfba;--rot-a:21%}
+[data-rot="CVS"]{--rot:#d0281a;--rot-a:30%} [data-rot="PULMO"]{--rot:#5383ec;--rot-a:28%}
+[data-rot="DERMA"]{--rot:#a8357a;--rot-a:28%} [data-rot="IDS"]{--rot:#8059cc;--rot-a:30%}
+[data-rot="HEMA"]{--rot:#d16d6a;--rot-a:29%} [data-rot="ENDO"]{--rot:#f19e38;--rot-a:26%}
+[data-rot="MEDONCO"]{--rot:#f2cda2;--rot-a:24%} [data-rot="IMMUNO"]{--rot:#b2a7d3;--rot-a:26%}
+:root[data-theme="light"] [data-rot]{--rot:#6d695f;--rot-a:9%}
+:root[data-theme="light"] [data-rot="GI"]{--rot:#48752c;--rot-a:24%} :root[data-theme="light"] [data-rot="NEURO"]{--rot:#f3a49a;--rot-a:42%}
+:root[data-theme="light"] [data-rot="RENAL"]{--rot:#c7a445;--rot-a:42%} :root[data-theme="light"] [data-rot="RHEUMA"]{--rot:#c9bb98;--rot-a:46%}
+:root[data-theme="light"] [data-rot="CVS"]{--rot:#8c1a11;--rot-a:24%} :root[data-theme="light"] [data-rot="PULMO"]{--rot:#5383ec;--rot-a:27%}
+:root[data-theme="light"] [data-rot="DERMA"]{--rot:#6d1c49;--rot-a:24%} :root[data-theme="light"] [data-rot="IDS"]{--rot:#574082;--rot-a:25%}
+:root[data-theme="light"] [data-rot="HEMA"]{--rot:#d16d6a;--rot-a:38%} :root[data-theme="light"] [data-rot="ENDO"]{--rot:#f19e38;--rot-a:34%}
+:root[data-theme="light"] [data-rot="MEDONCO"]{--rot:#f2cda2;--rot-a:55%} :root[data-theme="light"] [data-rot="IMMUNO"]{--rot:#b2a7d3;--rot-a:42%}
+.cal td[data-rot]{background:color-mix(in srgb,var(--rot) var(--rot-a),var(--field))}
+.rota>span[data-rot]{background:color-mix(in srgb,var(--rot) calc(var(--rot-a) + 10%),var(--field));border-color:transparent;color:var(--ink);padding:3px 11px}
+/* one-class weight, so today, leave, holiday and conflict numerals still win */
+:where(.cal td[data-rot]) .daynum{color:var(--ink-2)}
+button.day:hover,button.agday:hover{border-color:var(--n-mint)}
+/* view switch + month stepper */
+.calbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;min-height:42px}
+.calbar[hidden],.calnav[hidden]{display:none}
+.calview{display:flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:999px;background:var(--field)}
+.calview button{border:0;border-radius:999px;background:none;color:var(--ink-2);font:600 12.5px/1 var(--n-sans);height:34px;padding:0 15px;cursor:pointer}
+.calview button:hover{color:var(--ink)}
+.calview button[aria-pressed="true"]{background:var(--ink);color:var(--n-bg)}
+.calnav{display:flex;gap:6px}
+.calstep,.calnow{height:38px;border:1px solid var(--n-line2);border-radius:999px;background:var(--n-card);color:var(--ink);font:600 12.5px/1 var(--n-sans);cursor:pointer}
+.calnow{padding:0 15px}
+.calstep{width:38px;padding:0;display:grid;place-items:center}
+.calstep.is-prev .i{transform:rotate(180deg)}
+.calstep:hover,.calnow:hover{border-color:var(--n-mint)}
+.calstep[aria-disabled="true"]{opacity:.4;cursor:default;border-color:var(--n-line2)}
+.calbar button:focus-visible,.agnone button:focus-visible,.agday:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* one month at a time */
+.cal-grid.is-month{grid-template-columns:minmax(0,1fr)}
+.is-month .month>h2{font-size:32px}
+.is-month .cal th{font-size:11px}
+.agenda{display:none}
+.agnone{margin:0;color:var(--ink-2);font-size:13.5px}
+.agnone .calnow{margin-left:8px}
+@media (min-width:641px){
+  .is-month .cal td{height:104px;padding:4px}
+  .is-month .day{min-height:94px;padding:8px 9px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .is-month .day-top,.is-month .roster{width:100%}
+  .is-month .daynum{font-size:14px}
+  .is-month .roster li{font-size:12.5px;line-height:1.5}
+}
+@media (max-width:640px){
+  .calview button,.calstep,.calnow{height:44px}
+  .calstep{width:44px}
+  .calnow,.calview button{padding:0 13px}
+  .is-month .month>h2{font-size:26px}
+  .agenda{display:grid;gap:8px}
+  .agday{display:flex;align-items:flex-start;gap:14px;width:100%;padding:13px 14px;text-align:left;border:1px solid var(--rule);border-radius:18px;background:var(--field);color:var(--ink);font:inherit;cursor:pointer}
+  .agdate{flex:none;width:34px;font-size:12px;color:var(--ink-2)}
+  .agdate b{display:block;font-size:22px;line-height:1.1;color:var(--ink)}
+  .agnames{flex:1;min-width:0;display:grid;gap:3px;font-size:14px;overflow-wrap:anywhere}
+  .agday .go{flex:none;width:12px;height:12px;margin-top:5px;color:var(--ink-3)}
+}
+@media print{.calbar{display:none}}
 .day.is-today .daynum{border-radius:999px;padding:1px 6px}
 .flag{border-radius:999px;padding-inline:6px}
 .pill{border-radius:999px;letter-spacing:0;text-transform:none;font-size:11.5px;padding-inline:9px}
