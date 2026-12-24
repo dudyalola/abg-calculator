@@ -36,7 +36,7 @@ p.dateline{margin-top:0;margin-bottom:var(--s5)}
 .month>h2{font-size:24px;font-weight:700;letter-spacing:-.035em}
 .day.has-pts{background:var(--n-inset)}
 /* rotations: hues from the batch schedule grid, mixed down into the card so
-   they read as ground. ER is white on the grid, so it takes a neutral wash.
+   they read as ground. A label with no colour here gets a neutral wash.
    Dark mode lifts the deep hues, which would otherwise sink into the card. */
 [data-rot]{--rot:#f8f5ee;--rot-a:9%}
 [data-rot="GI"]{--rot:#6cb044;--rot-a:25%} [data-rot="NEURO"]{--rot:#f3b2aa;--rot-a:25%}
@@ -52,8 +52,13 @@ p.dateline{margin-top:0;margin-bottom:var(--s5)}
 :root[data-theme="light"] [data-rot="DERMA"]{--rot:#6d1c49;--rot-a:24%} :root[data-theme="light"] [data-rot="IDS"]{--rot:#574082;--rot-a:25%}
 :root[data-theme="light"] [data-rot="HEMA"]{--rot:#d16d6a;--rot-a:38%} :root[data-theme="light"] [data-rot="ENDO"]{--rot:#f19e38;--rot-a:34%}
 :root[data-theme="light"] [data-rot="MEDONCO"]{--rot:#f2cda2;--rot-a:55%} :root[data-theme="light"] [data-rot="IMMUNO"]{--rot:#b2a7d3;--rot-a:42%}
-.cal td[data-rot]{background:color-mix(in srgb,var(--rot) var(--rot-a),var(--field))}
-.rota>span[data-rot]{background:color-mix(in srgb,var(--rot) calc(var(--rot-a) + 10%),var(--field));border-color:transparent;color:var(--ink);padding:3px 11px}
+/* --rot-k is the one strength knob: 1 = full tint, lower = quieter */
+:root{--rot-k:.28}
+.cal td[data-rot]{background:color-mix(in srgb,var(--rot) calc(var(--rot-a)*var(--rot-k)),var(--field))}
+.rota>span[data-rot]{background:color-mix(in srgb,var(--rot) calc(var(--rot-a)*var(--rot-k) + 9%),var(--field));border-color:transparent;color:var(--ink);padding:3px 11px}
+/* ER is plain: no band, and an outlined chip to match (his call, 2026-12-24) */
+.cal td[data-rot="ER"]{background:none}
+.rota>span[data-rot="ER"]{background:none;border-color:var(--n-line2)}
 /* one-class weight, so today, leave, holiday and conflict numerals still win */
 :where(.cal td[data-rot]) .daynum{color:var(--ink-2)}
 button.day:hover,button.agday:hover{border-color:var(--n-mint)}
