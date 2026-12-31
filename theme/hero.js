@@ -9,6 +9,7 @@
     liver:'<path d="M-48-34C-52-66-20-78 8-73 32-69 58-68 56-57 53-42 26-38 8-24-10-10-44-6-48-34z" fill="url(#gBody)"/><path d="M12-72C4-58 3-42 9-25" fill="none" stroke="var(--sc-lo)" stroke-width="1.6"/><path d="M-10-15c-2 7 1 12 6 12s8-6 7-17z" fill="var(--n-mint)"/><path d="M-30 0H30" stroke="var(--sc-mid)" stroke-width="3" stroke-linecap="round"/>',
     lamp:'<path d="M46 0V-88H8" fill="none" stroke="var(--sc-mid)" stroke-width="3" stroke-linejoin="round"/><path d="M-14-76L-40-28H40L14-76z" fill="url(#gBeam)"/><path d="M-22-76c0-10 10-15 22-15s22 5 22 15z" fill="url(#gBody)"/><circle cy="-78" r="3" fill="var(--n-mint)"/><rect x="-40" y="-28" width="80" height="7" rx="3.5" fill="var(--sc-hi)"/><path d="M0-21V-3M-20-1H20" stroke="var(--sc-mid)" stroke-width="5" stroke-linecap="round"/>',
     capsule:'<path d="M-15-46v-26a15 15 0 0 1 30 0v26z" fill="url(#gBody)"/><path d="M-15-42v26a15 15 0 0 0 30 0v-26z" fill="var(--sc-lo)"/><rect x="-15" y="-46" width="30" height="5" fill="var(--n-mint)"/><path d="M-8-74v20" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>',
+    book:'<path d="M0-12C-14-22-34-24-52-20V-66C-34-70-14-68 0-58z" fill="url(#gBody)"/><path d="M0-12C14-22 34-24 52-20V-66C34-70 14-68 0-58z" fill="var(--sc-mid)"/><path d="M0-58V-12" stroke="var(--sc-lo)" stroke-width="1.6"/><path d="M26-67v24l6-6 6 6v-24z" fill="var(--n-mint)"/>',
     page:'<rect x="-31" y="-64" width="62" height="61" rx="8" fill="url(#gBody)"/><path d="M-31-49v-7a8 8 0 0 1 8-8h46a8 8 0 0 1 8 8v7z" fill="var(--n-mint)"/><path d="M-15-70v11M15-70v11" stroke="var(--sc-mid)" stroke-width="4" stroke-linecap="round"/><text y="-15" style="font-size:28px;font-weight:700;letter-spacing:-.04em;fill:#171612">'+new Date().getDate()+'</text>'
   };
   var TOOLS={
@@ -26,6 +27,12 @@
       ticks:function(){ return ["Map","Spectrum","Empiric","Renal","Drugs","WHONET"].map(function(l,i){ return {t:i/5,l:l}; }); },
       at:function(){ var b=[].slice.call(document.querySelectorAll("nav.panes button")), i=b.findIndex(function(x){ return x.getAttribute("aria-selected")==="true"; });
         return i<0?null:{t:i/5,l:"",read:"<b>"+b[i].firstChild.textContent.trim()+"</b>"}; }, idle:""},
+    learn:{obj:"book",el:".mast",
+      ticks:function(){ var d=new Date(), out=[], n={}; (window.LEARN||[]).forEach(function(r){ var k=r.date.slice(0,7); n[k]=(n[k]||0)+1; });
+        for(var i=0;i<12;i++){ var m=new Date(d.getFullYear(),d.getMonth()-11+i,1), k=m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0");
+          out.push({t:i/11.5,l:"JFMAMJJASOND"[m.getMonth()],r:n[k]?Math.min(innerWidth<620?3.6:6,2+Math.sqrt(n[k])*.6):0}); }
+        return out; },
+      at:function(){ var n=(window.LEARN||[]).length; return n?{t:11/11.5,l:"",read:"<b>"+n+"</b> saved"}:null; }, idle:""},
     cal:{obj:"page",el:".masthead",moon:true,
       ticks:function(){ var d=new Date(), out=[], n={};
         ALL_PATIENTS.forEach(function(p){ if(isISO(p.date)&&p.date>=TODAY){ var k=p.date.slice(0,7); n[k]=(n[k]||0)+1; } });

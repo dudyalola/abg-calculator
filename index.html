@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IM Tools</title>
-<meta name="description" content="Preop clearance, ABG, an antibiotic guide, MELD-Na/Child-Pugh and the OPD follow-up calendar in one app.">
+<meta name="description" content="Preop clearance, ABG, an antibiotic guide, MELD-Na/Child-Pugh, learnings and the OPD follow-up calendar in one app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IM Tools">
@@ -25,10 +25,10 @@
 })();
 </script>
 <style>
-/* One shell, five tools. Each tool is its own page in a same-origin iframe:
+/* One shell, six tools. Each tool is its own page in a same-origin iframe:
    the calendar is served from its own repo (../opd-calendar/) and keeps its
    own service worker; the ABG calculator (abg/), preop (preop/), the antibiotic guide (abx/) and the
-   liver scores (liver/) live here,
+   liver scores (liver/) and the learnings (learn/) live here,
    under this folder's worker. Frames are stacked and hidden with
    visibility, not display:none, so a tool that loads in the background still
    lays out at full size and keeps its scroll and inputs across tab switches. */
@@ -64,7 +64,7 @@ main iframe.on{visibility:visible}
 .topbar{order:3;flex:none;background:var(--bg);
   padding:7px calc(10px + env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
 .brand,.today{display:none}
-nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);padding:4px;background:var(--bar);
+nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);padding:4px;background:var(--bar);
   border:1px solid var(--line);border-radius:26px}
 nav.tabs button{appearance:none;border:0;background:none;font:inherit;color:var(--sub);border-radius:21px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -115,6 +115,11 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
         <path d="M3.5 10.5c0-3.3 3-5.5 7.5-5.5 4.6 0 9.5 1 9.5 3.6 0 3.6-5.2 9.9-10.2 9.9-4 0-6.8-3.4-6.8-8z"/><path d="M12.5 5.2c-.9 2.6-.9 5.6.6 8.3"/>
       </svg><span>Liver</span>
     </button>
+    <button role="tab" id="t-learn" data-tab="learn" aria-controls="f-learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>
+      </svg><span>Learn</span>
+    </button>
     <button role="tab" id="t-cal" data-tab="cal" aria-controls="f-cal">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="4" y="5" width="16" height="15" rx="2.2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15l2 2 4-4"/>
@@ -129,6 +134,7 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
   <iframe id="f-abg"   title="ABG calculator"  data-src="abg/"></iframe>
   <iframe id="f-abx"   title="Antibiotic guide" data-src="abx/"></iframe>
   <iframe id="f-liver" title="MELD-Na and Child-Pugh" data-src="liver/"></iframe>
+  <iframe id="f-learn" title="Learnings" data-src="learn/"></iframe>
   <iframe id="f-cal"   title="OPD follow-up calendar" data-src="../opd-calendar/"></iframe>
   <div class="offline" id="offline">This tool hasn't been opened with signal on this device yet, so there's no offline copy. Open it once on Wi-Fi.</div>
 </main>
@@ -136,7 +142,7 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 
 <script>
 (function () {
-  var TABS = ["preop", "abg", "abx", "liver", "cal"];
+  var TABS = ["preop", "abg", "abx", "liver", "learn", "cal"];
   var KEY = "imtools.tab";
   var frames = {}, btns = {};
   TABS.forEach(function (t) {

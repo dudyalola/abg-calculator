@@ -3,7 +3,7 @@
 
 Each page must stay one self-contained file (the vault copies open from disk),
 so the theme is inlined between <!--THEME--> markers instead of linked. Edit
-the files in theme/, then run:  python3 theme/build.py
+the files in theme/, then run:  python3 theme/build.py   (or: build.py learn, for one page)
 """
 import pathlib, re, sys
 T = pathlib.Path(__file__).resolve().parent
@@ -13,10 +13,13 @@ PAGES = {
     "liver": (ROOT / "liver/index.html", ["shared.css", "legacy.css"]),
     "abx":   (ROOT / "abx/index.html",   ["shared.css", "legacy.css", "abx.css"]),
     "preop": (ROOT / "preop/index.html", ["shared.css", "preop.css"]),
+    "learn": (ROOT / "learn/index.html", ["shared.css"]),
     "cal":   (ROOT.parent / "opd-calendar/index.html", ["shared.css", "cal.css"]),
 }
 read = lambda n: (T / n).read_text(encoding="utf-8")
 for tool, (page, css) in PAGES.items():
+    if sys.argv[1:] and tool not in sys.argv[1:]:
+        continue
     block = ("<!--THEME-->\n<script>\nwindow.IM_TOOL=%r;\n" % tool + read("shared.js") + read("hero.js") + "</script>\n<style>\n"
              + "".join(map(read, css)) + "</style>\n<!--/THEME-->")
     src = page.read_text(encoding="utf-8")
