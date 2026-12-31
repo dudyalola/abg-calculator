@@ -6,7 +6,7 @@
    Pages are network-first (a new version lands on the next launch with signal),
    keyed by their own URL so abg/ and preop/ never overwrite the shell.
    Bump CACHE whenever the asset list changes. */
-const CACHE = "abg-v9";
+const CACHE = "abg-v10";
 const ASSETS = ["./", "./preop/", "./abg/", "./abx/", "./liver/", "./learn/", "./manifest.webmanifest",
                 "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png",
                 "./abg/manifest.webmanifest", "./abg/icon-192.png", "./abg/icon-512.png"];
@@ -32,7 +32,9 @@ function key(url) {
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  /* only this folder: the encrypted learnings (../im-learnings-enc/) must always come
+     from the network, and learn/ keeps its own offline copy of them */
+  if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
 
   const isPage = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
   if (isPage) {

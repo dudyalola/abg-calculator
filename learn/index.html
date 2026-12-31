@@ -10,8 +10,9 @@
 <meta name="theme-color" content="#0e0d0b">
 <link rel="icon" href="../icon-192.png">
 <title>Learnings</title>
-<!-- Code only. The learnings are in the private repo im-learnings-data (filled by
-     its Telegram bot) and are read here with the token kept on this device. -->
+<!-- Code only. The learnings are in the private repo im-learnings-data (filled by its
+     Telegram bot). They are read here either from an encrypted copy, opened with a
+     passphrase, or from the private repo with a token kept on this device. -->
 <!--THEME-->
 <script>
 window.IM_TOOL='learn';
@@ -228,12 +229,18 @@ article header a{color:inherit}
 .tags button{border:0;background:none;padding:4px 0;color:var(--n-dim);font-size:13px;font-weight:600;cursor:pointer}
 .tags button:hover{color:var(--n-ink)}
 .empty{padding:34px 10px;text-align:center;color:var(--n-dim)}
-form.connect{background:var(--n-card);border:1px solid var(--n-line);border-radius:var(--n-r);padding:18px;margin-bottom:14px}
-form.connect h2{margin:0 0 6px;font-size:18px;letter-spacing:-.02em}
-form.connect p{margin:0 0 12px;color:var(--n-dim);font-size:14px}
-form.connect a{color:var(--n-mint)}
-form.connect label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
-form.connect input{width:100%;height:46px;padding:0 13px;border:1px solid var(--n-line2);border-radius:var(--n-rs);background:var(--n-inset);font-size:16px}
+.connect{background:var(--n-card);border:1px solid var(--n-line);border-radius:var(--n-r);padding:18px;margin-bottom:14px}
+.connect h2{margin:0 0 6px;font-size:18px;letter-spacing:-.02em}
+.connect p{margin:0 0 12px;color:var(--n-dim);font-size:14px}
+.connect a{color:var(--n-mint)}
+.connect label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.connect label.show{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;font-weight:500;color:var(--n-dim)}
+.connect label.show input{width:18px;height:18px;margin:0;accent-color:var(--n-mint)}
+.connect .row{margin-top:4px}
+.connect .err{margin:12px 0 0;color:var(--n-red)}
+.connect details{margin-top:16px;border-top:1px solid var(--n-line);padding-top:10px}
+.connect summary{min-height:36px;display:flex;align-items:center;color:var(--n-dim);font-size:14px;font-weight:600;cursor:pointer}
+.connect input{width:100%;height:46px;padding:0 13px;border:1px solid var(--n-line2);border-radius:var(--n-rs);background:var(--n-inset);font-size:16px}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 17px;border-radius:999px;border:1px solid var(--n-line2);background:none;font-weight:600;cursor:pointer}
 .btn.go{background:var(--n-mint);border-color:var(--n-mint);color:var(--n-on-mint)}
@@ -247,15 +254,35 @@ form.connect input{width:100%;height:46px;padding:0 13px;border:1px solid var(--
   <button id="btn-theme" type="button">Theme</button>
 </header>
 
-<form class="connect" id="connect" hidden>
-  <h2>Connect this device</h2>
-  <p>Your learnings are in a private GitHub repo. In
-    <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>,
-    either add <b>im-learnings-data</b> to the token your OPD calendar uses, or make a new one for that repo with Contents: Read-only.</p>
-  <label for="token">Access token</label>
-  <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
-  <div class="row"><button class="btn go" type="submit">Connect</button><button class="btn" type="button" id="useCal" hidden>Use the calendar's token</button><button class="btn" type="button" id="forget" hidden>Disconnect</button></div>
-</form>
+<section class="connect" id="connect" hidden>
+  <div id="ways">
+    <form id="unlock">
+      <h2>Unlock your learnings</h2>
+      <p>Type your passphrase once on this device.</p>
+      <input type="text" name="username" autocomplete="username" value="learnings" hidden>
+      <label for="pass">Passphrase</label>
+      <input id="pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label class="show"><input id="showpass" type="checkbox"> Show passphrase</label>
+      <div class="row"><button class="btn go" type="submit" id="unlockBtn">Unlock</button></div>
+      <p class="err" id="passErr" role="alert" hidden></p>
+    </form>
+    <details id="tokenWay">
+      <summary>Use a GitHub token instead</summary>
+      <form id="tokenForm">
+        <p>In <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>,
+          either add <b>im-learnings-data</b> to the token your OPD calendar uses, or make a new one for that repo with Contents: Read-only.</p>
+        <label for="token">Access token</label>
+        <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+        <div class="row"><button class="btn" type="submit">Connect</button><button class="btn" type="button" id="useCal" hidden>Use the calendar's token</button></div>
+      </form>
+    </details>
+  </div>
+  <div id="linked" hidden>
+    <h2>This device is connected</h2>
+    <p id="how"></p>
+    <div class="row"><button class="btn" type="button" id="forget">Disconnect</button></div>
+  </div>
+</section>
 
 <div class="bar">
   <input id="q" type="search" placeholder="Search learnings" aria-label="Search learnings" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -269,7 +296,7 @@ form.connect input{width:100%;height:46px;padding:0 13px;border:1px solid var(--
 <script>
 (function(){
 "use strict";
-var REPO="https://api.github.com/repos/dudyalola/im-learnings-data/contents/", STORE="imlearn-v1", PAGE=40;
+var REPO="https://api.github.com/repos/dudyalola/im-learnings-data/contents/", ENC="../../im-learnings-enc/", STORE="imlearn-v1", PAGE=40;
 var $=function(id){ return document.getElementById(id); };
 var items=[], sub="", topic="", shown=PAGE, lastPull=0, note="", bad=false;
 window.LEARN=items;
@@ -277,6 +304,34 @@ function get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; 
 function calToken(){ try{ return JSON.parse(get("opd.gh")||"{}").token||""; }catch(e){ return ""; } }
 function token(){ return get("learn.token")||(get("learn.useCal")?calToken():""); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return "&#"+c.charCodeAt(0)+";"; }); }
+
+/* ---------- passphrase: mirrors encrypt.mjs in the private repo ----------
+   Only the derived keys are kept (IndexedDB, not extractable), never the words. */
+var keys=null, enc=new TextEncoder();
+function db(run){ return new Promise(function(ok,no){ var o=indexedDB.open("imlearn",1);
+  o.onupgradeneeded=function(){ o.result.createObjectStore("k"); }; o.onerror=function(){ no(o.error); };
+  o.onsuccess=function(){ var t=o.result.transaction("k","readwrite"), q=run(t.objectStore("k")); t.oncomplete=function(){ ok(q&&q.result); o.result.close(); }; t.onerror=t.onabort=function(){ no(t.error); }; }; }); }
+function hex(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ("0"+x.toString(16)).slice(-2); }).join(""); }
+function sealed(){ return fetch(ENC+"data.bin",{cache:"no-cache"}).then(function(r){
+  if(!r.ok) throw new Error(r.status===404?"The encrypted copy isn't set up yet":"The site answered "+r.status); return r.arrayBuffer(); }).then(function(b){
+  var u=new Uint8Array(b); if(String.fromCharCode(u[0],u[1],u[2],u[3])!=="IML1") throw new Error("The encrypted copy can't be read");
+  return {salt:u.slice(4,20),iter:new DataView(b).getUint32(20),box:u.slice(24)}; }); }
+function derive(words,s){
+  var w=words.normalize("NFKC").trim().replace(/\s+/g," ");
+  return crypto.subtle.importKey("raw",enc.encode(w),"PBKDF2",false,["deriveBits"]).then(function(k){
+    return crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:s.salt,iterations:s.iter},k,512); }).then(function(b){
+    return Promise.all([crypto.subtle.importKey("raw",b.slice(0,32),"AES-GCM",false,["decrypt"]),
+      crypto.subtle.importKey("raw",b.slice(32),{name:"HMAC",hash:"SHA-256"},false,["sign"])]); }).then(function(k){ return {aes:k[0],mac:k[1],salt:hex(s.salt)}; });
+}
+function unseal(k,u,aad){ return crypto.subtle.decrypt({name:"AES-GCM",iv:u.subarray(0,12),additionalData:enc.encode(aad)},k.aes,u.subarray(12)); }
+function readData(k,s){ return unseal(k,s.box,"data").then(function(z){ return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); }); }
+function pullSealed(){ return sealed().then(function(s){
+  if(s.salt&&hex(s.salt)!==keys.salt) throw relock();
+  return readData(keys,s).catch(function(){ throw relock(); }); }); }
+function relock(){ keys=null; db(function(t){ return t.delete("keys"); }).catch(function(){}); return new Error("The passphrase was changed. Type the new one."); }
+function sealedPic(path){ return crypto.subtle.sign("HMAC",keys.mac,enc.encode(path)).then(function(h){ var n=hex(h).slice(0,40), k=keys;
+  return fetch(ENC+"m/"+n,{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("missing"); return r.arrayBuffer(); }).then(function(b){ return unseal(k,new Uint8Array(b),n); }).then(function(b){ return new Response(b); }); }); }
+function linked(){ return !!(token()||keys); }
 
 /* ---------- data: network first, the copy on this device when offline ---------- */
 function api(path){
@@ -287,21 +342,24 @@ function api(path){
 }
 function box(){ return window.caches?caches.open(STORE):Promise.reject(new Error("no cache")); }
 function take(text){ items=JSON.parse(text).items.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:b.id-a.id; }); window.LEARN=items; draw(); if(window.IMHero) IMHero.refresh(); }
+function panel(open){ $("connect").hidden=!open; var l=linked(); $("ways").hidden=l&&!bad; $("linked").hidden=!l;
+  $("how").textContent=token()?"It reads the private repo with a GitHub token.":"It opens the encrypted copy with your passphrase.";
+  $("useCal").hidden=!calToken()||!!get("learn.useCal"); }
 function pull(){
-  if(!token()){ note="Not connected"; bad=false; $("connect").hidden=false; draw(); return; }
+  if(!linked()){ if(!bad) note="Not connected"; panel(true); draw(); return; }
   lastPull=Date.now();
-  api("learnings.json").then(function(r){ return r.text(); }).then(function(t){
-    note="Up to date"; bad=false; $("connect").hidden=true; take(t);
+  (token()?api("learnings.json").then(function(r){ return r.text(); }):pullSealed()).then(function(t){
+    note="Up to date"; bad=false; panel(false); take(t);
     box().then(function(c){ return c.put("data",new Response(t)); }).catch(function(){});
   }).catch(function(e){
     var off=e instanceof TypeError; note=off?"Offline, showing the saved copy":e.message; bad=!off;
-    if(!off) $("connect").hidden=false; draw();
+    if(!off) panel(true); draw();
   });
 }
 function picture(path){
   return box().then(function(c){ return c.match(path).then(function(hit){
-    return hit||api(path).then(function(r){ var k=r.clone(); c.put(path,k).catch(function(){}); return r; }); });
-  },function(){ return api(path); }).then(function(r){ return r.blob(); }).then(function(b){
+    return hit||(token()?api(path):sealedPic(path)).then(function(r){ var k=r.clone(); c.put(path,k).catch(function(){}); return r; }); });
+  },function(){ return token()?api(path):sealedPic(path); }).then(function(r){ return r.blob(); }).then(function(b){
     var t={png:"image/png",webp:"image/webp",gif:"image/gif"}[path.split(".").pop()]||"image/jpeg";
     return URL.createObjectURL(new Blob([b],{type:t})); });
 }
@@ -362,7 +420,7 @@ function draw(){
   var tp=count("topic",pool); $("topics").hidden=!tp.length||!(sub||topic); chips($("topics"),tp,topic,"All topics");
   $("stat").innerHTML='<span class="'+(bad?"bad":"")+'">'+esc(note)+"</span>"+(items.length?" · "+(h.length===items.length?items.length:h.length+" of "+items.length):"");
   document.querySelectorAll("#list img").forEach(function(i){ URL.revokeObjectURL(i.src); });
-  $("list").innerHTML=h.slice(0,shown).map(card).join("")||'<p class="empty">'+(items.length?"Nothing matches. Try fewer words or another subspecialty.":token()?"No learnings here yet. They appear after the import.":"Connect this device to load your learnings.")+"</p>";
+  $("list").innerHTML=h.slice(0,shown).map(card).join("")||'<p class="empty">'+(items.length?"Nothing matches. Try fewer words or another subspecialty.":linked()?"No learnings here yet. They appear after the import.":"Unlock to load your learnings.")+"</p>";
   document.querySelectorAll("#list .body").forEach(function(b){ if(b.scrollHeight>330){ b.classList.add("cut"); b.insertAdjacentHTML("afterend",'<button class="more" type="button">Show all</button>'); } });
   document.querySelectorAll("[data-pic]").forEach(function(s){ eye.observe(s); });
   $("next").hidden=h.length<=shown;
@@ -379,17 +437,23 @@ $("list").addEventListener("click",function(e){
   else if(t.dataset.tag){ $("q").value="#"+t.dataset.tag; sub=topic=""; reset(); scrollTo(0,0); }
   else if(t.tagName==="IMG") t.classList.toggle("big");
 });
-$("conn").addEventListener("click",function(){ var c=$("connect"); c.hidden=!c.hidden; $("forget").hidden=!token(); $("useCal").hidden=!calToken()||!!token(); if(!c.hidden) c.scrollIntoView({block:"center"}); });
-$("connect").addEventListener("submit",function(e){ e.preventDefault(); var v=$("token").value.trim(); if(!v) return $("token").focus();
-  try{ localStorage.setItem("learn.token",v); }catch(x){} $("token").value=""; note="Loading"; draw(); pull(); });
-$("useCal").addEventListener("click",function(){ try{ localStorage.setItem("learn.useCal","1"); }catch(x){} note="Loading"; draw(); pull(); });
-$("forget").addEventListener("click",function(){ if(!confirm("Disconnect this device? This removes the token and the saved learnings from it. GitHub and Telegram are not touched.")) return;
-  try{ localStorage.removeItem("learn.token"); localStorage.removeItem("learn.useCal"); }catch(x){} if(window.caches) caches.delete(STORE); items=[]; window.LEARN=items; $("forget").hidden=true; pull(); });
-document.addEventListener("visibilitychange",function(){ if(!document.hidden&&token()&&Date.now()-lastPull>60000) pull(); });
-addEventListener("online",function(){ if(token()) pull(); });
+$("conn").addEventListener("click",function(){ panel($("connect").hidden); if(!$("connect").hidden) $("connect").scrollIntoView({block:"center"}); });
+$("showpass").addEventListener("change",function(){ $("pass").type=this.checked?"text":"password"; });
+$("unlock").addEventListener("submit",function(e){ e.preventDefault(); var w=$("pass").value, b=$("unlockBtn"), er=$("passErr"); if(!w.trim()) return $("pass").focus();
+  b.disabled=true; b.textContent="Unlocking"; er.hidden=true;
+  sealed().then(function(s){ return derive(w,s).then(function(k){ return readData(k,s).then(function(){ return k; },function(){ throw new Error("That passphrase doesn't open it. Check the spelling, spaces and capitals."); }); }); }).then(function(k){
+    keys=k; bad=false; $("pass").value=""; try{ localStorage.removeItem("learn.token"); localStorage.removeItem("learn.useCal"); }catch(x){}
+    note="Loading"; pull(); return db(function(t){ return t.put(k,"keys"); }).catch(function(){}); }).catch(function(x){
+    er.textContent=x instanceof TypeError?"No connection. Try again with signal.":x.message; er.hidden=false; }).then(function(){ b.disabled=false; b.textContent="Unlock"; }); });
+$("tokenForm").addEventListener("submit",function(e){ e.preventDefault(); var v=$("token").value.trim(); if(!v) return $("token").focus();
+  try{ localStorage.setItem("learn.token",v); }catch(x){} $("token").value=""; bad=false; note="Loading"; draw(); pull(); });
+$("useCal").addEventListener("click",function(){ try{ localStorage.removeItem("learn.token"); localStorage.setItem("learn.useCal","1"); }catch(x){} bad=false; note="Loading"; draw(); pull(); });
+$("forget").addEventListener("click",function(){ if(!confirm("Disconnect this device? This removes the key or token and the saved learnings from it. GitHub and Telegram are not touched.")) return;
+  try{ localStorage.removeItem("learn.token"); localStorage.removeItem("learn.useCal"); }catch(x){} keys=null; bad=false; db(function(t){ return t.delete("keys"); }).catch(function(){}); if(window.caches) caches.delete(STORE); items=[]; window.LEARN=items; if(window.IMHero) IMHero.refresh(); pull(); });
+document.addEventListener("visibilitychange",function(){ if(!document.hidden&&linked()&&Date.now()-lastPull>60000) pull(); });
+addEventListener("online",function(){ if(linked()) pull(); });
 
-$("useCal").hidden=!calToken()||!!token();
-box().then(function(c){ return c.match("data"); }).then(function(r){ return r&&token()?r.text().then(take):0; }).catch(function(){}).then(pull);
+db(function(t){ return t.get("keys"); }).then(function(k){ keys=k||null; }).catch(function(){}).then(box).then(function(c){ return c.match("data"); }).then(function(r){ return r&&linked()?r.text().then(take):0; }).catch(function(){}).then(pull);
 })();
 </script>
 <script>
