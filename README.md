@@ -20,7 +20,8 @@ background, so all five work offline after one launch with signal.
 The app opens on **Today**: one box that sends a pasted gas to ABG, liver labs to
 Liver, and anything else to the antibiotic or patient search; the coming clinic
 weeks as counts only, read from the calendar tab's own cached copy; and shortcuts
-into each tool. Learn has no tab on the phone and opens from Today.
+into each tool. Preop, ABG and Liver share one **Calculators** tab, which reopens
+the one used last (`#calc`).
 
 No analytics, no backend, no patient data in this repo.
 
