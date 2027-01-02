@@ -4,6 +4,7 @@ One installable app with a bottom tab bar:
 
 | Tab | Page | Lives in |
 |---|---|---|
+| Today | in `index.html` | this repo |
 | Preop | `preop/` | this repo |
 | ABG | `abg/` | this repo |
 | Abx | `abx/` | this repo |
@@ -12,9 +13,14 @@ One installable app with a bottom tab bar:
 
 `index.html` is a thin shell that holds each tool in a same-origin iframe.
 Switching tabs keeps each tool's scroll position and inputs. Tapping the active
-tab again scrolls it to the top. `#preop`, `#abg`, `#abx`, `#liver` and `#cal` open a specific tab.
+tab again scrolls it to the top. `#home`, `#preop`, `#abg`, `#abx`, `#liver` and `#cal` open a specific tab.
 The shell loads the tab you open first and warms the others in the
 background, so all five work offline after one launch with signal.
+
+The app opens on **Today**: one box that sends a pasted gas to ABG, liver labs to
+Liver, and anything else to the antibiotic or patient search; the coming clinic
+weeks as counts only, read from the calendar tab's own cached copy; and shortcuts
+into each tool. Learn has no tab on the phone and opens from Today.
 
 No analytics, no backend, no patient data in this repo.
 
@@ -110,7 +116,7 @@ replaces the clinical read on the patient.
 ## Theme
 
 The look of all five tools (including `../opd-calendar/`) lives in `theme/`:
-`shared.css` holds the palette and hero, the other CSS files map it onto each
-tool, `hero.js` draws the scene. Every page stays self-contained, so after an
+`shared.css` holds the palette and tool header, the other CSS files map it onto each
+tool, `hero.js` draws the instrument and its value scale. Every page stays self-contained, so after an
 edit run `python3 theme/build.py` to inline it; never edit between the
 `<!--THEME-->` markers. The light/dark choice is one key, `imtools.theme`.

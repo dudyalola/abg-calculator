@@ -25,7 +25,7 @@
 })();
 </script>
 <style>
-/* One shell, six tools. Each tool is its own page in a same-origin iframe:
+/* One shell: the Today screen plus six tools. Each tool is its own page in a same-origin iframe:
    the calendar is served from its own repo (../opd-calendar/) and keeps its
    own service worker; the ABG calculator (abg/), preop (preop/), the antibiotic guide (abx/) and the
    liver scores (liver/) and the learnings (learn/) live here,
@@ -33,12 +33,14 @@
    visibility, not display:none, so a tool that loads in the background still
    lays out at full size and keeps its scroll and inputs across tab switches. */
 :root{
-  --bg:#0e0d0b; --bar:#171612; --line:#2b2923; --ink:#f8f5ee; --sub:#b7b2a5; --mint:#75e1af; --on-mint:#0a2419;
+  --bg:#0e0d0b; --bar:#171612; --line:#2b2923; --ink:#f8f5ee; --sub:#b7b2a5; --mint:#75e1af; --on-mint:#0a2419; --mint-soft:#17342a;
+  --raise:#24221d; --inset:#100f0c; --line2:#45413a; --faint:#948f82; --amber:#f0c06c; --amber-soft:#33280f; --cyan:#8fd3e4; --blue:#a3bff2; --blue-soft:#1c2638;
   --sans:"DM Sans","Avenir Next","Avenir",-apple-system,system-ui,sans-serif;
   color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#ecebe5; --bar:#fbfaf7; --line:#dbd8ce; --ink:#171612; --sub:#55524a; --mint:#0b7450; --on-mint:#fff;
+  --bg:#ecebe5; --bar:#fbfaf7; --line:#dbd8ce; --ink:#171612; --sub:#55524a; --mint:#0b7450; --on-mint:#fff; --mint-soft:#d3eee0;
+  --raise:#e6e4dc; --inset:#f3f2ed; --line2:#bdb9ac; --faint:#6d695f; --amber:#7d5200; --amber-soft:#f7eacb; --cyan:#0e6070; --blue:#2d5394; --blue-soft:#e1e9f7;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -60,32 +62,110 @@ main iframe.on{visibility:visible}
   padding:24px;text-align:center;color:var(--sub);font-size:14px;line-height:1.5}
 .offline.on{display:flex}
 
-/* phone: the pill bar sits at the thumb. Wide: it moves up beside the name. */
+/* phone and tablet: the bar sits at the thumb. Wide: it moves up beside the name. */
 .topbar{order:3;flex:none;background:var(--bg);
   padding:7px calc(10px + env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
-.brand,.today{display:none}
-nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);padding:4px;background:var(--bar);
+.brand,.topbar .theme,.wide{display:none}
+nav.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-width:560px;margin:0 auto;padding:4px;background:var(--bar);
   border:1px solid var(--line);border-radius:26px}
 nav.tabs button{appearance:none;border:0;background:none;font:inherit;color:var(--sub);border-radius:21px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  height:48px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  height:48px;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+nav.tabs button.wide{display:none}
 nav.tabs button svg{width:22px;height:22px;flex:none}
-nav.tabs button span{font-size:10.5px;font-weight:600}
+nav.tabs button span{font-size:11px;font-weight:600}
 nav.tabs button:hover{color:var(--ink)}
 nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
-nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+nav.tabs button.via{color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.theme{height:44px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:var(--bar);color:var(--sub);font:600 13px/1 var(--sans);cursor:pointer}
+.theme:hover{color:var(--ink)}
 
-@media (min-width:700px){
-  .topbar{order:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 20px 0}
+@media (min-width:960px){
+  .topbar{order:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 20px 8px}
   .brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;letter-spacing:-.02em}
   .brand svg{width:32px;height:32px;padding:6px;border-radius:10px;background:var(--mint);color:var(--on-mint)}
-  .today{display:block;justify-self:end;font-size:13px;font-weight:500;color:var(--sub)}
-  nav.tabs{border-radius:999px}
-  nav.tabs button{flex-direction:row;gap:7px;height:36px;padding:0 16px;border-radius:999px}
+  .topbar .theme{display:block;justify-self:end;height:38px}
+  nav.tabs{border-radius:999px;max-width:none;grid-auto-columns:auto}
+  nav.tabs button,nav.tabs button.wide{display:flex;flex-direction:row;gap:7px;height:38px;padding:0 15px;border-radius:999px}
   nav.tabs button span{font-size:13px}
   nav.tabs button svg{width:17px;height:17px}
+  .home .theme{display:none}
 }
-@media (min-width:700px) and (max-width:860px){.today{display:none}.topbar{grid-template-columns:1fr auto}}
+
+/* ---------- Today: one box for whatever is in hand, then the next three weeks ---------- */
+.home{position:absolute;inset:0;overflow-y:auto;visibility:hidden;background:var(--bg);-webkit-overflow-scrolling:touch}
+.home.on{visibility:visible}
+.home-in{max-width:1180px;margin:0 auto;padding:16px 16px 28px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.home h1{margin:0;font-size:30px;line-height:1.05;letter-spacing:-.035em;font-weight:700}
+.home h2{margin:0;font-size:16px;letter-spacing:-.01em;font-weight:700}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.hd p{margin:7px 0 0;font-size:15px;line-height:1.45;color:var(--sub);max-width:60ch}
+.hd p b{color:var(--ink);font-weight:600}
+/* phone order: the box, the weeks, then the shortcuts */
+.do{display:contents}
+.jump{order:3}
+.ask label{display:block;margin-bottom:8px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.ask textarea{display:block;width:100%;height:92px;resize:none;padding:14px 16px;border:1px solid var(--line2);border-radius:18px;background:var(--bar);color:var(--ink);font:500 17px/1.45 var(--sans)}
+.ask textarea::placeholder{color:var(--faint);opacity:1;font-weight:400}
+.ask textarea:focus{outline:2px solid var(--mint);outline-offset:-1px;border-color:transparent}
+.hits{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.hits button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 16px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--bar);color:var(--ink);font:600 15px/1.3 var(--sans);cursor:pointer}
+.hits button>span{flex:1;min-width:0}
+.hits small{display:block;font-size:13px;font-weight:400;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hits svg{flex:none;width:20px;height:20px}
+.hits li:first-child button{background:var(--mint);border-color:var(--mint);color:var(--on-mint)}
+.hits li:first-child small{color:inherit}
+.hits button:hover{border-color:var(--ink)}
+.hits kbd{flex:none;font:600 12.5px/1 var(--sans)}
+@media (pointer:coarse){.hits kbd{display:none}}
+.jump{display:grid;gap:18px}
+.jump h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--sub)}
+.jump p{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.jump button{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--bar);color:var(--ink);font:600 14px/1 var(--sans);cursor:pointer}
+.jump button:hover{border-color:var(--ink)}
+.wkhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.wkhead button{border:0;background:none;padding:12px 0;margin:-12px 0;color:var(--mint);font:600 14px/1 var(--sans);cursor:pointer}
+.wks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wks .dw{padding:0 0 2px 7px;font-size:12.5px;color:var(--sub)}
+.wks .d{display:flex;flex-direction:column;align-items:flex-start;height:72px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:12px;background:var(--bar);color:var(--ink);font:inherit;text-align:left;overflow:hidden}
+.wks .d .n{white-space:nowrap;font-size:13px;font-weight:600;color:var(--sub);line-height:1;font-variant-numeric:tabular-nums}
+.wks .d .c{margin-top:6px;font-size:25px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.wks .d .m{margin-top:auto;max-width:100%;font-size:11px;font-weight:600;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}
+.wks .past{border-color:transparent;background:none;opacity:.55}
+.wks button.d{cursor:pointer;background:var(--mint-soft);border-color:transparent}
+.wks button.d .c{color:var(--mint)}
+.wks button.d:hover{border-color:var(--mint)}
+.wks .today{border:2px solid var(--ink);padding:6px}
+.wks .today .n{color:var(--ink);font-weight:700}
+.wks .lv{background:var(--blue-soft);border-color:transparent}
+.wks .lv .m{color:var(--blue)}
+.wks .du .m{color:var(--cyan)}
+.wks button.d.bad{background:var(--amber-soft)}
+.wks .d.bad .c,.wks .d.bad .m{color:var(--amber)}
+.rot{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;font-size:14px;color:var(--sub)}
+.rot b{color:var(--ink);font-weight:600}
+.clash{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.clash button{width:100%;min-height:44px;padding:10px 14px;text-align:left;border:0;border-radius:14px;background:var(--amber-soft);color:var(--amber);font:600 14px/1.35 var(--sans);cursor:pointer}
+.none{margin:0;padding:22px 18px;border:1px dashed var(--line2);border-radius:18px;color:var(--sub);font-size:15px;line-height:1.5}
+.none button{display:block;margin-top:14px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--mint);color:var(--on-mint);font:600 14px/1 var(--sans);cursor:pointer}
+@media (max-width:480px){.wks{gap:3px}.wks .d{padding:6px 4px 5px 5px}.wks .today{padding:5px 3px 4px 4px}.wks .d .n{font-size:12px;letter-spacing:-.02em}.wks .d .m{font-size:10.5px;letter-spacing:-.04em;text-overflow:clip}.wks .dw{padding-left:5px}}
+@media (min-width:960px){
+  .home-in{padding:30px 20px 40px;gap:34px 44px;grid-template-columns:minmax(0,11fr) minmax(0,13fr)}
+  .hd{grid-column:1/-1}
+  .do{display:block}
+  .jump{margin-top:22px}
+  .jump div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}
+  .jump h3{padding-top:14px;margin:0}
+  .home h1{font-size:44px}
+  .hd p{font-size:17px}
+  .wks{gap:6px}
+  .wks .d{height:98px;padding:10px 11px;border-radius:14px}
+  .wks .today{padding:9px 10px}
+  .wks .d .c{font-size:32px;margin-top:7px}
+  .wks .d .m{font-size:12.5px}
+  .wks .dw{padding-left:11px;font-size:13px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -95,6 +175,11 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 <header class="topbar">
   <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h4l2.5-7 4 13 2.5-6h5"/></svg>IM Tools</div>
   <nav class="tabs" role="tablist" aria-label="Tools">
+    <button role="tab" id="t-home" data-tab="home" aria-controls="f-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>
+      </svg><span>Today</span>
+    </button>
     <button role="tab" id="t-preop" data-tab="preop" aria-controls="f-preop">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="5" y="4" width="14" height="17" rx="2.2"/><path d="M9 4V3h6v1"/><path d="M8.5 13.5h2l1.3-3 2 5.5 1.2-2.5h.5"/>
@@ -115,7 +200,7 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
         <path d="M3.5 10.5c0-3.3 3-5.5 7.5-5.5 4.6 0 9.5 1 9.5 3.6 0 3.6-5.2 9.9-10.2 9.9-4 0-6.8-3.4-6.8-8z"/><path d="M12.5 5.2c-.9 2.6-.9 5.6.6 8.3"/>
       </svg><span>Liver</span>
     </button>
-    <button role="tab" id="t-learn" data-tab="learn" aria-controls="f-learn">
+    <button role="tab" class="wide" id="t-learn" data-tab="learn" aria-controls="f-learn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>
       </svg><span>Learn</span>
@@ -126,10 +211,28 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
       </svg><span>Calendar</span>
     </button>
   </nav>
-  <div class="today" id="today"></div>
+  <button type="button" class="theme">Dark</button>
 </header>
 
 <main id="stage">
+  <section id="f-home" class="home" role="tabpanel" aria-label="Today">
+    <div class="home-in">
+      <header class="hd"><div><h1 id="h-date"></h1><p id="h-line"></p></div><button type="button" class="theme">Dark</button></header>
+      <div class="do">
+        <div class="ask">
+          <label for="ask">What have you got?</label>
+          <textarea id="ask" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go"
+            placeholder="Paste a gas or liver labs, or type a drug, bug or patient"></textarea>
+          <ul class="hits" id="hits" aria-live="polite"></ul>
+        </div>
+        <div class="jump" id="jump"></div>
+      </div>
+      <section aria-labelledby="wk-t">
+        <div class="wkhead"><h2 id="wk-t">Clinic, next three weeks</h2><button type="button" id="wk-all">Full calendar</button></div>
+        <div id="wk"></div>
+      </section>
+    </div>
+  </section>
   <iframe id="f-preop" title="Preop clearance" data-src="preop/"></iframe>
   <iframe id="f-abg"   title="ABG calculator"  data-src="abg/"></iframe>
   <iframe id="f-abx"   title="Antibiotic guide" data-src="abx/"></iframe>
@@ -142,8 +245,7 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 
 <script>
 (function () {
-  var TABS = ["preop", "abg", "abx", "liver", "learn", "cal"];
-  var KEY = "imtools.tab";
+  var TABS = ["home", "preop", "abg", "abx", "liver", "learn", "cal"];
   var frames = {}, btns = {};
   TABS.forEach(function (t) {
     frames[t] = document.getElementById("f-" + t);
@@ -158,7 +260,7 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 
   function load(t) {
     var f = frames[t];
-    if (!f.getAttribute("src")) f.setAttribute("src", f.dataset.src);
+    if (f.dataset.src && !f.getAttribute("src")) f.setAttribute("src", f.dataset.src);
   }
 
   /* a frame whose page couldn't load (offline, never cached) comes back as the
@@ -190,9 +292,10 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
   }
 
   function show(t, fromHash) {
-    if (TABS.indexOf(t) < 0) t = "preop";
+    if (TABS.indexOf(t) < 0) t = "home";
     if (t === current) return;
     current = t;
+    if (t === "home") renderHome();
     load(t);
     TABS.forEach(function (x) {
       var on = x === t;
@@ -201,14 +304,16 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
       btns[x].setAttribute("aria-selected", on ? "true" : "false");
       btns[x].tabIndex = on ? 0 : -1;
     });
+    /* Learn has no tab on the phone: it opens from Today, so Today stays lit */
+    if (t === "learn") btns.home.classList.add("via"); else btns.home.classList.remove("via");
     offline.classList.toggle("on", broken(t));
-    store(KEY, t);
     if (!fromHash) history.replaceState(null, "", "#" + t);
     tint();
   }
 
   /* tapping the tab you're already on scrolls that tool back to the top */
   function toTop(t) {
+    if (t === "home") { frames.home.scrollTo({ top: 0, behavior: "smooth" }); return; }
     try {
       var w = frames[t].contentWindow, d = w.document;
       w.scrollTo({ top: 0, behavior: "smooth" });
@@ -243,11 +348,165 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
   window.addEventListener("hashchange", function () { show(location.hash.slice(1), true); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { setTimeout(tint, 50); });
 
-  document.getElementById("today").textContent =
-    new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  /* ---------- theme: one switch, heard by every tool through storage ---------- */
+  var themeBtns = [].slice.call(document.querySelectorAll(".theme"));
+  function themeLabel() {
+    var m = recall("imtools.theme") || "dark";
+    themeBtns.forEach(function (b) { b.textContent = m.charAt(0).toUpperCase() + m.slice(1); b.setAttribute("aria-label", "Theme: " + m + ". Change theme"); });
+  }
+  themeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var m = recall("imtools.theme") || "dark"; m = m === "dark" ? "light" : m === "light" ? "auto" : "dark";
+      store("imtools.theme", m);
+      document.documentElement.setAttribute("data-theme", m === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m);
+      themeLabel(); setTimeout(tint, 60);
+    });
+  });
+  themeLabel();
+
+  /* ---------- Today ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function day(k) { var p = k.split("-"); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function add(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function fmt(d, o) { return d.toLocaleDateString("en-US", o || { weekday: "short", month: "short", day: "numeric" }); }
+  function people(n) { return n + (n === 1 ? " patient" : " patients"); }
+
+  /* run f(window) once a tool's page is up */
+  function inTool(t, f) {
+    show(t);
+    var fr = frames[t], tries = 0;
+    (function go() {
+      var w = null;
+      try { var d = fr.contentDocument; if (d && d.readyState === "complete" && d.body && d.body.children.length) w = fr.contentWindow; } catch (e) {}
+      if (w) f(w, w.document); else if (++tries < 80) setTimeout(go, 100);
+    })();
+  }
+  function fill(w, d, id, text) {
+    var el = d.getElementById(id); if (!el) return;
+    el.value = text; el.dispatchEvent(new w.Event("input", { bubbles: true }));
+  }
+  function gas(text) {
+    inTool("abg", function (w, d) { fill(w, d, "paste", text); toResult(w, d); });
+  }
+  function liver(text) {
+    inTool("liver", function (w, d) { fill(w, d, "paste", text); toResult(w, d); });
+  }
+  /* one column: the inputs push the reading below the fold, so go to it */
+  function toResult(w, d) {
+    setTimeout(function () { if (w.innerWidth < 900) { var v = d.getElementById("verdict"); if (v) w.scrollTo(0, v.getBoundingClientRect().top + w.pageYOffset - 10); } }, 480);
+  }
+  function abx(pane, q) {
+    inTool("abx", function (w, d) { if (pane) w.location.replace(w.location.href.split("#")[0] + "#" + pane); fill(w, d, "q", q || ""); });
+  }
+  function preop(sec) {
+    inTool("preop", function (w, d) { var b = d.querySelector('[data-goto="' + sec + '"]'); if (b) b.click(); });
+  }
+  function patient(q) {
+    inTool("cal", function (w, d) { d.getElementById("tab-table").click(); fill(w, d, "search", q); });
+  }
+  function clinic(k) {
+    inTool("cal", function (w, d) {
+      d.getElementById("tab-calendar").click();
+      var b = d.querySelector('.day[data-date="' + k + '"]'); if (b) b.click();
+    });
+  }
+
+  var LINKS = [
+    { g: "Score", n: "Acid–base", t: "abg", kw: "abg vbg gas ph anion gap acidosis alkalosis pf ratio", go: function () { show("abg"); } },
+    { g: "Score", n: "MELD-Na, Child-Pugh", t: "liver", kw: "liver cirrhosis meld child pugh", go: function () { show("liver"); } },
+    { g: "Score", n: "RCRI", t: "preop", kw: "rcri cardiac mace preop clearance", go: function () { preop("sec-rcri"); } },
+    { g: "Score", n: "ARISCAT", t: "preop", kw: "ariscat pulmonary ppc preop clearance", go: function () { preop("sec-ariscat"); } },
+    { g: "Look up", n: "Renal dosing", t: "abx", kw: "renal dose crcl kidney dialysis crrt", go: function () { abx("renal"); } },
+    { g: "Look up", n: "Empiric by syndrome", t: "abx", kw: "empiric syndrome regimen", go: function () { abx("emp"); } },
+    { g: "Look up", n: "Spectrum grid", t: "abx", kw: "spectrum coverage grid", go: function () { abx("spec"); } },
+    { g: "Look up", n: "WHONET codes", t: "abx", kw: "whonet codes", go: function () { abx("codes"); } },
+    { g: "Look up", n: "Learnings", t: "learn", kw: "learn learnings notes", go: function () { show("learn"); } }
+  ];
+  $("jump").innerHTML = ["Score", "Look up"].map(function (g) {
+    return "<div><h3>" + g + "</h3><p>" + LINKS.map(function (l, i) { return l.g === g ? '<button type="button" data-i="' + i + '">' + l.n + "</button>" : ""; }).join("") + "</p></div>";
+  }).join("");
+  $("jump").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) LINKS[b.dataset.i].go(); });
+
+  /* what is this? A gas and a liver panel have their own vocabulary; anything else is a search */
+  function read(text) {
+    var s = text.trim(), out = [], flat = s.replace(/\s+/g, " ");
+    if (!s) return out;
+    if (/\bpH\s*[:=]?\s*[67][.,]?\d/i.test(s) || /\bp(a|v)?CO2\b|\bHCO3\b|pCO₂|HCO₃/i.test(s))
+      out.push({ t: "abg", n: "Interpret this gas", sub: flat, go: function () { gas(s); } });
+    if (/\d/.test(s) && /\b(TB|T\.?\s?bili?\w*|bili\w*|INR|ascites)\b/i.test(s))
+      out.push({ t: "liver", n: "Score the liver labs", sub: flat, go: function () { liver(s); } });
+    if (out.length || s.length < 2) return out;
+    var q = flat.toLowerCase();
+    LINKS.forEach(function (l) { if (q.length > 2 && (" " + l.kw + " " + l.n.toLowerCase()).indexOf(" " + q) >= 0) out.push({ t: l.t, n: "Open " + l.n, go: l.go }); });
+    out.push({ t: "abx", n: "Search antibiotics", sub: flat, go: function () { abx("", flat); } });
+    if (/^[^\d]+$/.test(flat)) out.push({ t: "cal", n: "Find a patient", sub: flat, go: function () { patient(flat); } });
+    return out;
+  }
+  var hits = [], ask = $("ask");
+  function drawHits() {
+    hits = read(ask.value);
+    $("hits").innerHTML = hits.map(function (h, i) {
+      return '<li><button type="button" data-i="' + i + '">' + btns[h.t].querySelector("svg").outerHTML + "<span>" + esc(h.n) + (h.sub ? "<small>" + esc(h.sub) + "</small>" : "") + "</span>" + (i ? "" : "<kbd>Enter</kbd>") + "</button></li>";
+    }).join("");
+  }
+  function pick(i) { var h = hits[i]; if (!h) return; ask.value = ""; drawHits(); h.go(); }
+  ask.addEventListener("input", drawHits);
+  ask.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); drawHits(); pick(0); } });
+  $("hits").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(+b.dataset.i); });
+
+  /* counts only: no names on the first screen. Reads the calendar tab's own copy. */
+  function renderHome() {
+    var now = new Date(), t = iso(now), d = null;
+    $("h-date").textContent = fmt(now, { weekday: "long", month: "short", day: "numeric" });
+    try { d = JSON.parse(recall("opd.data") || "null"); } catch (e) {}
+    if (!d) {
+      $("h-line").textContent = "";
+      $("wk").innerHTML = '<p class="none">Your clinic days, duty and rotations show here once the calendar is connected on this device.<button type="button" id="wk-go">Connect the calendar</button></p>';
+      return;
+    }
+    var L = function (k) { return Array.isArray(d[k]) ? d[k] : []; }, n = {};
+    L("ALL_PATIENTS").forEach(function (p) { if (/^\d{4}-\d\d-\d\d$/.test(p.date)) n[p.date] = (n[p.date] || 0) + 1; });
+    var within = function (list, k) { return list.filter(function (r) { return k >= r.start && k <= r.end; })[0]; };
+    var on = function (list, k) { return list.filter(function (r) { return r.date === k; })[0]; };
+    function info(k) {
+      var x = { n: n[k] || 0, lv: within(L("LEAVE_RANGES"), k), du: on(L("DUTY_DAYS"), k), hol: on(L("HOLIDAYS"), k), half: on(L("HALF_DAYS"), k) }, w = day(k).getDay();
+      x.duty = x.du ? (x.du.label && x.du.label !== "Duty day" ? x.du.label : "Duty") : "";
+      /* same rules as the calendar tab */
+      x.bad = !x.n ? "" : x.lv ? "while you're on leave" : x.hol && x.hol.type === "regular" ? "on " + x.hol.name : x.du && (w === 2 || w === 4) && /day\s*rod|\bwapod\b/i.test(x.du.label || "") ? "on " + x.duty : "";
+      return x;
+    }
+    var next = Object.keys(n).filter(function (k) { return k >= t; }).sort()[0], rot = within(L("ROTATIONS"), t), me = info(t), line = [];
+    if (me.lv) line.push("<b>On leave</b> until " + fmt(day(me.lv.end), { month: "short", day: "numeric" }) + ".");
+    else if (rot) line.push("<b>" + esc(rot.label) + "</b> until " + fmt(day(rot.end), { month: "short", day: "numeric" }) + ".");
+    if (me.du) line.push("<b>" + esc(me.duty) + "</b> today.");
+    if (next === t) line.push("Clinic today, <b>" + people(n[t]) + "</b>.");
+    else if (next) line.push("Next clinic <b>" + fmt(day(next)) + "</b>, " + people(n[next]) + ".");
+    $("h-line").innerHTML = line.join(" ");
+
+    var first = add(now, -now.getDay()), h = "SMTWTFS".split("").map(function (c, i) { return '<div class="dw">' + fmt(add(first, i), { weekday: "short" }) + "</div>"; }).join("");
+    for (var i = 0; i < 28; i++) {
+      var dt = add(first, i), k = iso(dt), x = info(k), cls = "d", num = dt.getDate() === 1 || !i ? fmt(dt, { month: "short", day: "numeric" }) : dt.getDate();
+      var mark = x.lv ? "Leave" : x.duty || (x.hol ? x.hol.short || x.hol.name : "") || (x.half ? "Half-day" : "");
+      if (k < t) cls += " past"; if (k === t) cls += " today"; if (x.lv) cls += " lv"; else if (x.du) cls += " du"; if (x.bad && k >= t) cls += " bad";
+      var inner = '<span class="n">' + num + "</span>" + (x.n ? '<span class="c">' + x.n + "</span>" : "") + (mark ? '<span class="m">' + esc(mark) + "</span>" : "");
+      h += x.n ? '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + esc(fmt(dt) + ", " + people(x.n) + (mark ? ", " + mark : "")) + '">' + inner + "</button>" : '<div class="' + cls + '">' + inner + "</div>";
+    }
+    var lim = iso(add(now, 60)), bad = Object.keys(n).filter(function (k) { return k >= t && k <= lim && info(k).bad; }).sort();
+    var soon = L("ROTATIONS").filter(function (r) { return r.start > t; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).slice(0, 2);
+    $("wk").innerHTML = '<div class="wks">' + h + "</div>" +
+      (bad.length ? '<ul class="clash">' + bad.slice(0, 3).map(function (k) { return '<li><button type="button" data-k="' + k + '">' + esc(fmt(day(k)) + ": " + people(n[k]) + " booked " + info(k).bad) + "</button></li>"; }).join("") + "</ul>" : "") +
+      (soon.length ? '<p class="rot">' + soon.map(function (r) { return "<span><b>" + esc(r.label) + "</b> from " + fmt(day(r.start), { month: "short", day: "numeric" }) + "</span>"; }).join("") + "</p>" : "");
+  }
+  $("wk").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.id === "wk-go") show("cal"); else clinic(b.dataset.k); });
+  $("wk-all").addEventListener("click", function () { show("cal"); });
+  addEventListener("storage", function (e) { if (current === "home" && (!e.key || e.key === "opd.data")) renderHome(); if (e.key === "imtools.theme") themeLabel(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && current === "home") renderHome(); });
+
 
   var start = location.hash.slice(1);
-  show(TABS.indexOf(start) >= 0 ? start : (recall(KEY) || "preop"), TABS.indexOf(start) >= 0);
+  show(TABS.indexOf(start) >= 0 ? start : "home", true);
 
   /* warm the others after the first one is up, so each registers its own
      service worker and works offline before you ever open it */
@@ -255,7 +514,7 @@ nav.tabs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
     var rest = TABS.filter(function (t) { return t !== current; });
     rest.forEach(function (t, i) { setTimeout(function () { load(t); }, 600 * (i + 1)); });
   }
-  if (frames[current].contentDocument && frames[current].contentDocument.readyState === "complete") warm();
+  if (current === "home" || frames[current].contentDocument && frames[current].contentDocument.readyState === "complete") warm();
   else frames[current].addEventListener("load", warm, { once: true });
 })();
 </script>

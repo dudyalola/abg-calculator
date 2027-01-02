@@ -12,18 +12,22 @@
   --r:10px; --r-lg:18px;
   --f-struct:var(--n-sans); --f-text:var(--n-sans); --f-data:var(--n-sans);
 }
-/* .wrap centres with auto margins, so the hero only sets its block margins */
-header.masthead.im-hero{margin-bottom:12px;margin-top:0;min-height:204px}
-.im-hero .mast-actions{position:absolute;top:16px;right:16px}
+/* .wrap centres with auto margins, so the header only sets its block margins */
+header.masthead.im-hero{margin-bottom:8px;margin-top:0;grid-template-columns:auto auto minmax(0,1fr) auto}
+.im-hero .plain{justify-self:start;text-align:left;padding-left:12px}
 p.dateline{margin-top:0;margin-bottom:var(--s5)}
 .tbtn,.theme-toggle,.btn-mark,.tab{font-size:12.5px;letter-spacing:0;text-transform:none;border-radius:999px}
 .tbtn,.theme-toggle{height:36px;background:var(--n-card);border-color:var(--n-line2)}
 .tbtn.is-primary{background:var(--n-mint);border-color:var(--n-mint);color:var(--n-on-mint)}
 .tbtn.is-primary:hover{color:var(--n-on-mint)}
 .tbtn.s-ok .sdot{background:var(--n-mint)}
-.stats{gap:10px;border:0;background:none;overflow:visible}
-.stat,.stat:first-child{border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--field);padding:16px 18px}
-.stat .v{font-weight:700;font-size:34px;letter-spacing:-.045em;line-height:1.1}
+/* four counts, one line: the calendar itself starts on the first screen */
+.stats{display:flex;flex-wrap:wrap;gap:4px 26px;border:0;background:none;overflow:visible}
+.stat,.stat:first-child{display:flex;align-items:baseline;gap:7px;border:0;background:none;padding:0}
+.stat .k{order:2;font-size:13px;letter-spacing:0;text-transform:none;color:var(--n-dim);margin:0}
+.stat .v{font-weight:700;font-size:20px;letter-spacing:-.03em;line-height:1.2;margin:0}
+.stat .sub{display:none}
+.stat:last-child .sub{display:inline;order:3;font-size:13px;margin:0}
 .tablist{padding:3px;gap:2px;border:1px solid var(--rule);border-radius:999px;background:var(--field)}
 .tab{border:0;min-height:34px}
 /* below a very wide window the views take a row and the filters the next */
@@ -114,16 +118,14 @@ table.data tr.group-row.is-cleared td{color:var(--n-mint)}
 .scrim{background:rgba(6,6,5,.72)}
 .toast.is-error{color:var(--n-bg)}
 @media (max-width:640px){
-  /* phone: the action buttons get their own row under the scene */
-  header.masthead.im-hero{min-height:214px}
-  .im-hero .scene{height:134px;bottom:auto}
-  .im-hero .hero-read{bottom:66px}
-  .im-hero .mast-actions{top:auto;bottom:12px;right:auto;left:14px}
+  header.masthead.im-hero{grid-template-columns:auto minmax(0,1fr) auto}
+  .im-hero .plain{grid-column:1/-1;padding-left:0}
+  .im-hero .mast-actions{grid-row:1;grid-column:3}
   .tbtn,.theme-toggle{height:44px}
   .tab{min-height:44px}
   .field-wrap input,.select{height:44px}
-  .stat,.stat:nth-child(n){border:1px solid var(--rule);padding:13px 15px}
-  .stat .v{font-size:28px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+  .stat,.stat:nth-child(n){border:0;padding:0}
   .sheet{border-radius:22px 22px 0 0}
   .month{padding:16px 10px}
 }

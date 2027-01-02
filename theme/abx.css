@@ -26,3 +26,7 @@ table.sg th.hv,table.sg thead th.hl{background:var(--n-mint);color:var(--n-on-mi
 /* the system colours were tuned for paper; lift them on the dark cards */
 :root[data-theme="dark"] .syn header .ic{color:color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 32%,var(--n-card))}
 @media (pointer:coarse){nav.panes button,.chips button{min-height:44px}}
+/* the first principles are a reminder, so they sit under the ladders as one quiet row */
+.steps4{gap:0;border:1px solid var(--n-line);border-radius:var(--n-r);background:var(--n-card);margin-top:22px}
+.steps4 div{border:0;background:none;border-radius:0}
+dl.rx2 dt,.acts .k,.syn .tier .w,.tag,.syn header .ic,.gt{letter-spacing:0;text-transform:none;font-size:12.5px;font-family:var(--n-sans)}

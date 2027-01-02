@@ -1,6 +1,7 @@
 /* One theme for every tool: dark by default, shared across tabs and frames. */
 (function(){
   var KEY="imtools.theme", R=document.documentElement, mq=matchMedia("(prefers-color-scheme: dark)"), mode="dark", subs=[];
+  try{ if(window.self!==window.top) R.classList.add("framed"); }catch(e){ R.classList.add("framed"); }
   function read(){ try{ return localStorage.getItem(KEY)||"dark"; }catch(e){ return "dark"; } }
   function apply(){
     var t = mode==="auto" ? (mq.matches?"dark":"light") : mode;

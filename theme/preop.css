@@ -6,8 +6,7 @@
   --high-bg:var(--n-red-soft); --high-line:color-mix(in srgb,var(--n-red) 50%,var(--n-line)); --high-ink:var(--n-red);
   --shadow:none; --sans:var(--n-sans);
 }
-.wrap{max-width:860px}
-.dek{margin:0 2px 6px}
+.wrap{max-width:1180px}
 .chip{border-radius:16px;padding:11px 14px}
 .chip .v{font-size:20px;letter-spacing:-.03em}
 section.card{border-radius:var(--n-r);padding:20px;margin-top:14px}
@@ -19,3 +18,17 @@ select{padding-right:32px;text-overflow:ellipsis}
 button.act{border-radius:999px;min-height:44px;padding-inline:20px;color:var(--n-on-mint)}
 button.ghost{border-color:var(--n-line2);color:var(--n-ink)}
 @media (max-width:430px){.chip{padding:9px 8px}.chip .v{font-size:14.5px}}
+.chip .k,.card-title,.result .lede,.workup .lede{letter-spacing:0;text-transform:none}
+.chip .k,.chip .t,.card-sub,.result .lede,.workup .lede,.note,.check .sub,footer.src{font-size:12.5px}
+.chip .k,.chip .t{font-weight:500}
+#dock-pre{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;margin:14px -16px 0;padding:10px 16px;border-top:1px solid var(--n-line2);border-radius:20px 20px 0 0;background:var(--n-card)}
+#dock-pre p{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.35;color:var(--n-dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dock-pre button{flex:none}
+/* wide: the sentence being built stays beside the questions that build it */
+@media (min-width:960px){
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:20px;align-items:start}
+  .wrap>*{grid-column:1}
+  .wrap>header,.wrap>.rail,.wrap>footer{grid-column:1/-1}
+  #sec-summary{grid-column:2;grid-row:3/span 3;position:sticky;top:96px}
+  #dock-pre{display:none}
+}

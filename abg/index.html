@@ -319,6 +319,7 @@ window.IM_TOOL='abg';
 /* One theme for every tool: dark by default, shared across tabs and frames. */
 (function(){
   var KEY="imtools.theme", R=document.documentElement, mq=matchMedia("(prefers-color-scheme: dark)"), mode="dark", subs=[];
+  try{ if(window.self!==window.top) R.classList.add("framed"); }catch(e){ R.classList.add("framed"); }
   function read(){ try{ return localStorage.getItem(KEY)||"dark"; }catch(e){ return "dark"; } }
   function apply(){
     var t = mode==="auto" ? (mq.matches?"dark":"light") : mode;
@@ -342,78 +343,60 @@ window.IM_TOOL='abg';
   });
   window.IMTheme={cycle:cycle,watch:function(f){ subs.push(f); f(mode,R.getAttribute("data-theme")); }};
 })();
-/* The hero scene. An instrument stands on the pad; a dotted arc carries the
-   tool's own scale and the mint marker sits at the value being worked on. */
+/* The tool header. Each tool keeps its instrument; where the tool works on one
+   number, a scale shows where that number sits. Nothing here is decoration only:
+   no number, no marker. */
 (function(){
   var $=function(s){ return document.querySelector(s); };
-  var tick=function(v,a,b,l){ return {t:(v-a)/(b-a),l:l==null?String(v):l}; };
   var num=function(s){ var n=parseFloat(s); return isFinite(n)?n:null; };
   var OBJ={
     syringe:'<path d="M0-94V-70" stroke="var(--sc-mid)" stroke-width="1.6"/><path d="M-4-62l2-9h4l2 9z" fill="var(--sc-mid)"/><rect x="-12" y="-62" width="24" height="46" rx="4" fill="url(#gBody)"/><rect x="-8" y="-44" width="16" height="24" rx="2" fill="var(--n-mint)"/><path d="M4-56h5M4-50h5M4-38h5M4-32h5" stroke="var(--sc-lo)"/><rect x="-17" y="-17" width="34" height="4" rx="2" fill="var(--sc-mid)"/><rect x="-4" y="-13" width="8" height="9" fill="var(--sc-lo)"/><rect x="-13" y="-4" width="26" height="4" rx="2" fill="var(--sc-hi)"/>',
     liver:'<path d="M-48-34C-52-66-20-78 8-73 32-69 58-68 56-57 53-42 26-38 8-24-10-10-44-6-48-34z" fill="url(#gBody)"/><path d="M12-72C4-58 3-42 9-25" fill="none" stroke="var(--sc-lo)" stroke-width="1.6"/><path d="M-10-15c-2 7 1 12 6 12s8-6 7-17z" fill="var(--n-mint)"/><path d="M-30 0H30" stroke="var(--sc-mid)" stroke-width="3" stroke-linecap="round"/>',
     lamp:'<path d="M46 0V-88H8" fill="none" stroke="var(--sc-mid)" stroke-width="3" stroke-linejoin="round"/><path d="M-14-76L-40-28H40L14-76z" fill="url(#gBeam)"/><path d="M-22-76c0-10 10-15 22-15s22 5 22 15z" fill="url(#gBody)"/><circle cy="-78" r="3" fill="var(--n-mint)"/><rect x="-40" y="-28" width="80" height="7" rx="3.5" fill="var(--sc-hi)"/><path d="M0-21V-3M-20-1H20" stroke="var(--sc-mid)" stroke-width="5" stroke-linecap="round"/>',
     capsule:'<path d="M-15-46v-26a15 15 0 0 1 30 0v26z" fill="url(#gBody)"/><path d="M-15-42v26a15 15 0 0 0 30 0v-26z" fill="var(--sc-lo)"/><rect x="-15" y="-46" width="30" height="5" fill="var(--n-mint)"/><path d="M-8-74v20" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>',
+    book:'<path d="M0-12C-14-22-34-24-52-20V-66C-34-70-14-68 0-58z" fill="url(#gBody)"/><path d="M0-12C14-22 34-24 52-20V-66C34-70 14-68 0-58z" fill="var(--sc-mid)"/><path d="M0-58V-12" stroke="var(--sc-lo)" stroke-width="1.6"/><path d="M26-67v24l6-6 6 6v-24z" fill="var(--n-mint)"/>',
     page:'<rect x="-31" y="-64" width="62" height="61" rx="8" fill="url(#gBody)"/><path d="M-31-49v-7a8 8 0 0 1 8-8h46a8 8 0 0 1 8 8v7z" fill="var(--n-mint)"/><path d="M-15-70v11M15-70v11" stroke="var(--sc-mid)" stroke-width="4" stroke-linecap="round"/><text y="-15" style="font-size:28px;font-weight:700;letter-spacing:-.04em;fill:#171612">'+new Date().getDate()+'</text>'
   };
   var TOOLS={
-    abg:{obj:"syringe",el:".mast",watch:"#verdict",
-      ticks:function(){ return [6.9,7,7.1,7.2,7.3,7.4,7.5,7.6,7.7].map(function(v){ return tick(v,6.9,7.7,v.toFixed(1)); }); },
-      at:function(){ var p=num($("#pH").value); return p===null?null:{t:(p-6.9)/.8,l:p.toFixed(2),read:"<b>"+p.toFixed(2)+"</b> pH"}; }, idle:"Enter a pH to place it on the arc"},
-    liver:{obj:"liver",el:".mast",watch:"#verdict",
-      ticks:function(){ return [6,10,15,20,25,30,35,40].map(function(v){ return tick(v,6,40); }); },
-      at:function(){ var m=null; document.querySelectorAll("#strip .cell").forEach(function(c){ if(c.querySelector(".k").textContent==="MELD-Na") m=num(c.querySelector(".v").textContent); });
-        return m===null||$("#strip").hidden?null:{t:(m-6)/34,l:String(m),read:"<b>"+m+"</b> MELD-Na"}; }, idle:"Enter the labs to score"},
-    preop:{obj:"lamp",el:".mast",watch:"#chip-rcri-v",
-      ticks:function(){ return [0,1,2,3,4,5,6].map(function(v){ return tick(v,0,6); }); },
-      at:function(){ var r=num($("#chip-rcri-v").textContent); return r===null?null:{t:r/6,l:String(r),read:"<b>"+r+"</b> of 6 RCRI"}; }, idle:"Score the patient below"},
-    abx:{obj:"capsule",el:".mast",watch:"nav.panes",
-      ticks:function(){ return ["Map","Spectrum","Empiric","Renal","Drugs","WHONET"].map(function(l,i){ return {t:i/5,l:l}; }); },
-      at:function(){ var b=[].slice.call(document.querySelectorAll("nav.panes button")), i=b.findIndex(function(x){ return x.getAttribute("aria-selected")==="true"; });
-        return i<0?null:{t:i/5,l:"",read:"<b>"+b[i].firstChild.textContent.trim()+"</b>"}; }, idle:""},
-    cal:{obj:"page",el:".masthead",moon:true,
-      ticks:function(){ var d=new Date(), out=[], n={};
-        ALL_PATIENTS.forEach(function(p){ if(isISO(p.date)&&p.date>=TODAY){ var k=p.date.slice(0,7); n[k]=(n[k]||0)+1; } });
-        for(var i=0;i<12;i++){ var m=new Date(d.getFullYear(),d.getMonth()+i,1), k=m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0");
-          out.push({t:i/11.5,l:"JFMAMJJASOND"[m.getMonth()],r:n[k]?Math.min(innerWidth<620?3.6:6,2+Math.sqrt(n[k])*.6):0}); }
-        return out; },
-      at:function(){ var c={}, a=ALL_PATIENTS.filter(function(p){ return isISO(p.date)&&p.date>=TODAY; }).map(function(p){ c[p.date]=(c[p.date]||0)+1; return p.date; }).sort()[0];
-        if(!a) return null; var d=new Date(), x=parseISO(a), mo=(x.getFullYear()-d.getFullYear())*12+x.getMonth()-d.getMonth();
-        return {t:mo/11.5,l:"",read:"Next clinic <b>"+x.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+"</b> · "+c[a]+(c[a]===1?" patient":" patients")}; },
-      idle:"No clinic days booked"}
+    abg:{obj:"syringe",el:".mast",watch:"#verdict",min:6.9,max:7.7,ok:[7.35,7.45],okl:"normal 7.35\u20137.45",
+      ticks:[6.9,7.1,7.3,7.5,7.7],dp:1,idle:"No pH yet",
+      at:function(){ var p=num($("#pH").value); return p===null?null:{v:p,read:"pH <b>"+p.toFixed(2)+"</b>"}; }},
+    liver:{obj:"liver",el:".mast",watch:"#strip",min:6,max:40,okl:"6 to 40",ticks:[6,15,20,30,40],dp:0,idle:"No MELD-Na yet",
+      at:function(){ var m=null; if($("#strip").hidden) return null;
+        document.querySelectorAll("#strip .cell").forEach(function(c){ if(c.querySelector(".k").textContent==="MELD-Na") m=num(c.querySelector(".v").textContent); });
+        return m===null?null:{v:m,read:"MELD-Na <b>"+m+"</b>"}; }},
+    preop:{obj:"lamp",el:".mast",watch:"#chip-rcri-v",min:0,max:6,okl:"out of 6",ticks:[0,1,2,3,4,5,6],dp:0,idle:"",
+      at:function(){ var r=num($("#chip-rcri-v").textContent); return r===null?null:{v:r,read:"RCRI <b>"+r+"</b>"}; }},
+    abx:{obj:"capsule",el:".mast"},
+    learn:{obj:"book",el:".mast",plain:function(){ var n=(window.LEARN||[]).length; return n?"<b>"+n+"</b> saved":""; }},
+    cal:{obj:"page",el:".masthead",plain:function(){
+      var c={}, a=ALL_PATIENTS.filter(function(p){ return isISO(p.date)&&p.date>=TODAY; }).map(function(p){ c[p.date]=(c[p.date]||0)+1; return p.date; }).sort()[0];
+      return a?"Next clinic <b>"+parseISO(a).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+"</b>, "+c[a]+(c[a]===1?" patient":" patients"):"No clinic days booked"; }}
   };
-  var T=TOOLS[window.IM_TOOL], host, svg, rd;
-  function stars(W,H){ var s="",x=7; for(var i=0;i<34;i++){ x=(x*73+41)%997; var y=(x*31)%991; s+='<circle cx="'+(W*.42+x/997*W*.58).toFixed(1)+'" cy="'+(y/991*(H-60)+6).toFixed(1)+'" r="'+(i%5?.7:1.2)+'" opacity="'+(i%3?.35:.7)+'"/>'; } return '<g fill="var(--sc-mid)">'+s+'</g>'; }
-  function draw(){
-    var box=svg.getBoundingClientRect(), W=box.width, H=box.height; if(!W||!H) return;
-    var sm=W<620, gy=H-(sm?20:26), px=W*(sm?.65:.5), k=sm?.74:1.05;
-    /* phone: the arc passes over the instrument; wide: it leaves the pad to the right */
-    var A=sm?[W*.5,66]:[px+92,gy-44], B=sm?[W*.72,-16]:[px+92+W*.1,T.moon?46:14], C=sm?[W-22,62]:[W-W*.07,T.moon?96:80];
-    var pt=function(t){ t=Math.max(0,Math.min(1,t)); var u=1-t; return [u*u*A[0]+2*u*t*B[0]+t*t*C[0],u*u*A[1]+2*u*t*B[1]+t*t*C[1]]; };
-    var g='<defs><linearGradient id="gBody"><stop stop-color="var(--sc-hi)"/><stop offset=".55" stop-color="var(--sc-hi)"/><stop offset="1" stop-color="var(--sc-mid)"/></linearGradient>'+
-      '<linearGradient id="gBeam" x2="0" y2="1"><stop stop-color="var(--sc-hi)" stop-opacity=".42"/><stop offset="1" stop-color="var(--sc-hi)" stop-opacity=".04"/></linearGradient>'+
-      '<radialGradient id="gGlow"><stop stop-color="var(--sc-hi)" stop-opacity=".26"/><stop offset="1" stop-color="var(--sc-hi)" stop-opacity="0"/></radialGradient></defs>'+stars(W,H);
-    if(T.moon) g+='<g transform="translate('+(W-(sm?30:W*.07))+' '+(gy-(sm?14:30))+')"><circle r="'+(sm?38:62)+'" fill="url(#gGlow)"/><circle r="'+(sm?15:25)+'" fill="url(#gBody)"/><g fill="var(--sc-mid)" opacity=".45"><circle cx="-5" cy="-4" r="3.5"/><circle cx="5" cy="5" r="2.4"/></g></g>';
-    g+='<path d="M'+W*(sm?.46:.32)+' '+gy+'H'+W+'" stroke="var(--sc-line)" stroke-opacity=".7"/>';
-    g+='<g transform="translate('+px+' '+gy+') scale('+k+')"><ellipse cy="-36" rx="84" ry="56" fill="url(#gGlow)"/>';
-    [-1,1].forEach(function(s){ g+='<g transform="scale('+s+' 1)"><path d="M62 0V-44" stroke="var(--sc-line)" stroke-width="1.5"/><path d="M60-49L10-66V-6z" fill="url(#gBeam)" opacity=".35"/><circle cx="62" cy="-47" r="3.5" fill="var(--sc-hi)"/></g>'; });
-    g+=OBJ[T.obj]+'</g>';
-    g+='<path d="M'+A+'Q'+B+' '+C+'" fill="none" stroke="var(--sc-line)" stroke-width="1.4" stroke-dasharray="1 5" stroke-linecap="round"/>';
-    var tk=T.ticks();
-    var a=T.at();
-    tk.forEach(function(q){ var p=pt(q.t), on=a&&Math.abs(q.t-a.t)<.01; g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(on?0:q.r||1.8)+'" fill="'+(q.r?"var(--sc-dot)":"var(--sc-line)")+'"/>'; if(!sm) g+='<text x="'+p[0]+'" y="'+(p[1]+19)+'">'+q.l+'</text>'; });
-    if(a){ var p=pt(a.t); g+='<g class="mk" transform="translate('+p[0]+' '+p[1]+')"><circle r="11" fill="var(--n-mint)" opacity=".2"/><path d="M0-6L6 5H-6z" fill="var(--n-mint)"/>'+(a.l&&!sm?'<text y="-14">'+a.l+'</text>':'')+'</g>'; }
-    svg.innerHTML=g;
-    rd.innerHTML=a?a.read:T.idle; rd.hidden=!(a?a.read:T.idle);
+  var T=TOOLS[window.IM_TOOL], host, box, q=0;
+  function pos(v){ return Math.max(0,Math.min(100,(v-T.min)/(T.max-T.min)*100)); }
+  function build(){
+    host.insertAdjacentHTML("afterbegin",'<svg class="obj" viewBox="-56 -98 112 102" aria-hidden="true"><defs><linearGradient id="gBody"><stop stop-color="var(--sc-hi)"/><stop offset=".55" stop-color="var(--sc-hi)"/><stop offset="1" stop-color="var(--sc-mid)"/></linearGradient><linearGradient id="gBeam" x2="0" y2="1"><stop stop-color="var(--sc-hi)" stop-opacity=".5"/><stop offset="1" stop-color="var(--sc-hi)" stop-opacity=".08"/></linearGradient></defs>'+OBJ[T.obj]+'</svg>');
+    if(T.plain){ box=document.createElement("p"); box.className="plain"; }
+    else if(T.ticks){ box=document.createElement("div"); box.className="gauge-wrap"; box.setAttribute("aria-hidden","true");
+      box.innerHTML='<p class="read"><span></span><span>'+T.okl+'</span></p><div class="scale">'+(T.ok?'<i class="ok" style="left:'+pos(T.ok[0])+'%;width:'+(pos(T.ok[1])-pos(T.ok[0]))+'%"></i>':'')+'<i class="mk" hidden></i></div><div class="ticks">'+
+        T.ticks.map(function(t){ return '<span style="left:'+pos(t)+'%">'+t.toFixed(T.dp)+'</span>'; }).join("")+'</div>'; }
+    if(box) host.insertBefore(box,host.querySelector("#btn-theme,.mast-actions"));
   }
-  var q=0;
-  function refresh(){ if(svg&&!q) q=requestAnimationFrame(function(){ q=0; draw(); }); }
+  function draw(){
+    if(T.plain){ box.innerHTML=T.plain(); return; }
+    if(!T.ticks) return;
+    var a=T.at(), m=box.querySelector(".mk");
+    box.querySelector(".read span").innerHTML=a?a.read:T.idle;
+    m.hidden=!a; if(a) m.style.left=pos(a.v)+"%";
+  }
+  function refresh(){ if(host&&!q) q=requestAnimationFrame(function(){ q=0; draw(); }); }
   window.IMHero={refresh:refresh};
   document.addEventListener("DOMContentLoaded",function(){
     if(!T||!(host=$(T.el))) return;
-    svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("class","scene"); svg.setAttribute("aria-hidden","true"); host.prepend(svg);
-    rd=document.createElement("p"); rd.className="hero-read"; rd.setAttribute("aria-hidden","true"); host.appendChild(rd);
-    new ResizeObserver(refresh).observe(host);
+    build();
     if(T.watch) new MutationObserver(refresh).observe($(T.watch),{subtree:true,childList:true,characterData:true,attributes:true});
+    if(T.ticks) document.addEventListener("input",refresh);
     refresh();
   });
 })();
@@ -447,39 +430,40 @@ window.IM_TOOL='abg';
 :root{--n-sans:"DM Sans","Avenir Next","Avenir",-apple-system,system-ui,sans-serif;--n-r:18px;--n-rs:10px}
 body{font-family:var(--n-sans);-webkit-font-smoothing:antialiased}
 
-/* ---------- hero: title left, scene right, live marker on the arc ---------- */
-header.im-hero{position:relative;overflow:hidden;isolation:isolate;display:block;min-height:176px;
-  margin-top:14px;margin-bottom:14px;padding:22px 24px;border:1px solid var(--n-line);border-radius:22px;
-  background:linear-gradient(180deg,var(--n-card),var(--sc-sky))}
-.im-hero .scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.im-hero .hero-k{margin:0 0 8px;font:600 11px/1.2 var(--n-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--n-dim)}
-.im-hero h1{display:block;margin:0;max-width:40%;font:700 clamp(28px,4vw,46px)/1 var(--n-sans);letter-spacing:-.04em;
-  color:var(--n-ink);white-space:normal;text-wrap:balance}
-.im-hero .hero-read{position:absolute;left:24px;bottom:20px;margin:0;font:500 14px/1.2 var(--n-sans);color:var(--n-dim)}
-.im-hero .hero-read b{color:var(--n-ink);font-weight:700;font-size:18px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.im-hero .hero-read::before{content:"";display:inline-block;width:10px;height:9px;margin-right:8px;background:var(--n-mint);clip-path:polygon(50% 0,100% 100%,0 100%)}
-.im-hero #btn-theme{position:absolute;top:16px;right:16px;min-height:36px;padding:0 14px;border-radius:999px;
-  border:1px solid var(--n-line2);background:var(--n-card);color:var(--n-dim);font:600 12px/1 var(--n-sans);cursor:pointer}
+/* ---------- tool header: the instrument, its name, and where the value sits ---------- */
+header.im-hero{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:12px;margin-top:0;margin-bottom:14px;padding-block:14px 4px;border:0;background:none}
+.im-hero .obj{width:46px;height:46px;flex:none;display:block}
+.im-hero h1{margin:0;font:700 26px/1.05 var(--n-sans);letter-spacing:-.03em;color:var(--n-ink);white-space:normal}
+.im-hero .gauge-wrap{justify-self:end;width:min(100%,560px);padding-left:24px}
+.im-hero .read{display:flex;justify-content:space-between;gap:12px;margin:0 0 7px;font:500 13px/1.2 var(--n-sans);color:var(--n-dim)}
+.im-hero .read b{color:var(--n-ink);font-weight:700;font-variant-numeric:tabular-nums}
+.im-hero .scale{position:relative;height:8px;border-radius:4px;background:var(--n-raise)}
+.im-hero .scale .ok{position:absolute;inset-block:0;background:var(--n-line2)}
+.im-hero .scale .mk{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--n-mint);box-shadow:0 0 0 2px var(--n-bg);transition:left .25s ease-out}
+.im-hero .ticks{position:relative;height:16px;margin-top:5px;font:500 12px/16px var(--n-sans);color:var(--n-faint);font-variant-numeric:tabular-nums}
+.im-hero .ticks span{position:absolute;transform:translateX(-50%)}
+.im-hero .ticks span:first-child{transform:none}.im-hero .ticks span:last-child{transform:translateX(-100%)}
+.im-hero .plain{justify-self:end;margin:0;font:500 14px/1.3 var(--n-sans);color:var(--n-dim);text-align:right}
+.im-hero .plain b{color:var(--n-ink)}
+.im-hero #btn-theme{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--n-line2);background:var(--n-card);color:var(--n-dim);font:600 13px/1 var(--n-sans);cursor:pointer;justify-self:end}
 .im-hero #btn-theme:hover{color:var(--n-ink);border-color:var(--n-ctl)}
-.scene text{font:500 10px var(--n-sans);fill:var(--n-dim);text-anchor:middle}
-.scene .mk{transition:transform .5s cubic-bezier(.2,.7,.3,1)}
-.scene .mk text{font-weight:700;font-size:12px;fill:var(--n-mint)}
+/* inside the app the shell owns the theme switch; a page opened alone keeps its own */
+.framed #btn-theme,.framed #themeToggle{display:none!important}
+html:not(.framed) .im-hero:has(#btn-theme){grid-template-columns:auto auto minmax(0,1fr) auto}
 select{appearance:none;-webkit-appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;
   background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
-/* two-line titles step down so the live reading keeps its own line */
-@media (min-width:641px){.im-hero.long h1{font-size:36px;max-width:36%}}
-@media (max-width:640px){
-  header.im-hero{min-height:140px;padding:16px 18px;margin-top:10px}
-  .im-hero h1{max-width:56%;font-size:26px}
-  .im-hero .hero-k{font-size:10px;margin-bottom:6px;max-width:64%}
-  .im-hero .hero-read{left:18px;bottom:14px;font-size:12.5px}
-  .im-hero .hero-read b{font-size:16px}
-  .im-hero #btn-theme{top:auto;bottom:8px;right:8px;padding:0 11px}
+@media (max-width:700px){
+  header.im-hero{grid-template-columns:auto minmax(0,1fr);margin-bottom:12px;padding-block:10px 2px}
+  html:not(.framed) .im-hero:has(#btn-theme){grid-template-columns:auto minmax(0,1fr) auto}
+  html:not(.framed) .im-hero #btn-theme{grid-row:1;grid-column:3}
+  .im-hero .obj{width:38px;height:38px}
+  .im-hero h1{font-size:23px}
+  .im-hero .gauge-wrap{grid-column:1/-1;width:100%;padding:10px 0 0}
+  .im-hero .plain{grid-column:1/-1;justify-self:start;text-align:left;padding-top:6px}
 }
-@media (pointer:coarse){.im-hero #btn-theme{min-height:44px}}
-@media print{.scene{display:none}}
-@media (prefers-reduced-motion:reduce){.scene .mk{transition:none}}
+@media print{.im-hero .gauge-wrap{display:none}}
+@media (prefers-reduced-motion:reduce){.im-hero .scale .mk{transition:none}}
 /* ABG, Liver and Abx share these class names. */
 :root,:root[data-theme="dark"],:root[data-theme="light"]{
   --bg:var(--n-bg); --surface:var(--n-card); --surface-2:var(--n-raise); --line:var(--n-line);
@@ -520,12 +504,23 @@ button.btn.primary:hover{color:var(--n-on-mint)}
 .tag{border-radius:999px;padding-inline:9px}
 .card>h2 .n,.step>h2 .n{border-radius:999px;padding:2px 7px}
 .dock{border-radius:20px 20px 0 0}
+/* labels read as words: sentence case, 12.5px floor, one width for every tool */
+.wrap{max-width:1180px}
+.card>h2,.step>h2,h2.sec{font-family:var(--n-sans);font-size:16px;letter-spacing:-.01em;text-transform:none;color:var(--n-ink)}
+legend,.verdict .kicker,.lineblock .lhead,.ref summary,.ref h3,.ln>.t,.hrec .who,.ref table th,table.ctp th{font-family:var(--n-sans);font-size:13px;letter-spacing:0;text-transform:none;color:var(--n-dim)}
+legend{font-weight:600;color:var(--n-ink)}
+.f label,.paste-note,.unitnote,.privacy,.hrec .line,footer.src,.card>h2 .hint,.step>h2 .hint{font-size:12.5px;font-style:normal}
+.strip .cell .k{font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--n-dim)}
+.seg.three button{font-size:12.5px}
+.ln>.t{font-weight:500}
+.f input,.f select,.combo,.seg{min-height:44px}
+.grid{align-items:end}
+.f label[for="paste"]{display:block;margin-bottom:5px}
 </style>
 <!--/THEME-->
 <div class="wrap">
 
 <header class="mast im-hero">
-  <p class="hero-k">Arterial &amp; venous gas</p>
   <h1>ABG Calculator</h1>
   <button id="btn-theme" type="button">Theme</button>
 </header>
@@ -535,7 +530,7 @@ button.btn.primary:hover{color:var(--n-on-mint)}
   <!-- ============ INPUT RAIL ============ -->
   <div class="rail">
     <section class="card">
-      <h2>Values <span class="hint" id="src-note">Case&nbsp;5, p.&nbsp;67</span></h2>
+      <h2>Values <span class="hint" id="src-note"></span></h2>
 
       <fieldset>
         <legend>Paste a line</legend>
@@ -1676,7 +1671,8 @@ document.getElementById("btn-hist-clear").addEventListener("click", function(){
 })();
 
 hrender();
-loadCase(4);   /* Case 5 — the richest worked example: HAGMA, compensation, Δ/Δ */
+/* start empty: a preloaded book case would leave its Na/Cl/age behind a gas typed by hand */
+clearAll(false);
 
 /* expose the pure helpers for verification */
 window.ABG = {parseLine:parseLine, step1:step1, step2:step2, step3:step3, step4:step4, step5:step5,

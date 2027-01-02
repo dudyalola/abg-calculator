@@ -38,3 +38,15 @@ button.btn.primary:hover{color:var(--n-on-mint)}
 .tag{border-radius:999px;padding-inline:9px}
 .card>h2 .n,.step>h2 .n{border-radius:999px;padding:2px 7px}
 .dock{border-radius:20px 20px 0 0}
+/* labels read as words: sentence case, 12.5px floor, one width for every tool */
+.wrap{max-width:1180px}
+.card>h2,.step>h2,h2.sec{font-family:var(--n-sans);font-size:16px;letter-spacing:-.01em;text-transform:none;color:var(--n-ink)}
+legend,.verdict .kicker,.lineblock .lhead,.ref summary,.ref h3,.ln>.t,.hrec .who,.ref table th,table.ctp th{font-family:var(--n-sans);font-size:13px;letter-spacing:0;text-transform:none;color:var(--n-dim)}
+legend{font-weight:600;color:var(--n-ink)}
+.f label,.paste-note,.unitnote,.privacy,.hrec .line,footer.src,.card>h2 .hint,.step>h2 .hint{font-size:12.5px;font-style:normal}
+.strip .cell .k{font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--n-dim)}
+.seg.three button{font-size:12.5px}
+.ln>.t{font-weight:500}
+.f input,.f select,.combo,.seg{min-height:44px}
+.grid{align-items:end}
+.f label[for="paste"]{display:block;margin-bottom:5px}
