@@ -9,12 +9,12 @@ import pathlib, re, sys
 T = pathlib.Path(__file__).resolve().parent
 ROOT = T.parent
 PAGES = {
-    "abg":   (ROOT / "abg/index.html",   ["shared.css", "legacy.css"]),
-    "liver": (ROOT / "liver/index.html", ["shared.css", "legacy.css"]),
-    "abx":   (ROOT / "abx/index.html",   ["shared.css", "legacy.css", "abx.css"]),
-    "preop": (ROOT / "preop/index.html", ["shared.css", "preop.css"]),
-    "learn": (ROOT / "learn/index.html", ["shared.css"]),
-    "cal":   (ROOT.parent / "opd-calendar/index.html", ["shared.css", "cal.css"]),
+    "abg":   (ROOT / "abg/index.html",   ["shared.css", "legacy.css", "depth.css", "motion.css"]),
+    "liver": (ROOT / "liver/index.html", ["shared.css", "legacy.css", "depth.css", "motion.css"]),
+    "abx":   (ROOT / "abx/index.html",   ["shared.css", "legacy.css", "abx.css", "depth.css", "motion.css"]),
+    "preop": (ROOT / "preop/index.html", ["shared.css", "preop.css", "depth.css", "motion.css"]),
+    "learn": (ROOT / "learn/index.html", ["shared.css", "depth.css", "motion.css"]),
+    "cal":   (ROOT.parent / "opd-calendar/index.html", ["shared.css", "cal.css", "depth.css", "motion.css"]),
 }
 read = lambda n: (T / n).read_text(encoding="utf-8")
 for tool, (page, css) in PAGES.items():

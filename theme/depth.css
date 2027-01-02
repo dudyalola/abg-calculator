@@ -1,0 +1,50 @@
+/* Depth comes from soft colour, not outlines: white tiles on lilac, a wide faint
+   blue shadow, and a periwinkle glow in the corner of the tile that matters. */
+:root,:root[data-theme="dark"]{
+  --lift:0 1px 0 rgba(255,255,255,.06) inset,0 18px 44px -18px rgba(0,0,10,.75);
+  --sink:inset 0 1px 3px rgba(0,0,10,.5);--glow:#4657d8;--glow2:#7a5bd0;--glowk:42%;--edge:#23264180}
+:root[data-theme="light"]{
+  --lift:0 1px 2px rgba(40,50,120,.05),0 18px 44px -16px rgba(64,82,190,.2);
+  --sink:inset 0 1px 2px rgba(40,50,120,.08);--glow:#b2c3f6;--glow2:#d9d0f8;--glowk:95%;--edge:transparent}
+header.im-hero{position:relative;isolation:isolate;overflow:hidden;margin-top:12px;margin-bottom:14px;padding:16px 24px;column-gap:20px;border:1px solid var(--edge);border-radius:32px;box-shadow:var(--lift);
+  background:radial-gradient(420px 260px at 0% 100%,color-mix(in srgb,var(--glow) var(--glowk),transparent),transparent 72%),radial-gradient(360px 240px at 100% 0%,color-mix(in srgb,var(--glow2) 55%,transparent),transparent 70%),var(--n-card)}
+.im-hero .obj{width:92px;height:84px;overflow:visible;filter:drop-shadow(0 8px 12px rgba(50,70,190,.3))}
+.im-hero h1{font-size:32px;letter-spacing:-.04em}
+.im-hero .plain{font-size:15px}
+/* the ring: where the one number that matters sits */
+.im-hero .ring{width:124px;height:124px;display:block;overflow:visible;flex:none}
+.ring path{fill:none;stroke-width:13;stroke-linecap:round}
+.ring .tr{stroke:color-mix(in srgb,var(--n-acc) 15%,var(--n-card))}
+.ring .okz{stroke:color-mix(in srgb,var(--n-mint) 42%,var(--n-card));stroke-linecap:butt}
+.ring .arc{stroke:var(--live,var(--n-acc))}
+.ring .tip{transform-origin:60px 60px}
+.ring .tip circle{fill:#fff;stroke:var(--live,var(--n-acc));stroke-width:3;filter:drop-shadow(0 2px 3px rgba(20,30,90,.35))}
+.ring text{font-family:var(--n-sans);text-anchor:middle;fill:var(--n-dim);font-size:11.5px;font-weight:500}
+.ring .num{font-size:28px;font-weight:700;letter-spacing:-.05em;fill:url(#gNum);font-variant-numeric:tabular-nums}
+.ring.idle .arc,.ring.idle .tip{opacity:0}
+.ring.idle .num{fill:var(--n-faint)}
+.im-hero .side{justify-self:end;margin:0;text-align:right;font:500 14px/1.35 var(--n-sans);color:var(--n-dim)}
+/* tiles */
+.card,.steps,.verdict,.syn,.drug,.ladder li,.steps4,.month,.chip,.agday,.sheet,.tblwrap{box-shadow:var(--lift)}
+.card,.steps,.syn,.drug,.ladder li,.steps4,.month,.agday,section.card{border-color:var(--edge)}
+.step{background:transparent}
+.verdict{border-radius:28px}
+.verdict .dx{text-wrap:balance}
+.month{border-radius:30px}
+.f input,.combo,.f textarea#paste,.search input,.field-wrap input,.chartline,.seg,nav.panes,.tablist,.calview,.summary-out,input[type="number"],input[type="text"]{box-shadow:var(--sink)}
+.combo input{box-shadow:none}
+button.btn.primary,button.act:not(.ghost),.tbtn.is-primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -8px rgba(46,67,247,.6)}
+button.day.has-pts{box-shadow:var(--lift)}
+@media (max-width:700px){
+  header.im-hero,html:not(.framed) .im-hero:has(#btn-theme){grid-template-columns:auto minmax(0,1fr);column-gap:16px;row-gap:2px;padding:14px 18px 12px 14px;margin-top:10px;margin-bottom:12px;border-radius:28px}
+  .im-hero .obj{width:76px;height:70px;grid-row:1/3}
+  .im-hero .ring{width:100px;height:100px;grid-row:1/3}
+  .im-hero h1{font-size:23px}
+  .im-hero:has(.side,.plain) h1{align-self:end}
+  .im-hero .side{justify-self:start;align-self:start;text-align:left;font-size:13.5px}
+  .im-hero:not(:has(.side,.plain)) h1{align-self:center;grid-row:1/3}
+  header.masthead.im-hero{grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;padding-right:12px}
+  .im-hero .plain{grid-column:2/-1;padding:0;align-self:start;font-size:14px}
+  .im-hero .mast-actions{gap:4px}
+}
+@media print{header.im-hero,.card,.month{box-shadow:none;background-image:none}}

@@ -1,0 +1,36 @@
+/* Motion, after Emil Kowalski's rules: answer the hand fast (ease-out, under
+   300ms), move only transform, opacity and clip-path, use transitions so a
+   second tap can interrupt the first, and leave quicker than you arrive. */
+:root{--out:cubic-bezier(.23,1,.32,1);--glide:cubic-bezier(.77,0,.175,1);--drawer:cubic-bezier(.32,.72,0,1)}
+/* the ring sweeps to a new value; the number itself never rolls, it is being read */
+.ring .arc{transition:stroke-dasharray .5s var(--out),stroke-dashoffset .5s var(--out),stroke .2s ease,opacity .2s ease}
+.ring .tip{transition:transform .5s var(--out),opacity .2s ease}
+.ring .tip circle{transition:stroke .2s ease}
+.verdict.new .dx,.verdict.new .strip{animation:rise .24s var(--out)}
+.verdict.new .strip{animation-delay:.03s}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}}
+button.btn,button.act,.tbtn,.calstep,.calnow,.chip,.agday,button.day{transition:transform .16s var(--out),border-color .15s ease,background-color .15s ease,color .15s ease}
+button.btn:active,button.act:active,.tbtn:active,.calstep:active,.calnow:active,.chip:active,.agday:active,button.day:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){button.day.has-pts:hover,.chip:hover,.agday:hover{transform:translateY(-2px)}button.day.has-pts:active,.chip:active,.agday:active{transform:scale(.97)}}
+/* calendar windows: open from where they sit, close a little faster, and can turn round midway */
+.scrim,.scrim.open{animation:none}
+.scrim{opacity:0;pointer-events:none;transition:opacity .16s var(--out),display .16s allow-discrete}
+.scrim.open{opacity:1;pointer-events:auto;transition-duration:.2s}
+.scrim .sheet,.scrim.open .sheet{animation:none}
+.scrim .sheet{transform:scale(.97);transition:transform .16s var(--out)}
+.scrim.open .sheet{transform:none;transition-duration:.22s}
+@starting-style{.scrim.open{opacity:0}.scrim.open .sheet{transform:scale(.97)}}
+@media (max-width:640px){
+  .scrim .sheet{transform:translateY(100%);transition:transform .24s var(--drawer)}
+  .scrim.open .sheet{transform:none;transition-duration:.38s}
+  .scrim{transition-duration:.24s}
+  @starting-style{.scrim.open .sheet{transform:translateY(100%)}}
+}
+/* asked for less motion: things still fade, nothing travels */
+@media (prefers-reduced-motion:reduce){
+  .ring .arc{transition:stroke .2s ease,opacity .2s ease}.ring .tip{transition:opacity .2s ease}
+  .verdict.new .dx,.verdict.new .strip{animation:soft .2s ease}
+  .scrim .sheet,.scrim.open .sheet{transform:none;transition:none}
+  button:active,button:hover{transform:none!important}
+}
+@keyframes soft{from{opacity:0}}

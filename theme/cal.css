@@ -5,10 +5,10 @@
   --alert:var(--n-red); --alert-bg:var(--n-red-soft); --caution:var(--n-amber); --caution-bg:var(--n-amber-soft);
   --flag:var(--n-violet); --flag-bg:var(--n-violet-soft);
   --leave:var(--n-blue); --leave-bg:var(--n-blue-soft); --leave-edge:color-mix(in srgb,var(--n-blue) 32%,var(--n-line));
-  /* a holiday is stone, not green: mint means booked clinic load */
+  /* a holiday is stone, not green: blue means booked clinic load */
   --holiday:var(--n-dim); --holiday-bg:var(--n-raise); --holiday-edge:var(--n-line2);
   --duty:var(--n-cyan); --duty-bg:var(--n-cyan-soft); --duty-edge:color-mix(in srgb,var(--n-cyan) 40%,var(--n-line));
-  --gauge-on:var(--n-mint); --gauge-off:var(--n-line2);
+  --gauge-on:var(--n-acc); --gauge-off:var(--n-line2);
   --r:10px; --r-lg:18px;
   --f-struct:var(--n-sans); --f-text:var(--n-sans); --f-data:var(--n-sans);
 }
@@ -18,8 +18,8 @@ header.masthead.im-hero{margin-bottom:8px;margin-top:0;grid-template-columns:aut
 p.dateline{margin-top:0;margin-bottom:var(--s5)}
 .tbtn,.theme-toggle,.btn-mark,.tab{font-size:12.5px;letter-spacing:0;text-transform:none;border-radius:999px}
 .tbtn,.theme-toggle{height:36px;background:var(--n-card);border-color:var(--n-line2)}
-.tbtn.is-primary{background:var(--n-mint);border-color:var(--n-mint);color:var(--n-on-mint)}
-.tbtn.is-primary:hover{color:var(--n-on-mint)}
+.tbtn.is-primary{background:var(--n-grad);border-color:transparent;color:var(--n-on-acc)}
+.tbtn.is-primary:hover{color:var(--n-on-acc)}
 .tbtn.s-ok .sdot{background:var(--n-mint)}
 /* four counts, one line: the calendar itself starts on the first screen */
 .stats{display:flex;flex-wrap:wrap;gap:4px 26px;border:0;background:none;overflow:visible}
@@ -65,7 +65,7 @@ p.dateline{margin-top:0;margin-bottom:var(--s5)}
 .rota>span[data-rot="ER"]{background:none;border-color:var(--n-line2)}
 /* one-class weight, so today, leave, holiday and conflict numerals still win */
 :where(.cal td[data-rot]) .daynum{color:var(--ink-2)}
-button.day:hover,button.agday:hover{border-color:var(--n-mint)}
+button.day:hover,button.agday:hover{border-color:var(--n-acc)}
 /* view switch + month stepper */
 .calbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;min-height:42px}
 .calbar[hidden],.calnav[hidden]{display:none}
@@ -78,7 +78,7 @@ button.day:hover,button.agday:hover{border-color:var(--n-mint)}
 .calnow{padding:0 15px}
 .calstep{width:38px;padding:0;display:grid;place-items:center}
 .calstep.is-prev .i{transform:rotate(180deg)}
-.calstep:hover,.calnow:hover{border-color:var(--n-mint)}
+.calstep:hover,.calnow:hover{border-color:var(--n-acc)}
 .calstep[aria-disabled="true"]{opacity:.4;cursor:default;border-color:var(--n-line2)}
 .calbar button:focus-visible,.agnone button:focus-visible,.agday:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* one month at a time */
@@ -115,7 +115,7 @@ button.day:hover,button.agday:hover{border-color:var(--n-mint)}
 table.data tr.group-row.is-cleared td{color:var(--n-mint)}
 .sheet{border-radius:22px}
 .sheet-close{border-radius:999px;border-color:var(--n-line2)}
-.scrim{background:rgba(6,6,5,.72)}
+.scrim{background:rgba(20,22,50,.55)}
 .toast.is-error{color:var(--n-bg)}
 @media (max-width:640px){
   header.masthead.im-hero{grid-template-columns:auto minmax(0,1fr) auto}

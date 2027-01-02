@@ -118,6 +118,7 @@ replaces the clinical read on the patient.
 
 The look of all five tools (including `../opd-calendar/`) lives in `theme/`:
 `shared.css` holds the palette and tool header, the other CSS files map it onto each
-tool, `hero.js` draws the instrument and its value scale. Every page stays self-contained, so after an
+tool, `depth.css` the glow, soft shadows and ring, `motion.css` the movement,
+`hero.js` draws each tool's ring or object. Every page stays self-contained, so after an
 edit run `python3 theme/build.py` to inline it; never edit between the
 `<!--THEME-->` markers. The light/dark choice is one key, `imtools.theme`.

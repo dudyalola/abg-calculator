@@ -9,16 +9,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IM Tools">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0e0d0b">
+<meta name="theme-color" content="#f3f0f6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>
-/* same switch as the tools (theme/shared.js): dark unless he picks otherwise */
+/* same switch as the tools (theme/shared.js): light unless he picks otherwise */
 (function(){
   var mq=matchMedia("(prefers-color-scheme: dark)");
   function apply(){
-    var m="dark"; try{ m=localStorage.getItem("imtools.theme")||"dark"; }catch(e){}
+    var m="light"; try{ m=localStorage.getItem("imtools.theme")||"light"; }catch(e){}
     document.documentElement.setAttribute("data-theme", m==="auto" ? (mq.matches?"dark":"light") : m);
   }
   apply(); mq.addEventListener("change",apply); addEventListener("storage",apply);
@@ -33,14 +33,14 @@
    visibility, not display:none, so a tool that loads in the background still
    lays out at full size and keeps its scroll and inputs across tab switches. */
 :root{
-  --bg:#0e0d0b; --bar:#171612; --line:#2b2923; --ink:#f8f5ee; --sub:#b7b2a5; --mint:#75e1af; --on-mint:#0a2419; --mint-soft:#17342a;
-  --raise:#24221d; --inset:#100f0c; --line2:#45413a; --faint:#948f82; --amber:#f0c06c; --amber-soft:#33280f; --cyan:#8fd3e4; --blue:#a3bff2; --blue-soft:#1c2638;
+  --bg:#0b0c17; --bar:#15172a; --line:#272a47; --ink:#f5f6ff; --sub:#b6bad8; --acc:#93a6ff; --on-acc:#fff;
+  --raise:#22253f; --inset:#0e1020; --line2:#3e426b; --faint:#9297ba; --amber:#f3c172; --amber-soft:#35290f; --cyan:#7fdbe0; --blue:#86cbff; --blue-soft:#142c48;
   --sans:"DM Sans","Avenir Next","Avenir",-apple-system,system-ui,sans-serif;
   color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#ecebe5; --bar:#fbfaf7; --line:#dbd8ce; --ink:#171612; --sub:#55524a; --mint:#0b7450; --on-mint:#fff; --mint-soft:#d3eee0;
-  --raise:#e6e4dc; --inset:#f3f2ed; --line2:#bdb9ac; --faint:#6d695f; --amber:#7d5200; --amber-soft:#f7eacb; --cyan:#0e6070; --blue:#2d5394; --blue-soft:#e1e9f7;
+  --bg:#f3f0f6; --bar:#fff; --line:#e7e5f1; --ink:#0d0e17; --sub:#54566e; --acc:#2e49e4; --on-acc:#fff;
+  --raise:#e8e9f7; --inset:#f4f5fc; --line2:#cccbe0; --faint:#686a83; --amber:#7d5200; --amber-soft:#fbecca; --cyan:#0b6268; --blue:#0b659c; --blue-soft:#dff0fb;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -83,14 +83,14 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .calcs svg{width:17px;height:17px;flex:none}
 .calcs button:hover{color:var(--ink)}
 .calcs button[aria-selected="true"]{background:var(--raise);color:var(--ink)}
-:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .theme{height:44px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:var(--bar);color:var(--sub);font:600 13px/1 var(--sans);cursor:pointer}
 .theme:hover{color:var(--ink)}
 
 @media (min-width:960px){
   .topbar{order:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 20px 8px}
   .brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;letter-spacing:-.02em}
-  .brand svg{width:32px;height:32px;padding:6px;border-radius:10px;background:var(--mint);color:var(--on-mint)}
+  .brand svg{width:32px;height:32px;padding:6px;border-radius:10px;background:var(--acc);color:var(--on-acc)}
   .topbar .theme{display:block;justify-self:end;height:38px}
   nav.tabs{border-radius:999px;max-width:none;grid-auto-columns:auto}
   nav.tabs button{display:flex;flex-direction:row;gap:7px;height:38px;padding:0 15px;border-radius:999px}
@@ -116,13 +116,13 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .ask label{display:block;margin-bottom:8px;font-size:16px;font-weight:700;letter-spacing:-.01em}
 .ask textarea{display:block;width:100%;height:92px;resize:none;padding:14px 16px;border:1px solid var(--line2);border-radius:18px;background:var(--bar);color:var(--ink);font:500 17px/1.45 var(--sans)}
 .ask textarea::placeholder{color:var(--faint);opacity:1;font-weight:400}
-.ask textarea:focus{outline:2px solid var(--mint);outline-offset:-1px;border-color:transparent}
+.ask textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
 .hits{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .hits button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 16px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--bar);color:var(--ink);font:600 15px/1.3 var(--sans);cursor:pointer}
 .hits button>span{flex:1;min-width:0}
 .hits small{display:block;font-size:13px;font-weight:400;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hits svg{flex:none;width:20px;height:20px}
-.hits li:first-child button{background:var(--mint);border-color:var(--mint);color:var(--on-mint)}
+.hits li:first-child button{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .hits li:first-child small{color:inherit}
 .hits button:hover{border-color:var(--ink)}
 .hits kbd{flex:none;font:600 12.5px/1 var(--sans)}
@@ -133,7 +133,7 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .jump button{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--bar);color:var(--ink);font:600 14px/1 var(--sans);cursor:pointer}
 .jump button:hover{border-color:var(--ink)}
 .wkhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
-.wkhead button{border:0;background:none;padding:12px 0;margin:-12px 0;color:var(--mint);font:600 14px/1 var(--sans);cursor:pointer}
+.wkhead button{border:0;background:none;padding:12px 0;margin:-12px 0;color:var(--acc);font:600 14px/1 var(--sans);cursor:pointer}
 .wks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wks .dw{padding:0 0 2px 7px;font-size:12.5px;color:var(--sub)}
 .wks .d{display:flex;flex-direction:column;align-items:flex-start;height:72px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:12px;background:var(--bar);color:var(--ink);font:inherit;text-align:left;overflow:hidden}
@@ -141,9 +141,9 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .wks .d .c{margin-top:6px;font-size:25px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .wks .d .m{margin-top:auto;max-width:100%;font-size:11px;font-weight:600;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}
 .wks .past{border-color:transparent;background:none;opacity:.55}
-.wks button.d{cursor:pointer;background:var(--mint-soft);border-color:transparent}
-.wks button.d .c{color:var(--mint)}
-.wks button.d:hover{border-color:var(--mint)}
+.wks button.d{cursor:pointer;background:var(--acc-soft);border-color:transparent}
+.wks button.d .c{color:var(--acc)}
+.wks button.d:hover{border-color:var(--acc)}
 .wks .today{border:2px solid var(--ink);padding:6px}
 .wks .today .n{color:var(--ink);font-weight:700}
 .wks .lv{background:var(--blue-soft);border-color:transparent}
@@ -156,7 +156,7 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .clash{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .clash button{width:100%;min-height:44px;padding:10px 14px;text-align:left;border:0;border-radius:14px;background:var(--amber-soft);color:var(--amber);font:600 14px/1.35 var(--sans);cursor:pointer}
 .none{margin:0;padding:22px 18px;border:1px dashed var(--line2);border-radius:18px;color:var(--sub);font-size:15px;line-height:1.5}
-.none button{display:block;margin-top:14px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--mint);color:var(--on-mint);font:600 14px/1 var(--sans);cursor:pointer}
+.none button{display:block;margin-top:14px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--acc);color:var(--on-acc);font:600 14px/1 var(--sans);cursor:pointer}
 @media (max-width:480px){.wks{gap:3px}.wks .d{padding:6px 4px 5px 5px}.wks .today{padding:5px 3px 4px 4px}.wks .d .n{font-size:12px;letter-spacing:-.02em}.wks .d .m{font-size:10.5px;letter-spacing:-.04em;text-overflow:clip}.wks .dw{padding-left:5px}}
 @media (min-width:960px){
   .home-in{padding:30px 20px 40px;gap:34px 44px;grid-template-columns:minmax(0,11fr) minmax(0,13fr)}
@@ -174,7 +174,90 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
   .wks .d .m{font-size:12.5px}
   .wks .dw{padding-left:11px;font-size:13px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- soft depth: white tiles, wide faint blue shadow, a glow in one corner; see theme/depth.css ---------- */
+:root{--out:cubic-bezier(.23,1,.32,1);--grad:linear-gradient(135deg,#3766ec,#2b3cf0);--lift:0 1px 0 rgba(255,255,255,.06) inset,0 18px 44px -18px rgba(0,0,10,.75);--sink:inset 0 1px 3px rgba(0,0,10,.5);--glow:#4657d8;--glow2:#7a5bd0;--glowk:42%}
+:root[data-theme="light"]{--lift:0 1px 2px rgba(40,50,120,.05),0 18px 44px -16px rgba(64,82,190,.2);--sink:inset 0 1px 2px rgba(40,50,120,.08);--glow:#b2c3f6;--glow2:#d9d0f8;--glowk:95%}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main iframe.on,.home.on{animation:in .14s ease-out}
+@keyframes in{from{opacity:.5}}
+nav.tabs,.theme{box-shadow:var(--lift)}
+nav.tabs,.calcs,.theme{border-color:transparent}
+/* the selected pill slides: one layer the size of the bar, clipped to the chosen tab */
+nav.tabs,.calcs{position:relative;isolation:isolate}
+.pill{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;clip-path:inset(4px var(--pr,100%) 4px var(--pl,0%) round 22px)}
+nav.tabs .pill{background:var(--ink)}
+.calcs .pill{background:var(--raise);}
+.slides .pill{transition:clip-path .26s var(--out)}
+nav.tabs button[aria-selected="true"],.calcs button[aria-selected="true"]{background:none}
+nav.tabs button,.calcs button{transition:transform .16s var(--out),color .16s ease}
+nav.tabs button:active,.calcs button:active{transform:scale(.97)}
+.calcs{box-shadow:var(--sink)}
+.tile{border-radius:30px;background-color:var(--bar);box-shadow:var(--lift);padding:18px}
+.ask{position:relative;background-image:radial-gradient(420px 260px at 0% 100%,color-mix(in srgb,var(--glow) var(--glowk),transparent),transparent 72%),radial-gradient(320px 220px at 100% 0%,color-mix(in srgb,var(--glow2) 55%,transparent),transparent 70%)}
+.ask textarea{height:84px;border-color:transparent;border-radius:22px;background:color-mix(in srgb,var(--bar) 78%,transparent);box-shadow:var(--lift)}
+.hits button{border-color:transparent;border-radius:20px;box-shadow:var(--lift);transition:transform .16s var(--out)}
+.hits li:first-child button{background:var(--grad)}
+.hits.in button{animation:up .2s var(--out)}
+.hits:empty{display:none}
+.jump button{border-color:transparent;box-shadow:var(--lift);transition:transform .16s var(--out),border-color .15s ease}
+.jump button:active,.wks button.d:active,.hits button:active,.clash button:active,.theme:active{transform:scale(.97)}
+.theme,.clash button{transition:transform .16s var(--out)}
+/* the next clinic: one number you can read from across the room */
+.next{position:relative;isolation:isolate;overflow:hidden;display:block;width:100%;min-height:172px;padding:20px 22px;border:0;text-align:left;color:#fff;font:500 15px/1.35 var(--sans);cursor:pointer;
+  background:radial-gradient(300px 220px at 100% 0%,#6fb2fb,transparent 70%),linear-gradient(160deg,#3f6ff5 10%,#2b3cf0 70%,#2433d6);box-shadow:0 22px 46px -18px rgba(46,67,247,.65);transition:transform .16s var(--out)}
+.next:active{transform:scale(.985)}
+.next[hidden]{display:none}
+.next .big{display:flex;align-items:baseline;gap:8px;margin-top:2px;font-size:19px}
+.next .big b{font-size:88px;line-height:1;font-weight:300;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.next .go{position:absolute;top:18px;right:18px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.next .go svg{width:20px;height:20px}
+.next .load{position:absolute;right:20px;bottom:16px;width:min(46%,260px);overflow:visible}
+.next .load path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.next .load circle{fill:#fff}
+.next .load text{fill:#fff;font:600 12px var(--sans);text-anchor:middle}
+.next .load .lbl{font-weight:500;font-size:11.5px;text-anchor:end}
+.wks .d{border-radius:16px;border-color:transparent;background:var(--inset)}
+.wks .past{background:none}
+.wks .lv{background:var(--blue-soft)}
+.wks .today{border-color:var(--ink)}
+/* a clinic day fills up with its load */
+.wks button.d{--c:#3f6ff5;--k:34%;position:relative;isolation:isolate;background:var(--inset);transition:transform .16s var(--out)}
+.wks button.d.bad{--c:#f0a92e;background:var(--inset)}
+:root[data-theme="dark"] .wks button.d{--k:62%}
+:root[data-theme="dark"] .wks button.d.bad{--k:45%}
+.wks button.d::before{content:"";position:absolute;inset:auto 0 0;height:var(--f);z-index:-1;background:linear-gradient(0deg,color-mix(in srgb,var(--c) var(--k),transparent),color-mix(in srgb,var(--c) calc(var(--k)*.35),transparent));transform-origin:bottom}
+.wks button.d .c,.wks .d.bad .c,.wks button.d .m,.wks button.d.bad .m,.wks button.d .n{color:var(--ink)}
+/* plays once per launch, as one gesture: the line draws, then the clinic days fill */
+.opening .next .load path{stroke-dasharray:100;animation:draw .7s var(--out) 80ms backwards}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.opening .next .load g{animation:soft .25s ease .5s backwards}
+.opening .wks button.d::before{animation:fill .6s var(--out) calc(100ms + var(--i)*14ms) backwards}
+@keyframes fill{from{transform:scaleY(0)}}
+@keyframes up{from{opacity:0;transform:translateY(-6px)}}
+@keyframes soft{from{opacity:0}}
+@media (hover:hover) and (pointer:fine){.wks button.d:hover,.jump button:hover{transform:translateY(-2px)}.wks button.d:active,.jump button:active{transform:scale(.97)}}
+.home-in{gap:14px}
+.hd{align-items:center}
+.wk.tile{padding:18px 10px 16px}
+.wkhead,.wk .rot{padding:0 6px}
+@media (max-width:480px){.wks .d{padding:6px 2px 5px 5px;border-radius:13px}.wks .today{padding:5px 1px 4px 4px}.wks .d .m{font-size:10px}.wks .d .n{font-size:11.5px}}
+@media (min-width:960px){
+  .home-in{padding:18px 20px 40px;gap:20px;grid-template-columns:minmax(0,11fr) minmax(0,13fr);grid-template-rows:auto auto 1fr}
+  .hd{padding:0 6px}
+  .home h1{font-size:40px}
+  .do{display:flex;flex-direction:column;gap:20px;grid-row:2/4}
+  .tile{padding:24px;border-radius:38px}
+  .jump{margin-top:4px;padding:0 6px}
+  .wk.tile{padding:24px}
+  .next{min-height:196px;padding:24px 28px;border-radius:38px}
+  .next .big b{font-size:112px}
+  .next .go{top:22px;right:22px}
+  .next .load{right:28px;bottom:24px}
+  .wks .d{height:94px;border-radius:20px}
+  .wks .d .c{margin-top:5px;font-size:30px}
+  .wkhead,.wk .rot{padding:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:hover,button:active{transform:none!important}main iframe.on,.home.on{animation:in .14s ease-out!important}}
 </style>
 </head>
 <body>
@@ -233,9 +316,9 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 <main id="stage">
   <section id="f-home" class="home" role="tabpanel" aria-label="Today">
     <div class="home-in">
-      <header class="hd"><div><h1 id="h-date"></h1><p id="h-line"></p></div><button type="button" class="theme">Dark</button></header>
+      <header class="hd"><div class="tx"><h1 id="h-date"></h1><p id="h-line"></p></div><button type="button" class="theme">Dark</button></header>
       <div class="do">
-        <div class="ask">
+        <div class="ask tile">
           <label for="ask">What have you got?</label>
           <textarea id="ask" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go"
             placeholder="Paste a gas or liver labs, or type a drug, bug or patient"></textarea>
@@ -243,7 +326,8 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
         </div>
         <div class="jump" id="jump"></div>
       </div>
-      <section aria-labelledby="wk-t">
+      <button type="button" class="next tile" id="next" hidden></button>
+      <section class="wk tile" aria-labelledby="wk-t">
         <div class="wkhead"><h2 id="wk-t">Clinic, next three weeks</h2><button type="button" id="wk-all">Full calendar</button></div>
         <div id="wk"></div>
       </section>
@@ -295,6 +379,7 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 
   /* paint the status-bar strip and theme-color with the tool's own background */
   function tint() {
+if (current === "home") { document.documentElement.style.setProperty("--top", "var(--bg)"); meta.setAttribute("content", getComputedStyle(document.body).backgroundColor); return; }
     var col = "";
     try {
       var d = frames[current].contentDocument;
@@ -329,9 +414,21 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
     $("t-calc").setAttribute("aria-selected", calc ? "true" : "false");
     $("t-calc").tabIndex = calc ? 0 : -1;
     if (calc) store("imtools.calc", t);
-    offline.classList.toggle("on", broken(t));
+    slide(); offline.classList.toggle("on", broken(t));
     if (!fromHash) history.replaceState(null, "", "#" + t);
     tint();
+  }
+
+  /* move each bar's pill under its selected tab */
+  var bars = [document.querySelector("nav.tabs"), $("calcs")];
+  bars.forEach(function (bar) { bar.insertAdjacentHTML("afterbegin", '<i class="pill" aria-hidden="true"></i>'); new ResizeObserver(slide).observe(bar); });
+  function slide() {
+    bars.forEach(function (bar) {
+      var b = bar.querySelector('[aria-selected="true"]'), W = bar.clientWidth; if (!b || !W) return;
+      bar.style.setProperty("--pl", (b.offsetLeft / W * 100).toFixed(3) + "%");
+      bar.style.setProperty("--pr", ((W - b.offsetLeft - b.offsetWidth) / W * 100).toFixed(3) + "%");
+      if (!bar.classList.contains("slides")) requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add("slides"); }); });
+    });
   }
 
   function lastCalc() { var c = recall("imtools.calc"); return CALCS.indexOf(c) >= 0 ? c : "abg"; }
@@ -378,12 +475,12 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
   /* ---------- theme: one switch, heard by every tool through storage ---------- */
   var themeBtns = [].slice.call(document.querySelectorAll(".theme"));
   function themeLabel() {
-    var m = recall("imtools.theme") || "dark";
+    var m = recall("imtools.theme") || "light";
     themeBtns.forEach(function (b) { b.textContent = m.charAt(0).toUpperCase() + m.slice(1); b.setAttribute("aria-label", "Theme: " + m + ". Change theme"); });
   }
   themeBtns.forEach(function (b) {
     b.addEventListener("click", function () {
-      var m = recall("imtools.theme") || "dark"; m = m === "dark" ? "light" : m === "light" ? "auto" : "dark";
+      var m = recall("imtools.theme") || "light"; m = m === "dark" ? "light" : m === "light" ? "auto" : "dark";
       store("imtools.theme", m);
       document.documentElement.setAttribute("data-theme", m === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m);
       themeLabel(); setTimeout(tint, 60);
@@ -473,7 +570,9 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
   }
   var hits = [], ask = $("ask");
   function drawHits() {
-    hits = read(ask.value);
+    var had = hits.length; hits = read(ask.value);
+    /* they arrive once; each further letter just updates them */
+    if (!had) $("hits").classList.add("in"); else $("hits").classList.remove("in");
     $("hits").innerHTML = hits.map(function (h, i) {
       return '<li><button type="button" data-i="' + i + '">' + btns[h.t].querySelector("svg").outerHTML + "<span>" + esc(h.n) + (h.sub ? "<small>" + esc(h.sub) + "</small>" : "") + "</span>" + (i ? "" : "<kbd>Enter</kbd>") + "</button></li>";
     }).join("");
@@ -483,13 +582,29 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
   ask.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); drawHits(); pick(0); } });
   $("hits").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(+b.dataset.i); });
 
+  /* the next clinic day, large, with the days after it as a line */
+  function nextTile(k, n, keys) {
+    var b = $("next"); b.hidden = !k; if (!k) return;
+    var v = keys.slice(0, 8).map(function (x) { return n[x]; }), top = Math.max.apply(0, v), W = 240, H = 70, c = "";
+    b.dataset.k = k;
+    if (v.length > 2) {
+      var pt = v.map(function (y, i) { return [6 + i * (W - 12) / (v.length - 1), 62 - y / top * 40]; }), d = "M" + pt[0], m = v.indexOf(top);
+      for (var i = 1; i < pt.length; i++) { var x = (pt[i - 1][0] + pt[i][0]) / 2; d += "C" + x + " " + pt[i - 1][1] + " " + x + " " + pt[i][1] + " " + pt[i]; }
+      c = '<svg class="load" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><path pathLength="100" d="' + d + '"/><g><circle cx="' + pt[0][0] + '" cy="' + pt[0][1] + '" r="5"/>' +
+        (m ? '<circle cx="' + pt[m][0] + '" cy="' + pt[m][1] + '" r="3.5"/><text x="' + Math.max(10, Math.min(W - 10, pt[m][0])) + '" y="' + (pt[m][1] - 9) + '">' + top + "</text>" : "") + "</g></svg>";
+    }
+    b.innerHTML = (k === iso(new Date()) ? "Clinic today" : "Next clinic, <strong>" + fmt(day(k)) + "</strong>") + '<span class="big"><b>' + n[k] + "</b>" + (n[k] === 1 ? "patient" : "patients") + "</span>" +
+      '<span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>' + c;
+  }
+  $("next").addEventListener("click", function () { clinic(this.dataset.k); });
+
   /* counts only: no names on the first screen. Reads the calendar tab's own copy. */
   function renderHome() {
     var now = new Date(), t = iso(now), d = null;
     $("h-date").textContent = fmt(now, { weekday: "long", month: "short", day: "numeric" });
     try { d = JSON.parse(recall("opd.data") || "null"); } catch (e) {}
     if (!d) {
-      $("h-line").textContent = "";
+      $("h-line").textContent = ""; $("next").hidden = true;
       $("wk").innerHTML = '<p class="none">Your clinic days, duty and rotations show here once the calendar is connected on this device.<button type="button" id="wk-go">Connect the calendar</button></p>';
       return;
     }
@@ -508,9 +623,9 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
     if (me.lv) line.push("<b>On leave</b> until " + fmt(day(me.lv.end), { month: "short", day: "numeric" }) + ".");
     else if (rot) line.push("<b>" + esc(rot.label) + "</b> until " + fmt(day(rot.end), { month: "short", day: "numeric" }) + ".");
     if (me.du) line.push("<b>" + esc(me.duty) + "</b> today.");
-    if (next === t) line.push("Clinic today, <b>" + people(n[t]) + "</b>.");
-    else if (next) line.push("Next clinic <b>" + fmt(day(next)) + "</b>, " + people(n[next]) + ".");
-    $("h-line").innerHTML = line.join(" ");
+    if (!next) line.push("No clinic days booked.");
+    $("h-line").innerHTML = line.join(" "); nextTile(next, n, Object.keys(n).filter(function (k) { return k >= t; }).sort());
+    var most = Math.max.apply(0, Object.keys(n).filter(function (k) { return k >= t; }).map(function (k) { return n[k]; }).concat(1));
 
     var first = add(now, -now.getDay()), h = "SMTWTFS".split("").map(function (c, i) { return '<div class="dw">' + fmt(add(first, i), { weekday: "short" }) + "</div>"; }).join("");
     for (var i = 0; i < 28; i++) {
@@ -518,7 +633,7 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
       var mark = x.lv ? "Leave" : x.duty || (x.hol ? x.hol.short || x.hol.name : "") || (x.half ? "Half-day" : "");
       if (k < t) cls += " past"; if (k === t) cls += " today"; if (x.lv) cls += " lv"; else if (x.du) cls += " du"; if (x.bad && k >= t) cls += " bad";
       var inner = '<span class="n">' + num + "</span>" + (x.n ? '<span class="c">' + x.n + "</span>" : "") + (mark ? '<span class="m">' + esc(mark) + "</span>" : "");
-      h += x.n ? '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + esc(fmt(dt) + ", " + people(x.n) + (mark ? ", " + mark : "")) + '">' + inner + "</button>" : '<div class="' + cls + '">' + inner + "</div>";
+      h += x.n ? '<button type="button" class="' + cls + '" data-k="' + k + '" style="--f:' + Math.round(x.n / most * 100) + '%;--i:' + i + '" aria-label="' + esc(fmt(dt) + ", " + people(x.n) + (mark ? ", " + mark : "")) + '">' + inner + "</button>" : '<div class="' + cls + '">' + inner + "</div>";
     }
     var lim = iso(add(now, 60)), bad = Object.keys(n).filter(function (k) { return k >= t && k <= lim && info(k).bad; }).sort();
     var soon = L("ROTATIONS").filter(function (r) { return r.start > t; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).slice(0, 2);
@@ -532,6 +647,7 @@ nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
   document.addEventListener("visibilitychange", function () { if (!document.hidden && current === "home") renderHome(); });
 
 
+  frames.home.classList.add("opening"); setTimeout(function () { frames.home.classList.remove("opening"); }, 1900);
   var start = location.hash.slice(1);
   show(start === "calc" || TABS.indexOf(start) >= 0 ? start : "home", true);
 
